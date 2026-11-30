@@ -802,6 +802,10 @@ describe('RunHeaderPanel', () => {
       data_windows: null,
       run_purpose: 'regular',
       report_contract: 26,
+      // the rules its results are grouped under (contract 70); null on a run recorded before
+      composite_definition_id: null,
+      composite_definition_fingerprint: null,
+      composite_key_version: null,
       ...overrides,
     }
   }

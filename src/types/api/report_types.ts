@@ -140,6 +140,19 @@ export interface RunHeader {
   data_windows: DataWindow[] | null
   run_purpose: string | null
   report_contract: number | null
+  /**
+   * The rules a run's results are grouped under, frozen at its start (contract 70): which settings two
+   * accounts must share before their results add up to one. `composite_definition_id` is the whole
+   * definition's content identity; `composite_definition_fingerprint` covers only the section for this
+   * kind of run, so two runs whose fingerprints agree group by the same rules even where the ids differ;
+   * `composite_key_version` versions the projection to a composite key, and keys of two versions are
+   * never compared. All three null on a run recorded before, and where the definition could not be
+   * loaded; one that could not be frozen names no id and keeps the other two. No route serves the
+   * definition's content or the keys yet.
+   */
+  composite_definition_id: string | null
+  composite_definition_fingerprint: string | null
+  composite_key_version: number | null
 }
 
 export interface RunInfo {
@@ -1749,7 +1762,9 @@ export interface OrderHistoryRow {
   // a whole sentence of the backend's, on a refused row and nowhere else. Contract 23 added
   // `unaccounted_order` and `position_not_found`, and dropped `broker_unreachable` and
   // `unresolved_write`; contract 62 added `entries_held`, a new entry refused during such a hold,
-  // which since contract 65 also holds while the session cannot write its record of orders and trades.
+  // which since contract 65 also holds while the session cannot write its record of orders and trades,
+  // and since contract 69 where its start found a fill or a working market order of its own at the
+  // venue that its record does not hold, or could not finish reading them — until an operator lifts it.
   rejection_reason: string | null
   rejection_message: string | null
   // the order event this row was booked with — its `seq` in order-events (contract 44); null on a
