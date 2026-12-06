@@ -2,14 +2,14 @@
   "key": [
     "unit_name"
   ],
-  "served_at": "2026-12-06T17:36:13.106114Z",
+  "served_at": "2026-12-06T18:41:38.373752Z",
   "units": [
     {
       "unit_name": "state_frames_test",
       "cadence_timeframe": "M1",
       "cadence_s": 60.0,
       "written_at": "2026-11-26T10:44:22.610530Z",
-      "age_s": 888710.495584,
+      "age_s": 892635.763222,
       "recording": "ended",
       "truncated_tail": false,
       "first_frame": {

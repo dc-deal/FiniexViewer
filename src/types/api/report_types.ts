@@ -518,6 +518,7 @@ export interface RunSummary {
    * what was turned away, which is why the Executive Summary shows them side by side.
    */
   orders_submitted: number
+  // taken over at a session's start: resting orders, and since contract 72 a market buy still working
   orders_adopted: number
   orders_executed: number
   orders_denied: number
@@ -1803,6 +1804,8 @@ export interface OrderHistoryRow {
   // which since contract 65 also holds while the session cannot write its record of orders and trades,
   // and since contract 69 where its start found a fill or a working market order of its own at the
   // venue that its record does not hold, or could not finish reading them — until an operator lifts it.
+  // Since contract 72 a market buy still working is taken over instead, and that hold ends by itself
+  // once the order has ended with an outcome the venue reported.
   rejection_reason: string | null
   rejection_message: string | null
   // the order event this row was booked with — its `seq` in order-events (contract 44); null on a
@@ -1882,7 +1885,9 @@ export interface OrderEvent {
   /**
    * What happened. Sixteen values, and which of them a run can produce depends on its KIND: a
    * backtest reports no `cancel_deferred`, `partially_filled`, `undelivered`, `unaccounted`,
-   * `unresolved`/`resolved` or `adopted`, and no `triggered` comes from a live venue.
+   * `unresolved`/`resolved` or `adopted`, and no `triggered` comes from a live venue. `adopted` is an
+   * order a session took over at its start: a resting order, and since contract 72 also a market buy
+   * of its own still working at the venue, which has no price to rest at.
    */
   event_type: string
   /** The POSITION, as everywhere else in this API - it repeats across an order's open and closes. */
