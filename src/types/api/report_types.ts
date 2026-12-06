@@ -153,6 +153,44 @@ export interface RunHeader {
   composite_definition_id: string | null
   composite_definition_fingerprint: string | null
   composite_key_version: number | null
+  // the backtest an AutoTrader session's profile names, and what its start found (contract 71); null
+  // on every backtest and on a session recorded before
+  twin_pairing: TwinPairing | null
+}
+
+/**
+ * The backtest a session was held against (contract 71, their `run-header` document, *Twin pairing*):
+ * an AutoTrader profile can name the scenario set that tested its strategy, and every start compares
+ * the strategy part of the set's composite key with its own. Written once, as it stood at the start;
+ * it informs and never refuses a start.
+ */
+export interface TwinPairing {
+  // `same` · `different` · `not_checked` (a backtest is named and could not be compared) ·
+  // `not_declared` (the profile names none); their vocabulary, never null
+  state: string
+  // the named set's file name, never a path; null where none is named
+  tested_by: string | null
+  // the set file's content id at the start, the id its backtests record: the key to join them on
+  set_config_id: string | null
+  // the set's rendered document, frozen with the session machine's settings, so no join key
+  set_rendered_config_id: string | null
+  set_composite_strategy: string | null
+  session_composite_strategy: string | null
+  // for `not_checked`, a fixed sentence, never an error's text or a path
+  reason: string | null
+  // the set's scenarios that can be no twin, each with why; empty for none, null where the set was not read
+  left_out: string[] | null
+  // for `different`, one entry per differing strategy setting; empty in every other state
+  strategy_changes: TwinStrategyChange[]
+}
+
+/** One strategy setting a session differs in from the backtest it names (contract 71). */
+export interface TwinStrategyChange {
+  // a path in the rendered documents
+  setting: string
+  // any JSON value, null where that side does not hold the setting
+  set_value: unknown
+  session_value: unknown
 }
 
 export interface RunInfo {

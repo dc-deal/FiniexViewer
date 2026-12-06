@@ -11,6 +11,7 @@
   "composite_definition_id": null,
   "composite_definition_fingerprint": null,
   "composite_key_version": null,
+  "twin_pairing": null,
   "app_version": "1.4.0",
   "git_commit": "0b113caa",
   "reporting": "expected",

@@ -239,6 +239,21 @@
       "description": "A start declared --book-closed-externally and booked spot position notes whose holding the account no longer held, at their entry price, without a measured exit."
     },
     {
+      "check": "twin_pairing_different",
+      "title": "The named backtest tested another strategy",
+      "description": "The scenario set the profile names as the backtest that tested it runs another strategy part of the composite key than the session; every differing setting is named."
+    },
+    {
+      "check": "twin_pairing_not_checked",
+      "title": "The named backtest could not be compared",
+      "description": "The profile names a backtest, and the start could not hold its strategy against it — the file is missing, a sweep, beyond its venue, run on another market model or only under stress, or the session itself runs under a stress test."
+    },
+    {
+      "check": "twin_pairing_not_declared",
+      "title": "No backtest named",
+      "description": "A profile whose run purpose is regular — a dry run included — names no backtest that tested its strategy, so nothing ties the session to one."
+    },
+    {
       "check": "carried_configuration_not_compared",
       "title": "Configuration not compared with the carry-over",
       "description": "The session took over what the venue still held without being able to compare its configuration with the one that opened it."

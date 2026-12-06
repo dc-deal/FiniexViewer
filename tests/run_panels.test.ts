@@ -806,6 +806,8 @@ describe('RunHeaderPanel', () => {
       composite_definition_id: null,
       composite_definition_fingerprint: null,
       composite_key_version: null,
+      // a backtest names no twin (contract 71)
+      twin_pairing: null,
       ...overrides,
     }
   }
