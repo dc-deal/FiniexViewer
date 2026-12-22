@@ -17,6 +17,7 @@ const ENFORCED: CallerIdentity = {
   display_name: 'Viewer-Operator',
   grants: ['brokers:*', 'bars:*', 'deployments:*', 'reports:*', 'sweeps:*'],
   note: 'dev proxy holds it, browser never receives it',
+  profile_picture: 'brand.signet-round',
 }
 
 /** With gating off the server verifies nothing, so every identity field comes back null. */
@@ -28,6 +29,8 @@ const UNENFORCED: CallerIdentity = {
   display_name: null,
   grants: null,
   note: null,
+  // always null with gating off: there is no account (contract 74)
+  profile_picture: null,
 }
 
 function httpError(status: number): AxiosError {

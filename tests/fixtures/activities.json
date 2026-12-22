@@ -2,40 +2,40 @@
   "key": [
     "activity_id"
   ],
-  "measured_at": "2026-12-06T18:42:43.451596+00:00",
+  "measured_at": "2026-12-22T17:33:26.952283+00:00",
   "machine_memory": {
-    "limit_bytes": 50514264064,
-    "used_bytes": 8268603392,
-    "used_pct": 16.4,
+    "limit_bytes": 50514259968,
+    "used_bytes": 8554696704,
+    "used_pct": 16.9,
     "limit_source": "machine",
     "warn_at_pct": 80.0,
     "critical_at_pct": 90.0
   },
   "pressure_level": "ok",
   "pressure_reasons": [],
-  "server_activity_id": "act_20261206_183735_e71e7e5a",
+  "server_activity_id": "act_20261222_172237_3f8dae8e",
   "unreadable_activity_ids": [],
   "activities": [
     {
-      "activity_id": "act_20261206_183735_e71e7e5a",
+      "activity_id": "act_20261222_172237_3f8dae8e",
       "activity_kind": "api_server",
       "activity_state": "running",
       "activity_label": "port 8000",
       "run_id": null,
       "sweep_id": null,
       "parent_activity_id": null,
-      "pid": 74208,
+      "pid": 1065,
       "command_line": "python/cli/api_server_cli.py",
-      "started_at": "2026-12-06T18:37:35.960737+00:00",
-      "uptime_s": 309.9,
+      "started_at": "2026-12-22T17:22:37.278216+00:00",
+      "uptime_s": 649.7,
       "working_tree": ".",
-      "git_commit": "61a19ad7",
+      "git_commit": "22772dcf",
       "origin_channel": "cli",
       "origin_client": "console",
       "origin_principal": "operator",
       "origin_host": "h_x29og8",
       "console_session": null,
-      "rss_bytes": 531193856,
+      "rss_bytes": 528818176,
       "process_count": 1
     }
   ]

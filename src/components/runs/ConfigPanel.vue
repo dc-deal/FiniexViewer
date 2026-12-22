@@ -5,7 +5,9 @@ import JsonTree from '@/components/base/JsonTree.vue'
 import PathLabel from '@/components/base/PathLabel.vue'
 import RecordList from '@/components/base/RecordList.vue'
 import AppIcon from '@/components/base/AppIcon.vue'
-import { configChanges, scenarioCount, scenarioOverrides, strategyOf, workersOf } from '@/components/runs/config_shape'
+import {
+  configChanges, scenarioCount, scenarioOverrides, strategyOf, stressVariantBase, workersOf,
+} from '@/components/runs/config_shape'
 import type { ConfigChange } from '@/components/runs/config_shape'
 import { useConfigComparison } from '@/composables/use_config_comparison'
 import type { ListColumn } from '@/types/list_types'
@@ -17,6 +19,8 @@ const props = defineProps<{
 }>()
 
 const strategy = computed(() => strategyOf(props.model.config))
+// a stress variant names its base, whose strategy and scenarios stand below (contract 73)
+const variantOf = computed(() => stressVariantBase(props.model.config))
 const workers = computed(() => (strategy.value ? workersOf(strategy.value) : []))
 const parameters = computed(() => Object.entries(strategy.value?.decision_logic_config ?? {}))
 /**
@@ -102,6 +106,9 @@ function shown(value: unknown): string {
       {{ model.config_snapshot }}
       <span class="config-id" :title="model.config_id">{{ model.config_id.slice(0, 8) }}…</span>
     </p>
+    <!-- the strategy, the workers and the scenarios below are the base's: said once, so they are not
+         read as the variant file's own -->
+    <p v-if="variantOf" class="source variant">{{ t('Stress variant of') }} {{ variantOf }}</p>
 
     <!-- the change mark's question answered: framed as a manipulated region, the annotation role and
          dashed — a boundary, the thing changed here — and gone with Stop comparing -->

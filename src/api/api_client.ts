@@ -653,6 +653,15 @@ export async function getCaller(): Promise<CallerIdentity> {
 }
 
 /**
+ * Where a picture of the server is drawn from (contract 74): the open `/pictures/file` route, which
+ * needs no token, so a plain `<img src>` reaches it and the browser keeps it by its ETag. Not a
+ * request of ours — an address — and on the server this window works with.
+ */
+export function pictureUrl(pictureId: string): string {
+  return `${apiBaseOf(activeServer().id)}/pictures/file?picture_id=${encodeURIComponent(pictureId)}`
+}
+
+/**
  * A reading the server makes in a fraction of a millisecond. One still unanswered after this long
  * is given up, so a hung request cannot hold up the next poll.
  */

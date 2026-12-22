@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import ConfigPanel from '@/components/runs/ConfigPanel.vue'
 import {
-  configChanges, scenarioCount, scenarioOverrides, strategyOf, workersOf,
+  configChanges, scenarioCount, scenarioOverrides, strategyOf, stressVariantBase, workersOf,
 } from '@/components/runs/config_shape'
 import { provideConfigComparison } from '@/composables/use_config_comparison'
 import type { ComparedConfig } from '@/composables/use_config_comparison'
@@ -14,6 +14,22 @@ import simulation from './fixtures/run_config_simulation.json'
 
 const LIVE: RunConfigReport = live
 const SIM: RunConfigReport = simulation
+
+/**
+ * A stress variant as their `config` document serves one (contract 73): the variant file, the base's
+ * whole content under `base_scenario_set_content`. Built over the captured scenario set, since no
+ * stress variant run exists to capture (measured 2026-12-22).
+ */
+const VARIANT: RunConfigReport = {
+  ...SIM,
+  config_snapshot: 'my_set_stress.json',
+  config: {
+    base_scenario_set: 'my_set.json',
+    variant_kind: 'stress_variant',
+    stress_test_config: { reject_open_order: { enabled: true, probability: 0.33 } },
+    base_scenario_set_content: SIM.config,
+  },
+}
 
 describe('config_shape', () => {
   // one route, two documents: the profile carries its strategy at the top, the scenario set puts
@@ -32,6 +48,17 @@ describe('config_shape', () => {
       .global.strategy_config.decision_logic_type
     expect(declared).toBeTruthy()
     expect(strategyOf(SIM.config)?.decision_logic_type).toBe(declared)
+  })
+
+  /** A stress variant's strategy, workers and scenarios are its base's, which stands one level down. */
+  it('reads a stress variant through to the base it names', () => {
+    expect(strategyOf(VARIANT.config)).toEqual(strategyOf(SIM.config))
+    expect(scenarioCount(VARIANT.config)).toBe(scenarioCount(SIM.config))
+    expect(scenarioCount(VARIANT.config)).toBeGreaterThan(0)
+    expect(scenarioOverrides(VARIANT.config)).toEqual(scenarioOverrides(SIM.config))
+    expect(stressVariantBase(VARIANT.config)).toBe('my_set.json')
+    expect(stressVariantBase(SIM.config)).toBeNull()
+    expect(stressVariantBase(LIVE.config)).toBeNull()
   })
 
   it('answers null where neither shape is present, so the tree can speak instead', () => {
@@ -171,6 +198,12 @@ describe('ConfigPanel', () => {
   function mountPanel(model: RunConfigReport) {
     return mount(ConfigPanel, { props: { model } })
   }
+
+  /** A stress variant says so once, under its file, so its base's strategy is not read as its own. */
+  it('names the base of a stress variant, and nothing of the kind for another run', () => {
+    expect(mountPanel(VARIANT).find('.variant').text()).toBe('Stress variant of my_set.json')
+    expect(mountPanel(SIM).find('.variant').exists()).toBe(false)
+  })
 
   /** The panel with a comparison its host supplies, as the change mark's link asks for one. */
   function mountCompared(model: RunConfigReport, compared: ComparedConfig) {

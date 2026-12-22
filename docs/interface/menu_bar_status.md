@@ -70,6 +70,15 @@ either. So `App.vue` re-reads on `visibilitychange`, and the hover card states t
 the instant it was read. That approximation is only safe because of the rule above: the answer decides
 nothing, so a stale one costs a line of text.
 
+**The account's picture stands in the menu bar's corner** (contract 74; the operator, 2026-12-20).
+`/caller` names it as `profile_picture`, a `picture_id`, and the open `/pictures/file` route serves
+it as a PNG with an ETag, so a plain `<img src>` draws it and the browser keeps it. `AccountPicture`
+cuts it to a circle of 24 px — the files are not pre-cut — and carries the same card as the name in
+the status bar (`account_card.ts`, one builder for both). It has no rank and nothing to choose: it is
+drawn only where a picture is named and arrives, and an account without one, a server answering
+without an account, or one not yet restarted on contract 74 shows nothing there. The status bar keeps
+the name either way. A picture is the menu bar's one entry that states rather than chooses.
+
 ## How full the machine is — `GET /api/v1/machine-resources`
 
 Contract 31, behind the `machine` grant since contract 35 — without it the route answers 403 and the
