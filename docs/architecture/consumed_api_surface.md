@@ -50,6 +50,7 @@ GET /api/v1/reports/runs/{run_id}/booking-periods     the bookkeeping stretches,
 GET /api/v1/reports/runs/{run_id}/config              what the run was commissioned with
 GET /api/v1/reports/runs/{run_id}/trade-history       every closed position, with its excursions
 GET /api/v1/reports/runs/{run_id}/broker              the venues, their symbols and their rules
+GET /api/v1/reports/runs/{run_id}/signal              per signal source the series and what the strategy read (viewer#66)
 GET /api/v1/reports/runs/{run_id}/aggregated-portfolio  the fold, per account currency
 GET /api/v1/reports/runs/{run_id}/pending-orders      what became of a scenario's orders
 GET /api/v1/reports/runs/{run_id}/order-history       the orders themselves, as records — and where each position opened

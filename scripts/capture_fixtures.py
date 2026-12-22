@@ -208,6 +208,13 @@ STATE_STOPPED_RUN = '20261022_123713_e059d354'
 # Re-pinned 2026-11-26 to its production under contract 68, the id FiniexTestingIDE named.
 SERIES_RUN = '20261126_104454_3fa284ed'
 
+# The signal sources a run read (viewer#66): the fixture catalog's `signal_feed`, a backtest with a
+# signal worker whose sources and tick feeds are disturbed by planned outages — two sources, gaps,
+# stale ticks and a producer configuration that changed within the series, the cases the section has
+# to get right. The pinned run above reads no source, so it serves an empty list. Pinned 2026-12-22
+# to its production under contract 68, the id FiniexTestingIDE named as a golden sample.
+SIGNAL_RUN = '20261126_104627_549c9ec2'
+
 TARGETS = [
     ('runs_list.json', 'reports/runs'),
     # The record a run writes BEFORE anything else, of the simulation run, so it describes the
@@ -223,6 +230,7 @@ TARGETS = [
     ('scenario_details.json', f'reports/runs/{RUN}/scenario-details'),
     ('warnings_errors.json', f'reports/runs/{RUN}/warnings-errors'),
     ('broker.json', f'reports/runs/{RUN}/broker'),
+    ('signal.json', f'reports/runs/{SIGNAL_RUN}/signal'),
     ('aggregated_portfolio.json', f'reports/runs/{RUN}/aggregated-portfolio'),
     ('pending_orders.json', f'reports/runs/{RUN}/pending-orders'),
     ('order_history.json', f'reports/runs/{RUN}/order-history'),

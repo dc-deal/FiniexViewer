@@ -13,6 +13,7 @@ import type { CallerIdentity } from '@/types/api/caller_types'
 import type { ActivityList, MachineResources } from '@/types/api/machine_types'
 import type { SectionAbsence } from '@/types/api/absence_types'
 import type { ScenarioDetailsReport } from '@/types/api/scenario_types'
+import type { SignalReport } from '@/types/api/signal_types'
 import type { RecordedStreams, RecordedWindow, StateFramesLatest } from '@/types/api/state_frame_types'
 import type { ValidationCheckList } from '@/types/api/validation_check_types'
 import type { SweepDetail, SweepList } from '@/types/api/sweep_types'
@@ -388,6 +389,19 @@ export async function getRunHeader(runId: string): Promise<RunHeader | SectionAb
  * the portfolio panel was replaced by it — an AutoTrader session omits the section, so the absence
  * is as normal here as anywhere else.
  */
+/** The signal sources the run read, and what its strategy decided on (their `signal` document). */
+export async function getSignal(runId: string): Promise<SignalReport | SectionAbsence> {
+  try {
+    const response = await http.get<SignalReport>(`/reports/runs/${runId}/signal`)
+    return assertBelongsTo(runId, response.data)
+  } catch (error) {
+    const absence = absenceFrom(error)
+    if (absence) return absence
+    raiseIfUnreadable(error)
+    throw error
+  }
+}
+
 export async function getBroker(runId: string): Promise<BrokerReport | SectionAbsence> {
   try {
     const response = await http.get<BrokerReport>(`/reports/runs/${runId}/broker`)

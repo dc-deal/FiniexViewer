@@ -85,6 +85,7 @@ export function useRunReportsLoading(): void {
     if (has('warningsErrors')) reports.loadWarningsErrors(runId)
     if (has('portfolio')) reports.loadPortfolio(runId)
     if (has('broker')) reports.loadBroker(runId)
+    if (has('signal')) reports.loadSignal(runId)
     if (has('aggregated')) reports.loadAggregated(runId)
     if (has('pendingOrders')) reports.loadPendingOrders(runId)
     if (has('orderHistory')) reports.loadOrderHistory(runId)

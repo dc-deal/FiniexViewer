@@ -50,6 +50,7 @@ import {
   getTradeHistory,
   getRunHeader,
   getScenarioDetails,
+  getSignal,
   getSweep,
   getSweeps,
   onContractStamp,
@@ -671,11 +672,26 @@ describe('api_client', () => {
       ['broker', getBroker],
       ['trade-history', getTradeHistory],
       ['scenario-details', getScenarioDetails],
+      ['signal', getSignal],
     ] as const)('reads a 409 on %s as unreadable, with the backend sentence', async (_route, get) => {
       mockGet.mockRejectedValue(STALE)
       const answer = get('20260615_130000')
       await expect(answer).rejects.toBeInstanceOf(ArtifactUnreadableError)
       await expect(answer).rejects.toThrow('Written by an older schema.')
+    })
+  })
+
+  /** The signal sources a run read (viewer#66): asked by the run, and an absence carried with its cause. */
+  describe('getSignal', () => {
+    it('calls the signal endpoint with the run id in the path', async () => {
+      mockGet.mockResolvedValue({ data: { run_id: '20260615_130000', units: [] } })
+      expect(await getSignal('20260615_130000')).toEqual({ run_id: '20260615_130000', units: [] })
+      expect(mockGet).toHaveBeenCalledWith('/reports/runs/20260615_130000/signal')
+    })
+
+    it('carries a missing signal summary as an absence with its cause', async () => {
+      mockGet.mockRejectedValue({ response: { status: 404, data: { error: 'artifact_not_produced', detail: 'Not written' } } })
+      expect(await getSignal('20260615_130000')).toEqual({ absent: true, cause: 'artifact_not_produced', detail: 'Not written' })
     })
   })
 

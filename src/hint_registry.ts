@@ -88,6 +88,11 @@ const HINTS: HintDefinition[] = [
     text: t('What the venue itself held, beside the books the session keeps, in the asset codes of the venue and never rounded. Not read means the venue could not be read; not listed means it did not name the asset. Every read opens what the venue answered, in the order it came.'),
   },
   {
+    id: 'signal-sources',
+    name: t('Signal sources'),
+    text: t('Per source, what its series could offer — its stretch, its gaps, why each pass ran — and per scenario, what the strategy did read: ticks with a fresh snapshot, an aged one, or none at all. The two may disagree, since a gap shorter than the staleness threshold of the run costs no stale tick. Mixed means the producer changed within the series, and scores either side of that change are not comparable.'),
+  },
+  {
     id: 'layouts',
     name: t('Layouts'),
     text: t('A layout holds where the panels stand and nothing they show: loading one from the Layouts menu moves the panels and leaves the run, the deployment and every filter as they are. Changes go into the layout you loaded, and into the size you loaded it in: Full, Medium and Mobile are each a placement of their own, chosen in the submenu of the layout. A shipped layout keeps its name, and Reset brings every size back as shipped.'),

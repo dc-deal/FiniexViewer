@@ -9,6 +9,7 @@ import ScenarioRosterPanel from '@/components/runs/ScenarioRosterPanel.vue'
 import ConfigPanel from '@/components/runs/ConfigPanel.vue'
 import TradeHistoryPanel from '@/components/runs/TradeHistoryPanel.vue'
 import FeedHealthPanel from '@/components/runs/FeedHealthPanel.vue'
+import SignalSourcesPanel from '@/components/runs/SignalSourcesPanel.vue'
 import LatestStatePanel from '@/components/runs/LatestStatePanel.vue'
 import VenueAccountPanel from '@/components/runs/VenueAccountPanel.vue'
 import type { PanelDescriptor } from '@/types/panel_types'
@@ -216,6 +217,20 @@ const PANELS: PanelDescriptor[] = [
     defaultOpen: false,
     narrowing: null,
     follows: ['run'],
+    chooses: [],
+  },
+  {
+    // beside Feed health, which reads the signal side of the run summary (viewer#28 placed it here):
+    // per source what the series could offer, and per scenario what the strategy did read. Its own
+    // source answers null where the run read no signal source, and the column then drops it
+    id: 'signal-sources',
+    title: 'Signal sources',
+    icon: 'kind-signal-sources',
+    component: SignalSourcesPanel,
+    source: 'signal',
+    defaultOpen: false,
+    narrowing: 'filters',
+    follows: ['run', 'units'],
     chooses: [],
   },
   {

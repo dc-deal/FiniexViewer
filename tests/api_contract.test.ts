@@ -34,8 +34,10 @@ import recordedWindow from './fixtures/recorded_window.json'
 import recordedStreamsSeries from './fixtures/recorded_streams_series.json'
 import recordedWindowSeries from './fixtures/recorded_window_series.json'
 import venueAccount from './fixtures/venue_account.json'
+import signal from './fixtures/signal.json'
 import { EXPECTED_CONTRACT } from '@/api/expected_contract'
 import type { ValidationCheckList } from '@/types/api/validation_check_types'
+import type { SignalReport } from '@/types/api/signal_types'
 import type { RecordedStreams, RecordedWindow, StateFramesLatest } from '@/types/api/state_frame_types'
 
 import type {
@@ -290,6 +292,19 @@ describe('api contract', () => {
     }
     const detail: DeploymentDetail = deploymentDetail
     expect(detail.sessions.some(session => (session.account_drawdown_periods ?? []).length > 0)).toBe(true)
+  })
+
+  /**
+   * The signal sources (viewer#66), captured from the catalog's `signal_feed` run. The capture keeps
+   * the hard cases, so a re-capture of a quiet run cannot leave the section's tests green and testing
+   * nothing: two sources, a usage that read stale ticks, and a producer configuration that changed.
+   */
+  it('the signal capture holds two sources, stale ticks and a mixed stamp', () => {
+    const typed: SignalReport = signal
+    expect(typed.units.length).toBeGreaterThan(1)
+    expect(typed.units.flatMap(source => source.usages).some(usage => usage.stale_ticks > 0)).toBe(true)
+    expect(typed.units.some(source => source.config_fingerprint === 'mixed')).toBe(true)
+    for (const source of typed.units) expect(source.usage_count).toBe(source.usages.length)
   })
 
   it('the sweep list is keyed by the sweep', () => {

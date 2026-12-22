@@ -35,6 +35,7 @@ export type IconName =
   | 'kind-orders'
   | 'kind-warnings-errors'
   | 'kind-feed-health'
+  | 'kind-signal-sources'
   | 'kind-config'
   | 'kind-run-header'
   | 'kind-latest-state'

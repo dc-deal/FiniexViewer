@@ -17,6 +17,7 @@ const PANEL_HELP: Record<string, string[]> = {
   'report-trade-history': ['trade-slippage', 'position-link', 'symbol-filter'],
   'report-orders': ['symbol-filter', 'position-link'],
   'report-venue-account': ['venue-account'],
+  'report-signal-sources': ['signal-sources'],
   'run-chart': ['quick-bar', 'chart-marks', 'chart-panes'],
   chart: ['quick-bar'],
   layers: ['layers', 'layer-workers'],
