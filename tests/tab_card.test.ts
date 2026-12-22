@@ -27,7 +27,7 @@ describe('tabCard', () => {
   it('says what a section follows and chooses, and the bundle it is part of', () => {
     const card = cardOf(reportKindId('trade-history'))
     expect(row(card, 'Part of')).toBe('Run bundle')
-    expect(row(card, 'Follows')).toBe('the chosen run and the scenario in focus')
+    expect(row(card, 'Follows')).toBe('the chosen run, the scenario in focus and the window of time')
     expect(row(card, 'Chooses')).toBe('the position')
   })
 
@@ -73,12 +73,13 @@ describe('tabCard', () => {
     expect(row(alone, 'Chooses')).toBeUndefined()
 
     const full = cardOf(RUN_BUNDLE, ['scenario-roster', 'trade-history', 'executive'])
-    expect(row(full, 'Follows')).toBe('the chosen run and the scenario in focus')
-    expect(row(full, 'Chooses')).toBe('the scenario in focus and the position')
+    expect(row(full, 'Follows')).toBe('the chosen run, the scenario in focus and the window of time')
+    expect(row(full, 'Chooses')).toBe('the scenario in focus, the position and the window of time')
   })
 
   it('lists the keys in the order of the link, whatever order they were declared in', () => {
-    expect(row(cardOf('run-chart'), 'Follows')).toBe('the chosen run, the scenario in focus and the chosen position')
+    expect(row(cardOf('run-chart'), 'Follows'))
+      .toBe('the chosen run, the scenario in focus, the chosen position and the window of time')
   })
 
   it('carries no part-of line for a panel that is no member', () => {

@@ -6,6 +6,7 @@ import { MAIN_LINK, emptyLink, useContextStore } from '@/stores/context_store'
 import { readTabEntry, removeTabAndShared, writeTabAndShared } from '@/tab_storage'
 import type { FacetSelection } from '@/types/facet_types'
 import type { LinkContext, PositionRef } from '@/types/context_types'
+import type { TimeWindow } from '@/types/timeline_types'
 import { isLayerGroupKey } from '@/layer_groups'
 import { VIEW_FOLDS, VIEW_ROW_CAPS } from '@/types/arrangement_types'
 import type {
@@ -45,6 +46,17 @@ function readPosition(value: unknown): PositionRef | null {
   return scenario && position ? { scenario, position } : null
 }
 
+/** A stored window of a run: the whole run as asked, a stretch of two finite instants, else none chosen. */
+function readRunWindow(value: unknown): TimeWindow | 'whole' | null {
+  if (value === 'whole') return 'whole'
+  const stored = record(value)
+  const from = stored['from']
+  const to = stored['to']
+  return typeof from === 'number' && typeof to === 'number' && Number.isFinite(from) && Number.isFinite(to) && from < to
+    ? { from, to }
+    : null
+}
+
 /** One stored link, field by field — whatever does not have the right shape is left empty. */
 function readLink(value: unknown): LinkContext {
   const stored = record(value)
@@ -55,7 +67,8 @@ function readLink(value: unknown): LinkContext {
   const link = emptyLink()
   // one scenario in focus at most: the controls set no more, and a stored list is reconciled, not trusted
   const units = texts(run['units']).slice(0, 1)
-  link.run = { id: text(run['id']), units, position: readPosition(run['position']) }
+  // a link stored before the window had a key reads as none chosen: an added field needs no new version
+  link.run = { id: text(run['id']), units, position: readPosition(run['position']), window: readRunWindow(run['window']) }
   link.deployment = { id: text(deployment['id']) }
   // a link stored before sweeps had a key reads as none chosen: an added field needs no new version
   link.sweep = { id: text(sweep['id']) }

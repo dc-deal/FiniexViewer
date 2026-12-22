@@ -35,7 +35,7 @@ const props = defineProps<{
  * panels, because this one sits at the TOP and a reader who has just narrowed meets it first.
  */
 const narrowing = useScenarioSelection()
-const narrowed = computed(() => narrowing.units.value.length > 0)
+const narrowed = computed(() => narrowing.shown.value !== null)
 
 /** The result itself: what was earned, and how reliably. */
 function result(row: RunSummaryCurrency): Figure[] {

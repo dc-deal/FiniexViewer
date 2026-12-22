@@ -154,7 +154,7 @@ export const PANEL_KINDS: PanelKind[] = [
     quickBar: defineAsyncComponent(() => import('@/components/RunChartQuickBar.vue')),
     // the position chosen in a list moves what it shows — centred on it, its marks drawn larger —
     // where that position is of the unit on show, so it is followed like the rest
-    relations: { memberOf: null, follows: ['run', 'units', 'position'], chooses: ['units'] },
+    relations: { memberOf: null, follows: ['run', 'units', 'window', 'position'], chooses: ['units'] },
   },
   {
     // the FREE chart: any market, no run — opened from the Panels menu

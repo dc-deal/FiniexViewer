@@ -88,6 +88,11 @@ const HINTS: HintDefinition[] = [
     text: t('What the venue itself held, beside the books the session keeps, in the asset codes of the venue and never rounded. Not read means the venue could not be read; not listed means it did not name the asset. Every read opens what the venue answered, in the order it came.'),
   },
   {
+    id: 'run-window',
+    name: t('Window'),
+    text: t('The stretch of the run its lists show: the scenarios that reach into it. It appears where a run has more scenarios than the trade history summarises at (Settings), and such a run opens on its first month. The scenario list, the booking periods, the trade history, the orders and the unit menu of the run chart follow it, and the frame on the booking period timeline is the same window. Step it back and on, set it to a week, a month or a quarter, or show the whole run.'),
+  },
+  {
     id: 'signal-sources',
     name: t('Signal sources'),
     text: t('Per source, what its series could offer — its stretch, its gaps, why each pass ran — and per scenario, what the strategy did read: ticks with a fresh snapshot, an aged one, or none at all. The two may disagree, since a gap shorter than the staleness threshold of the run costs no stale tick. Mixed means the producer changed within the series, and scores either side of that change are not comparable.'),

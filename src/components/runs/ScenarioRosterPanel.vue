@@ -5,6 +5,7 @@ import JumpLink from '@/components/base/JumpLink.vue'
 import RecordList from '@/components/base/RecordList.vue'
 import { applyFacets, sortRows } from '@/components/base/facet_filter'
 import AppIcon from '@/components/base/AppIcon.vue'
+import RunWindowBar from '@/components/runs/RunWindowBar.vue'
 import { useFacetState } from '@/composables/use_facet_state'
 import { useFillsPanel } from '@/composables/use_fills_panel'
 import { usePositionLink } from '@/composables/use_position_link'
@@ -375,9 +376,26 @@ function took(milliseconds: number): string {
   return `${(milliseconds / 1000).toFixed(1)} s`
 }
 
+/**
+ * The roster is where a scenario is CHOSEN — it is the only complete list, so it is the only place
+ * every scenario can be reached from, the ones that produced nothing included. A second click on a
+ * marked row takes it out again, which makes the row its own way back out.
+ */
+const narrowing = useScenarioSelection()
+const picked = computed(() => narrowing.units.value)
+
+/**
+ * The rows the run's window of time holds (viewer#64), before any facet: the window narrows the
+ * list without picking a row, so the scenario in focus stays the one the reader chose.
+ */
+const windowed = computed(() => {
+  const inWindow = narrowing.inWindow.value
+  return inWindow === null ? roster.value.units : roster.value.units.filter(row => inWindow.includes(row.name))
+})
+
 const shown = computed(() => sortRows(
   applyFacets({
-    rows: roster.value.units,
+    rows: windowed.value,
     definitions: facets,
     selection: selection.value,
     search: search.value,
@@ -389,14 +407,6 @@ const shown = computed(() => sortRows(
 
 // served since contract 52: the scenarios whose status is other than `success`, of every row
 const failed = computed(() => roster.value.failed_scenario_count)
-
-/**
- * The roster is where a scenario is CHOSEN — it is the only complete list, so it is the only place
- * every scenario can be reached from, the ones that produced nothing included. A second click on a
- * marked row takes it out again, which makes the row its own way back out.
- */
-const narrowing = useScenarioSelection()
-const picked = computed(() => narrowing.units.value)
 
 /** A panel of its own: the list takes the height that is left — in the bundle's column it keeps its cap. */
 const fillsPanel = useFillsPanel()
@@ -425,11 +435,13 @@ function isPicked(name: string): boolean {
       <span v-else>{{ t('Warnings & errors') }}</span>
     </p>
 
+    <RunWindowBar />
+
     <FacetBar
       v-model:selection="selection"
       v-model:search="search"
       v-model:sort="sort"
-      :rows="roster.units"
+      :rows="windowed"
       :facets="facets"
       :sorts="sorts"
       :search-of="row => row.name"

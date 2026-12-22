@@ -1,3 +1,5 @@
+import type { TimeWindow } from '@/types/timeline_types'
+
 /**
  * One position, named the only way it can be named.
  *
@@ -11,11 +13,17 @@ export interface PositionRef {
   position: string
 }
 
-/** The run a link shows, the scenarios it is narrowed to (empty: the whole run) and the mark. */
+/**
+ * The run a link shows, the scenarios it is narrowed to (empty: the whole run), the mark, and the
+ * window of time its scenarios are read in (viewer#64): a stretch of the run's market clock in
+ * milliseconds, `'whole'` where the reader asked for the whole run, null where nothing was chosen
+ * and a run of many scenarios opens on its first stretch.
+ */
 export interface RunContext {
   id: string | null
   units: string[]
   position: PositionRef | null
+  window: TimeWindow | 'whole' | null
 }
 
 export interface DeploymentContext {
@@ -37,7 +45,7 @@ export interface MarketContext {
  * One part of a link a panel can follow or choose: the run, its scenario in focus (`units`), its
  * marked position, the deployment, the sweep, the market. Ours, so a union — a typo fails the type-check.
  */
-export type LinkKey = 'run' | 'units' | 'position' | 'deployment' | 'sweep' | 'market'
+export type LinkKey = 'run' | 'units' | 'position' | 'window' | 'deployment' | 'sweep' | 'market'
 
 /**
  * Everything one LINK holds — the selection the panels of that link share. A panel reads its link

@@ -1,3 +1,5 @@
+import { utcInstant } from '@/components/runs/report_format'
+import { t } from '@/translate'
 import type { TimeWindow } from '@/types/timeline_types'
 
 /**
@@ -10,6 +12,14 @@ export type WindowPreset = 'year' | 'quarter' | 'month' | 'week'
 
 /** Longest first: the order the presets are offered in, and tried in for a timeline's first window. */
 export const WINDOW_PRESETS: readonly WindowPreset[] = ['year', 'quarter', 'month', 'week']
+
+/** A preset's word on its button — the timeline's control and the run's window bar say the same. */
+export const PRESET_WORDS: Record<WindowPreset, string> = {
+  year: t('Year'),
+  quarter: t('Quarter'),
+  month: t('Month'),
+  week: t('Week'),
+}
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -120,4 +130,45 @@ export function openingPreset(lanes: TimeWindow[][], scale: TimeWindow, width: n
     return busiest * apart <= width
   }
   return offered.find(fits) ?? offered[offered.length - 1]!
+}
+
+/** The months as the timeline's axis and a window's name write them. */
+export const MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+]
+
+/**
+ * A kept piece of the axis as ONE label. Two timestamps side by side are wider than a short piece
+ * of the plot, so they overprint; a range says the same in the room that is there. The shared
+ * leading part is dropped, because repeating it is what made the pair too wide to begin with.
+ */
+export function rangeLabel(from: number, to: number): string {
+  const start = utcInstant(new Date(from).toISOString())
+  const end = utcInstant(new Date(to).toISOString())
+  if (start === end) return start
+  const [startDay = '', startClock = ''] = start.split(' ')
+  const [endDay = '', endClock = ''] = end.split(' ')
+  // same day: name it once and let the two clocks carry the difference
+  if (startDay === endDay) return `${startDay} ${startClock} → ${endClock}`
+  // same year: the year is the same four characters on both sides and says nothing
+  if (startDay.slice(0, 4) === endDay.slice(0, 4)) {
+    return `${startDay.slice(5)} ${startClock} → ${endDay.slice(5)} ${endClock}`
+  }
+  return `${start} → ${end}`
+}
+
+/**
+ * A window's name: the preset it is — `2021`, `Q2 2021`, `Feb 2026` — else its two ends. The booking
+ * period timeline titles its detail with it, and the run's window bar says it, so the two agree.
+ *
+ * @param window The window on show.
+ * @param preset The offered preset it is exactly, or null for one moved free.
+ */
+export function windowName(window: TimeWindow, preset: WindowPreset | null): string {
+  const first = new Date(window.from)
+  const year = first.getUTCFullYear()
+  if (preset === 'year') return String(year)
+  if (preset === 'quarter') return `Q${Math.floor(first.getUTCMonth() / 3) + 1} ${year}`
+  if (preset === 'month') return `${MONTHS[first.getUTCMonth()]} ${year}`
+  return rangeLabel(window.from, window.to)
 }

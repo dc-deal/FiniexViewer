@@ -146,7 +146,7 @@ describe('panel_kinds', () => {
     it('has the run list choose the run, and the run chart follow the run, the scenario it chooses and the position', () => {
       expect(panelKind('runs')?.relations).toEqual({ memberOf: null, follows: [], chooses: ['run'] })
       expect(panelKind('run-chart')?.relations)
-        .toEqual({ memberOf: null, follows: ['run', 'units', 'position'], chooses: ['units'] })
+        .toEqual({ memberOf: null, follows: ['run', 'units', 'window', 'position'], chooses: ['units'] })
     })
   })
 })

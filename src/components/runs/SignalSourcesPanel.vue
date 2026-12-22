@@ -5,7 +5,7 @@ import FigureBlock from '@/components/base/FigureBlock.vue'
 import RecordList from '@/components/base/RecordList.vue'
 import RuleHeading from '@/components/base/RuleHeading.vue'
 import { duration, percent, utcDay } from '@/components/runs/report_format'
-import { useScenarioSelection, showsUnit } from '@/composables/use_scenario_selection'
+import { useScenarioSelection, isShown } from '@/composables/use_scenario_selection'
 import type { Figure } from '@/types/figure_types'
 import type { ListColumn } from '@/types/list_types'
 import type { SignalReport, SignalSource, SignalUsage } from '@/types/api/signal_types'
@@ -26,7 +26,7 @@ const narrowing = useScenarioSelection()
 
 /** The sources with the usages the scenarios in focus made of them; a source none of them read leaves. */
 const shown = computed(() => props.model.units
-  .map(source => ({ source, usages: source.usages.filter(usage => showsUnit(narrowing.units.value, usage.scenario)) }))
+  .map(source => ({ source, usages: source.usages.filter(usage => isShown(narrowing.shown.value, usage.scenario)) }))
   .filter(entry => entry.usages.length > 0))
 
 // `mixed` spans a change of the producer: scores either side of it are not comparable

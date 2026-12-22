@@ -11,24 +11,25 @@ section declares its own in the registry, the same in the bundle and as a panel.
 is the chooser and the follower of a key, never one panel over another.
 
 ```
-kind              member of   follows                  chooses
-Deployments       —           —                        deployment
-Deployment bundle —           deployment + its members ² its members ²
-Sweeps            —           sweep ¹                  sweep · run
-Runs              —           —                        run
-Run bundle        —           run  + its members ²     its members ²
-Run chart         —           run · scenario · position scenario
-Free chart        —           market ¹                 market
-Layers            —           the chart in front ³     —
-Activities        —           —                        run · sweep
-Scenarios         Run bundle  run                      scenario
-Trade history     Run bundle  run · scenario           position
-Orders            Run bundle  run · scenario           position
-Booking periods   Run bundle  run · scenario           —
-Warnings & errors Run bundle  run · scenario           —
-every other       Run bundle  run                      —
-Sessions          Deployment bundle  deployment        run
-Booking periods   Deployment bundle  deployment        run
+kind              member of   follows                            chooses
+Deployments       —           —                                  deployment
+Deployment bundle —           deployment + its members ²         its members ²
+Sweeps            —           sweep ¹                            sweep · run
+Runs              —           —                                  run
+Run bundle        —           run  + its members ²               its members ²
+Run chart         —           run · scenario · position · window scenario
+Free chart        —           market ¹                           market
+Layers            —           the chart in front ³               —
+Activities        —           —                                  run · sweep
+Scenarios         Run bundle  run · window                       scenario · window
+Trade history     Run bundle  run · scenario · window            position
+Orders            Run bundle  run · scenario · window            position
+Booking periods   Run bundle  run · scenario · window            window
+Warnings & errors Run bundle  run · scenario · window            —
+Signal sources    Run bundle  run · scenario · window            —
+every other       Run bundle  run                                —
+Sessions          Deployment bundle  deployment                  run
+Booking periods   Deployment bundle  deployment                  run
 ```
 
 ¹ Said on the card only where ANOTHER kind can choose the key: a key nobody else chooses is the
@@ -38,7 +39,9 @@ hidden, or absent for the run takes its links with it. The card words them in on
 key, in the link's order: *Follows — the chosen run and the scenario in focus · Chooses — the
 position · Part of — Run bundle*. A test holds every kind to its declaration: a section the
 narrowing filters follows the scenario, one that only marks it does not, and nothing is followed
-that no kind chooses. The run chart follows the position: a position chosen in a list re-centres
+that no kind chooses. The *window* is the run's window of time (viewer#64): the bar above the
+scenario list and the frame on the booking period timeline choose it, and the run chart's unit menu
+lists its units. The run chart follows the position: a position chosen in a list re-centres
 it and draws its marks larger, where it is of the unit on show. Not claimed: the run header links a
 deployment only on a deployment's session, so it does not claim the deployment for every run.
 ³ FOCUS, not a link (viewer#41): the Layers panel works on the chart last in front, kept by the dock

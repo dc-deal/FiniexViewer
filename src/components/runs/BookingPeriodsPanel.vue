@@ -8,8 +8,9 @@ import { amount } from '@/components/runs/report_format'
 import { orderPeriods } from '@/components/runs/period_order'
 import { useDisplaySettings } from '@/composables/use_display_settings'
 import { useFillsPanel } from '@/composables/use_fills_panel'
+import { useRunWindow } from '@/composables/use_run_window'
 import { useViewExpanded } from '@/composables/use_panel_view'
-import { useScenarioSelection, showsUnit } from '@/composables/use_scenario_selection'
+import { useScenarioSelection, isShown } from '@/composables/use_scenario_selection'
 import type { LaneOrder } from '@/types/settings_types'
 import type { BookingPeriodsReport } from '@/types/api/report_types'
 import type { IconName } from '@/types/icon_types'
@@ -78,23 +79,46 @@ watch(() => display.value.laneOrder, order => { laneOrder.value = order })
 const periodsOpen = useViewExpanded('periods-table')
 
 const narrowing = useScenarioSelection()
+const runWindow = useRunWindow()
 
 /** A panel of its own gives the period table the height the rest leaves; the bundle's column does not. */
 const fillsPanel = useFillsPanel()
-const narrowed = computed(() => narrowing.units.value.length > 0)
+const narrowed = computed(() => narrowing.shown.value !== null)
 
-const selectedPeriods = computed(() => {
+/** Whether a scenario is in focus — the window alone narrows the table, never the timeline's overview. */
+const focused = computed(() => narrowing.units.value.length > 0)
+
+const narrowedTitle = computed(() => focused.value
+  ? t('This check is the whole run — the periods below are those of the scenario in focus')
+  : t('This check is the whole run — the periods below are those of the window'))
+
+/**
+ * The timeline's periods: the scenarios in focus, else the whole run. The run's window is its FRAME
+ * (viewer#64) — the overview stays the run's, so the frame can be moved over all of it.
+ */
+const focusedPeriods = computed(() => {
   const units = narrowing.units.value
   if (!units.length) return props.model.periods
-  return props.model.periods.filter(period => showsUnit(units, period.unit_name))
+  return props.model.periods.filter(period => units.includes(period.unit_name))
+})
+
+/** The table's periods: those of the scenarios on show, the focus or the window's. */
+const selectedPeriods = computed(() => {
+  const shown = narrowing.shown.value
+  if (shown === null) return props.model.periods
+  return props.model.periods.filter(period => isShown(shown, period.unit_name))
 })
 
 /** Each unit's served total, for the units on show — the table draws it after their periods. */
 const shownTotals = computed(() =>
-  props.model.unit_totals.filter(total => showsUnit(narrowing.units.value, total.unit_name)))
+  props.model.unit_totals.filter(total => isShown(narrowing.shown.value, total.unit_name)))
 
 const orderedPeriods = computed(() =>
   orderPeriods(selectedPeriods.value, laneOrder.value, row => row.unit_name)
+)
+
+const timelinePeriods = computed(() =>
+  orderPeriods(focusedPeriods.value, laneOrder.value, row => row.unit_name)
 )
 
 /**
@@ -127,10 +151,7 @@ const otherCurrencies = computed(() =>
       <div class="verdict-body">
         <p class="verdict-text">
           <!-- a mark in the headline rather than a line of its own: a narrowing moves nothing -->
-          <ScopeMark
-            v-if="narrowed"
-            :title="t('This check is the whole run — the periods below are those of the scenario in focus')"
-          />
+          <ScopeMark v-if="narrowed" :title="narrowedTitle" />
           {{ verdict.text }}
         </p>
         <p class="verdict-detail">
@@ -151,19 +172,23 @@ const otherCurrencies = computed(() =>
       </div>
     </div>
 
-    <div v-if="!selectedPeriods.length" class="hint">
-      {{ narrowed
+    <div v-if="!focusedPeriods.length" class="hint">
+      {{ focused
         ? t('The scenario in focus booked no periods')
         : t('This run booked no periods') }}
     </div>
     <template v-else>
       <BookingPeriodTimeline
         v-model:order="laneOrder"
-        :periods="orderedPeriods"
+        :periods="timelinePeriods"
         :key-fields="model.keys.periods"
         :scope-id="model.run_id"
+        :run-window="runWindow"
       />
+      <!-- a window over a stretch where nothing was booked: the timeline above still shows where -->
+      <div v-if="!orderedPeriods.length" class="hint">{{ t('No booking period in the window') }}</div>
       <BookingPeriodTable
+        v-else
         v-model:open="periodsOpen"
         class="period-table"
         :periods="orderedPeriods"

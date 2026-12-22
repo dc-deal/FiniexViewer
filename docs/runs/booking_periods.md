@@ -115,6 +115,14 @@ Q2 2021   ETHUSD_blocks_01 ▕▓▏▕▓▏▕░▏▕▓▏▕▓▏▕▓�
 - **Kept for the run or deployment on show** (`periodWindow` in the panel's view, through
   `useViewWindow`), after a pause in a drag rather than at every pixel; another scope starts from its
   own. A named layout carries no frame, as it carries no rows of a run.
+- **Beneath it, only the lanes with a period in the frame** (viewer#64): a run of ninety-four
+  day-long scenarios drew ninety-odd empty lanes under a month.
+- **In a run of many scenarios the frame IS the run's window of time** (viewer#64, the `runWindow`
+  prop): shown however wide the plot is, labelled *Window*, its presets the run's, its name the one
+  the bar above the scenario list says, and a drag sets the window after a pause. The overview then
+  keeps the whole run — or the scenario in focus — while the table below holds the window's periods,
+  and says so where the window holds none. A run of few scenarios, and a deployment, keep the frame
+  of their own. See [Scenario Roster and Focus](scenario_roster_and_focus.md#a-window-of-time--a-run-of-many-scenarios).
 
 The run's Booking Periods and a deployment's draw the same component, so both have it; nothing over
 several periods is figured for the frame — the *closing* stays FiniexTestingIDE's to serve (#46).

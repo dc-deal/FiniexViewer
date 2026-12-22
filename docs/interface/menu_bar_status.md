@@ -136,6 +136,11 @@ button alone (`e2e/narrow_panels.spec.ts`, at 760 px). Its name is marked `data-
 loses a letter the bar's words with an icon give way. The *Panels* trigger never wraps: it shared the
 shortfall once and put its ▾ on a second line.
 
+**Where no scenario is in focus, it says the run's window of time** (viewer#64): `▣ Window Feb 2026
+· 22 of 94 · Show all`, the same grid, and *Show all* returns to the whole run. A run of many
+scenarios opens on a window, so this line is what says the lists hold a part of the run. The focus
+is the narrower of the two and is said instead, one statement at a time.
+
 ## Which contract the server serves — `X-Api-Contract`, on every answer
 
 The viewer mirrors ONE contract, `EXPECTED_CONTRACT` in `src/api/expected_contract.ts`, and the

@@ -5,7 +5,7 @@ This document answers where the reader's selection and preferences are kept, and
 ## Selection State — `context_store` and `arrangement_store`
 
 **The selection lives in a LINK, and the link lives in the context store.** `links.A` holds what the
-reader is looking at — `run {id, units, position}`, `deployment {id}`, `market {broker, symbol}` —
+reader is looking at — `run {id, units, position, window}`, `deployment {id}`, `market {broker, symbol}` —
 and nothing outside a link carries a selection. Link A is the main one; more arrive with the docked
 panels of viewer#31, where a panel reads its own link's context. There is no URL state (operator,
 2026-10-12): the address carries a selection only for a moment, as a link that is applied once — see
@@ -16,9 +16,10 @@ as they are, without cascading:
 
 | Action | sets | clears |
 |---|---|---|
-| `selectRun(id)` | `run.id` | `run.units`, `run.position` |
+| `selectRun(id)` | `run.id` | `run.units`, `run.position`, `run.window` |
 | `setUnits` · `toggleUnit` · `clearUnits` | `run.units` | — the mark stays, as it always did; a click puts one scenario in focus (`toggledFocus`) |
 | `mark(position)` | `run.position` | — |
+| `setWindow(window)` | `run.window` — a stretch, `'whole'` or `null` (viewer#64) | — the run window store lets go of a focus outside the new window |
 | `selectDeployment(id)` | `deployment.id` | — |
 | `setBroker(broker)` | `market.broker` | `market.symbol` |
 | `setSymbol(symbol)` | `market.symbol` | — |
@@ -29,7 +30,7 @@ created in `App.vue` so every view mounts onto the restored selection:
 
 ```
 arrangement.v1 = { version: 1,
-                   links: { A: { run: { id, units, position }, deployment: { id }, market: { broker, symbol } } },
+                   links: { A: { run: { id, units, position, window }, deployment: { id }, market: { broker, symbol } } },
                    bars:  { 'run-picker': { selection, search, sort }, 'scenario-roster': { …, scope: <run id> },
                             'trade-history' / 'orders': { …, scope: <run id> } },
                    chart: { timeframe },
@@ -128,7 +129,8 @@ with the whole list above it.
 ### Links — a selection in an address, applied once (viewer#60)
 
 A link says *look at this*: the server, the run, the scenarios in focus, the position marked, and the
-run chart's timeframe and moment. Its keys are the link keys of the context store; never the layout,
+run chart's timeframe and moment. The run's window of time (viewer#64) is not carried yet: the run opens on
+its first window, as it does without a link. Its keys are the link keys of the context store; never the layout,
 which is where things stand and stays the reader's own (`link_address.ts`).
 
 ```

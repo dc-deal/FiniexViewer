@@ -8,6 +8,7 @@ import { noReportReason } from '@/components/runs/report_format'
 import { panelById } from '@/panel_registry'
 import { useRunsStore } from '@/stores/runs_store'
 import { useRunSectionsStore } from '@/stores/run_sections_store'
+import { useRunWindowStore } from '@/stores/run_window_store'
 import { t } from '@/translate'
 
 /**
@@ -34,7 +35,10 @@ const { selectedRunId, selectedRun, selectedUnits, awaitingRun, unknownRunId, in
 const model = computed(() => descriptor ? sources.value[descriptor.source] ?? null : null)
 
 /** Framed only where the narrowing FILTERS what is drawn — a list that still shows every row is whole. */
-const framed = computed(() => descriptor?.narrowing === 'filters' && selectedUnits.value.length > 0)
+// a scenario in focus, or the run's window of time (viewer#64): either filters what such a section draws
+const runWindow = useRunWindowStore()
+const framed = computed(() => descriptor?.narrowing === 'filters'
+  && (selectedUnits.value.length > 0 || runWindow.inWindow !== null))
 // the index first: a restored run has no index row until the index has arrived
 const loading = computed(() => awaitingRun.value
   || (model.value === null && Boolean(descriptor && pending.value[descriptor.source])))

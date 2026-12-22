@@ -33,7 +33,7 @@ test('a section of the bundle carries its ⓘ in its header, and no line stands 
   await openWith(page, '/', { run: FIXTURE_RUN })
   const header = page.locator('[data-panel="scenario-roster"] .panel-header')
   await expect(header.locator('[data-help]')).toBeVisible()
-  await expect(header.locator('[data-help]')).toHaveAttribute('data-help-ids', 'scenario-pick')
+  await expect(header.locator('[data-help]')).toHaveAttribute('data-help-ids', 'scenario-pick run-window')
   await expect(page.locator('.hint-line')).toHaveCount(0)
 })
 

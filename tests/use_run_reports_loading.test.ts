@@ -57,7 +57,7 @@ function recording(): StateFramesLatest {
 /** The reader's choice, the way the context holds it once a run is picked or restored. */
 function choose(id: string): void {
   const link = emptyLink()
-  link.run = { id, units: [], position: null }
+  link.run = { id, units: [], position: null, window: null }
   useContextStore().restore({ [MAIN_LINK]: link })
 }
 

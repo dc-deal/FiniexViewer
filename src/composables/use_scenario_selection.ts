@@ -3,8 +3,16 @@ import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
 /** The scenarios a reader has narrowed to, and the only ways to change that. */
 export interface ScenarioSelection {
-  /** The scenarios on show. EMPTY means the whole run — never "nothing". */
+  /** The scenarios in focus — what the reader CHOSE. EMPTY means none chosen, never "nothing". */
   units: Ref<string[]> | ComputedRef<string[]>
+  /**
+   * The scenarios ON SHOW (viewer#64): the focus where there is one, else those of the run's window of
+   * time. Null is the whole run; an EMPTY list is a window holding none. A list FILTERS by this, so a
+   * window narrows it without reading as a choice — the scenario list picks by `units` alone.
+   */
+  shown: Ref<string[] | null> | ComputedRef<string[] | null>
+  /** The scenarios of the run's window of time alone, the focus aside; null where no window is in force. */
+  inWindow: Ref<string[] | null> | ComputedRef<string[] | null>
   /** Adds a scenario to the narrowing, or takes it out again. */
   toggle: (unit: string) => void
 }
@@ -29,6 +37,8 @@ export function provideScenarioSelection(selection: ScenarioSelection): void {
 
 const WHOLE_RUN: ScenarioSelection = {
   units: computed(() => []),
+  shown: computed(() => null),
+  inWindow: computed(() => null),
   toggle: () => {},
 }
 
@@ -41,9 +51,10 @@ export function useScenarioSelection(): ScenarioSelection {
 }
 
 /**
- * Does this row belong to what is on show? An empty narrowing admits everything, which is what
- * makes the same predicate serve both states without a branch at every call site.
+ * Does this row belong to what is on show? Null — the whole run — admits everything, so the one
+ * predicate serves both states without a branch at every call site; an empty list, a window holding
+ * no scenario, admits nothing.
  */
-export function showsUnit(units: string[], name: string): boolean {
-  return units.length === 0 || units.includes(name)
+export function isShown(shown: string[] | null, name: string): boolean {
+  return shown === null || shown.includes(name)
 }

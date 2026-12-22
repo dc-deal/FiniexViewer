@@ -10,6 +10,7 @@ import { writeLink } from '@/link_address'
 import { useContextStore } from '@/stores/context_store'
 import { useDockStore } from '@/stores/dock_store'
 import { useRunChartStore } from '@/stores/run_chart_store'
+import { useRunWindowStore } from '@/stores/run_window_store'
 import { useRunsStore } from '@/stores/runs_store'
 import type { ChartUnitBlock } from '@/types/run_chart_types'
 import { t } from '@/translate'
@@ -17,7 +18,8 @@ import { t } from '@/translate'
 /**
  * What the run chart shows — which unit, in which timeframe — beside the tabs while it is the panel
  * in front: `EURGBP_refusals_01 · M1`. A unit nothing can be drawn for stays listed, disabled, with
- * the reason, so the list is the run's whole set of units rather than a shorter one. ≡ Layers opens
+ * the reason, so the list is the run's whole set of units rather than a shorter one — of its window
+ * of time, where one is in force (viewer#64). ≡ Layers opens
  * the panel that arranges what the chart draws, beside it — marked while that panel is open. The
  * link button copies a link to the view on show (viewer#60).
  */
@@ -54,11 +56,23 @@ const timeframeOptions = computed(() => coveredTimeframes.value.map(tf => {
   return { value: tf, label: count ? `${tf} ● ${count}` : tf }
 }))
 
-const unitOptions = computed(() => (units.value ?? []).map(entry => ({
-  value: entry.name,
-  label: entry.block ? `${entry.name} — ${BLOCKED[entry.block]}` : entry.name,
-  disabled: entry.block !== null,
-})))
+const runWindow = useRunWindowStore()
+
+/**
+ * The units the run's window holds, as the scenario list does — ninety-odd scenarios are read a
+ * window at a time here too — and the unit on show wherever it lies, so the select never names
+ * nothing. Without a window, every unit.
+ */
+const unitOptions = computed(() => {
+  const held = runWindow.inWindow
+  return (units.value ?? [])
+    .filter(entry => held === null || held.includes(entry.name) || entry.name === unit.value?.name)
+    .map(entry => ({
+      value: entry.name,
+      label: entry.block ? `${entry.name} — ${BLOCKED[entry.block]}` : entry.name,
+      disabled: entry.block !== null,
+    }))
+})
 
 /**
  * The view on show as a link (viewer#60): this window's server, the run, the scenarios in focus — or,

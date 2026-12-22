@@ -24,7 +24,7 @@ describe('useContextStore', () => {
     store.mark(MARK)
 
     store.selectRun('20261012_074850_f1c9c04c')
-    expect(store.main.run).toEqual({ id: '20261012_074850_f1c9c04c', units: [], position: null })
+    expect(store.main.run).toEqual({ id: '20261012_074850_f1c9c04c', units: [], position: null, window: null })
   })
 
   it('narrows without touching the mark, and without duplicates', () => {
@@ -73,7 +73,7 @@ describe('useContextStore', () => {
   it('restores stored links without cascading, and always keeps the main link', () => {
     const store = useContextStore()
     const stored = emptyLink()
-    stored.run = { id: '20261012_074826_88026ae2', units: ['EURGBP_partial_close'], position: MARK }
+    stored.run = { id: '20261012_074826_88026ae2', units: ['EURGBP_partial_close'], position: MARK, window: { from: 1, to: 2 } }
     store.restore({ [MAIN_LINK]: stored })
     expect(store.main.run).toEqual(stored.run)
 

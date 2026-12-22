@@ -35,7 +35,7 @@ defineProps<{
 
 /** A scenario in focus: these figures stay the run's, and the first currency's line says so. */
 const narrowing = useScenarioSelection()
-const narrowed = computed(() => narrowing.units.value.length > 0)
+const narrowed = computed(() => narrowing.shown.value !== null)
 
 /**
  * What the run PAID, run-wide. The per-unit split is in the scenario roster's card; there is no
