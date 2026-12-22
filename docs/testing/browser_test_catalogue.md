@@ -97,6 +97,12 @@ One entry per spec in `e2e/`, saying what it proves that jsdom cannot. Look a sp
   still open after a real reload and in the section opened as a panel of its own.
   And as a panel of its own the table reaches the bottom of it, the whole table scrolling with its
   headings sticky, while in the bundle's column its list keeps its cap — only a browser lays out.
+- `run_window.spec.ts` holds a run of many scenarios read a window of time at a time (viewer#64),
+  over ninety-six day-long scenarios built from the capture (`many_scenarios.ts`): the run opening
+  on its first month with the scenario list, the menu bar, the timeline's frame and the period table
+  holding that month; a step on moving all four; a scenario in focus that the new window leaves out
+  let go; and the window kept across a real reload, then the whole run shown once asked.
+  `performance.spec.ts` opens the same run's Scenarios and Booking periods read whole and read a window.
 - `run_chart.spec.ts` holds the run chart: the chart mark on a trade opening it BESIDE the run
   report, on the trade's unit, drawn on a canvas with its marks counted on the element and the
   position marked in the list; the Panels menu opening it on the first unit with trades; the opening

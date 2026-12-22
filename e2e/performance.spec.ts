@@ -2,6 +2,7 @@ import { test, expect } from './cdp_fixture'
 import type { Page } from '@playwright/test'
 import { fixture, mockApi, revealFixtureRun, FIXTURE_DEPLOYMENT, FIXTURE_RUN, LIVE_RUN, SERIES_RUN, STATE_FRAME_RUNS } from './api_mock'
 import { openWith, showPanel, FIXTURES_SHOWN } from './arrangement_seed'
+import { COUNT as MANY, serveManyScenarios } from './many_scenarios'
 
 /**
  * How long the views take to become USABLE.
@@ -251,6 +252,38 @@ test('a year of booking periods is framed and drawn apart quickly', async ({ pag
   })
   expect(ms).toBeLessThan(5000)
 })
+
+/**
+ * A run of ninety-six day-long scenarios (viewer#64): read whole, the scenario list and the booking
+ * periods draw every one of them; read a window at a time, a month's. From the two sections opened
+ * until the scenario list holds the rows of the reading and the period table counts its periods.
+ */
+for (const reading of ['the whole run', 'a window'] as const) {
+  test(`96 scenarios, read as ${reading}, open quickly`, async ({ page }) => {
+    await serveManyScenarios(page)
+    // a threshold above the run reads it whole, as every run was read before viewer#64
+    if (reading === 'the whole run') {
+      await page.addInitScript(() => localStorage.setItem('settings.v1', JSON.stringify({ version: 1, scenarioThreshold: 100 })))
+    }
+    await page.setViewportSize({ width: 1600, height: 900 })
+    await openWith(page, '/', { run: FIXTURE_RUN })
+    const triggers = ['Scenarios', 'Booking periods'].map(section => page.locator('.panel-trigger', { hasText: section }))
+    for (const trigger of triggers) {
+      await trigger.waitFor()
+      // closed first, so the figure is the opening and not a section drawn at load
+      if ((await trigger.getAttribute('aria-expanded')) === 'true') await trigger.click()
+    }
+    // January holds 27 of the 96
+    const rows = reading === 'a window' ? 27 : MANY
+
+    const ms = await timed(`96 scenarios — ${reading}`, async () => {
+      for (const trigger of triggers) await trigger.click()
+      await expect(page.locator('[data-panel="scenario-roster"] .roster-name')).toHaveCount(rows, { timeout: 30_000 })
+      await expect(page.locator('[data-panel="booking-periods"] .period-table')).toContainText(`${rows} booking periods`, { timeout: 30_000 })
+    })
+    expect(ms).toBeLessThan(5000)
+  })
+}
 
 /**
  * The run chart since it draws for itself (viewer#41): its own drawing host places and paints every
