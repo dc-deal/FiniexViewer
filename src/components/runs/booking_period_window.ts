@@ -157,9 +157,25 @@ export function rangeLabel(from: number, to: number): string {
   return `${start} → ${end}`
 }
 
+/** A window moved free that is at least this long is named by its days alone. */
+const NAMED_BY_DAYS_MS = 2 * 86_400_000
+
+/** `06 Mar`, as the timeline's axis writes a day. */
+function dayOf(at: Date): string {
+  return `${String(at.getUTCDate()).padStart(2, '0')} ${MONTHS[at.getUTCMonth()]}`
+}
+
+/** `13:00Z`, as the timeline's axis writes a time of day. */
+function clockOf(at: Date): string {
+  return `${String(at.getUTCHours()).padStart(2, '0')}:${String(at.getUTCMinutes()).padStart(2, '0')}Z`
+}
+
 /**
- * A window's name: the preset it is — `2021`, `Q2 2021`, `Feb 2026` — else its two ends. The booking
- * period timeline titles its detail with it, and the run's window bar says it, so the two agree.
+ * A window's name: the preset it is — `2021`, `Q2 2021`, `Feb 2026` — else its two ends, only as
+ * fine as its length needs: `17 Oct → 18 Nov 2025` for days, `17 Oct 13:00 → 18:44Z` within them.
+ * To the second, a dragged window's name ran over six lines of a narrow window bar (the operator's
+ * screen, 2026-12-24); its exact ends stand on the timeline's axis. The booking period timeline
+ * titles its detail with it, and the run's window bar says it, so the two agree.
  *
  * @param window The window on show.
  * @param preset The offered preset it is exactly, or null for one moved free.
@@ -170,5 +186,13 @@ export function windowName(window: TimeWindow, preset: WindowPreset | null): str
   if (preset === 'year') return String(year)
   if (preset === 'quarter') return `Q${Math.floor(first.getUTCMonth() / 3) + 1} ${year}`
   if (preset === 'month') return `${MONTHS[first.getUTCMonth()]} ${year}`
-  return rangeLabel(window.from, window.to)
+  const last = new Date(window.to)
+  const endYear = last.getUTCFullYear()
+  if (window.to - window.from >= NAMED_BY_DAYS_MS) {
+    return endYear === year
+      ? `${dayOf(first)} → ${dayOf(last)} ${year}`
+      : `${dayOf(first)} ${year} → ${dayOf(last)} ${endYear}`
+  }
+  const end = dayOf(last) === dayOf(first) ? clockOf(last) : `${dayOf(last)} ${clockOf(last)}`
+  return `${dayOf(first)} ${clockOf(first).slice(0, -1)} → ${end}`
 }

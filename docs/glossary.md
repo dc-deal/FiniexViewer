@@ -102,7 +102,7 @@ Layers](panels/chart_drawings_and_layers.md).
 has more of them than the trade history summarises at (viewer#64): the scenario list, the booking
 periods, the trade history, the orders and the run chart's unit menu show the scenarios that reach
 into it, and the booking period timeline draws it as its frame. On screen as *Window*, named by its
-calendar unit (`Feb 2026`) or its two ends. FiniexTestingIDE's word in its own sense — there a
+calendar unit (`Feb 2026`) or its two ends, as finely as its length needs (`02 Dec → 15 Dec 2025`). FiniexTestingIDE's word in its own sense — there a
 *window* is always a span of time — checked 2026-12-22; not their *data window*, which is the stretch
 ONE unit was declared to cover, and a choice of the reader's rather than anything a run declared.
 See [Scenario Roster and Focus](runs/scenario_roster_and_focus.md#a-window-of-time--a-run-of-many-scenarios).

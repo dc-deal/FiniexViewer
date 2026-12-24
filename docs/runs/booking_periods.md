@@ -108,7 +108,9 @@ Q2 2021   ETHUSD_blocks_01 ▕▓▏▕▓▏▕░▏▕▓▏▕▓▏▕▓�
   each the unit around the frame's middle — a quarter from January, April, July or October, a week
   from Monday — cut at the run's edges, and offered only where shorter than the run: a frame as long
   as the whole would draw it twice. The detail's scale is named by its preset (`Q2 2021`, `Jun 2021`)
-  and by its two ends where it was dragged free.
+  and by its two ends where it was dragged free — by their days (`02 Dec → 15 Dec 2025`), and only
+  within two days by their clocks, to the minute (`17 Oct 13:00 → 18:44Z`). The exact ends stand on
+  the axis beneath.
 - **The first frame** is the longest preset whose busiest lane gives each period 8 px from the run's
   start — the 6 px a ring takes and two to spare: on the year-long run in the archive, at 800 px, the
   first quarter.
