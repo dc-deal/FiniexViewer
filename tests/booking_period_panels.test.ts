@@ -1108,4 +1108,36 @@ describe('BookingPeriodTimeline — the run\'s window as its frame', () => {
     expect(wrapper.findAllComponents(TimelineChart)).toHaveLength(1)
     expect(wrapper.find('[data-preset]').exists()).toBe(false)
   })
+
+  type Lane = { id: string, label: string, spans: unknown[] }
+
+  /** viewer#67: the overview packed by time, a lane per scenario only beneath it. */
+  it('packs the overview by time: scenarios one after another share a row that says how many it holds', () => {
+    const [overview, detail] = mountBound(channel()).findAllComponents(TimelineChart)
+    const rows = overview!.props('lanes') as Lane[]
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.label).toBe('2 scenarios')
+    expect(rows[0]!.spans).toHaveLength(PERIODS.length)
+    expect((detail!.props('lanes') as Lane[]).map(lane => lane.id)).toEqual(['early'])
+  })
+
+  it('opens a second row only for a scenario that overlaps the first', () => {
+    // from 20 January into February, across `early`'s days
+    const middle = Array.from({ length: 30 }, (_, day) => period({
+      unit_name: 'middle', period_no: day + 1,
+      opened_at: stamp(START + (19 + day) * DAY), closed_at: stamp(START + (20 + day) * DAY - 1000),
+    }))
+    const wrapper = mount(BookingPeriodTimeline, {
+      props: { periods: [...PERIODS, ...middle], keyFields: ['unit_name', 'period_no'], order: 'time', runWindow: channel() },
+    })
+    const rows = wrapper.findAllComponents(TimelineChart)[0]!.props('lanes') as Lane[]
+    // `late` follows `early` in the first row; `middle` overlaps it and takes the second
+    expect(rows.map(row => row.label)).toEqual(['2 scenarios', '1 scenario'])
+    expect(rows[1]!.spans).toHaveLength(30)
+  })
+
+  it('keeps a labelled lane per scenario in the overview where the run\'s window does not apply', () => {
+    const overview = mountBound(channel({ applies: false })).findAllComponents(TimelineChart)[0]!
+    expect((overview.props('lanes') as Lane[]).map(lane => lane.label)).toEqual(['early', 'late'])
+  })
 })

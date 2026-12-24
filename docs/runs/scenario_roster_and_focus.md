@@ -76,8 +76,9 @@ what moves, because the question a reader brings is *what happened in March*.
   where no scenario is in focus; a focus is the narrower of the two and is said instead.
 - **The booking period timeline draws it as its frame.** Its overview stays the whole run (or the
   focus), so the frame can be dragged over all of it; a drag sets the window after a pause, and the
-  bar's presets and the timeline's are the same. The stretch drawn apart beneath shows only the
-  lanes with a period in the frame.
+  bar's presets and the timeline's are the same. The overview packs the scenarios by time, so a run
+  of trading days a scenario each is one row (viewer#67); the stretch drawn apart beneath shows a lane
+  per scenario, only those with a period in the frame.
 - **A new window lets go of a focus outside it** — a choice nobody could see or undo there. One
   inside it stays.
 - **◀ ▶ step** a calendar window to its neighbour and a dragged one by its own length, kept inside

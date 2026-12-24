@@ -125,6 +125,13 @@ Q2 2021   ETHUSD_blocks_01 ▕▓▏▕▓▏▕░▏▕▓▏▕▓▏▕▓�
   keeps the whole run — or the scenario in focus — while the table below holds the window's periods,
   and says so where the window holds none. A run of few scenarios, and a deployment, keep the frame
   of their own. See [Scenario Roster and Focus](scenario_roster_and_focus.md#a-window-of-time--a-run-of-many-scenarios).
+- **There the overview packs its scenarios by time** (viewer#67): each goes into the first row whose
+  last period closed before its first opens, and a row says how many scenarios it holds
+  (`94 scenarios`); a period's card names its own. Ninety-four trading days, a scenario each, are ONE
+  row where they drew ninety-four lanes of a sliver each, and the frame stood thousands of pixels
+  above the stretch it draws apart. Scenarios that overlap open a second row. The detail beneath
+  keeps a lane per scenario in the order chosen; *Order lanes by* orders only that, as the overview
+  is by time whatever the order.
 
 The run's Booking Periods and a deployment's draw the same component, so both have it; nothing over
 several periods is figured for the frame — the *closing* stays FiniexTestingIDE's to serve (#46).

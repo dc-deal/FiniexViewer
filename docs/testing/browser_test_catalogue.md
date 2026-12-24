@@ -100,7 +100,8 @@ One entry per spec in `e2e/`, saying what it proves that jsdom cannot. Look a sp
 - `run_window.spec.ts` holds a run of many scenarios read a window of time at a time (viewer#64),
   over ninety-six day-long scenarios built from the capture (`many_scenarios.ts`): the run opening
   on its first month with the scenario list, the menu bar, the timeline's frame and the period table
-  holding that month; a step on moving all four; a scenario in focus that the new window leaves out
+  holding that month; a step on moving all four; the timeline's overview packed into one row of
+  ninety-six scenarios, a lane each only beneath it (viewer#67); a scenario in focus that the new window leaves out
   let go; and the window kept across a real reload, then the whole run shown once asked.
   `performance.spec.ts` opens the same run's Scenarios and Booking periods read whole and read a window.
 - `run_chart.spec.ts` holds the run chart: the chart mark on a trade opening it BESIDE the run

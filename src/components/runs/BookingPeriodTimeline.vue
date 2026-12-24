@@ -146,22 +146,27 @@ const unsorted = computed(() =>
   props.sessions?.length ? deploymentScope.value : runScope.value
 )
 
+/** Where a lane's first period opens. */
+function laneStart(lane: TimelineLane): number {
+  return Math.min(...lane.spans.map(span => span.from))
+}
+
+/**
+ * Lanes by start time. Two units CAN open at the same instant — measured 2026-09-29, one pair of a
+ * walk-forward set to the millisecond — and then the order came from whatever sequence the response
+ * happened to carry. The name settles it, so the same run draws the same chart twice. Only an exact
+ * tie: a millisecond apart is a real difference, and a tolerance would be a rule we invented.
+ */
+function byStart(lanes: TimelineLane[]): TimelineLane[] {
+  return [...lanes].sort((a, b) => laneStart(a) - laneStart(b) || a.label.localeCompare(b.label))
+}
+
 const scope = computed(() => {
   const current = unsorted.value
   if (props.order === 'name') {
     return { ...current, lanes: [...current.lanes].sort((a, b) => a.label.localeCompare(b.label)) }
   }
-  const earliest = (lane: typeof current.lanes[number]): number =>
-    Math.min(...lane.spans.map(span => span.from))
-  // Two units CAN open at the same instant — measured 2026-09-29, one pair of a walk-forward set
-  // to the millisecond — and then the order came from whatever sequence the response happened to
-  // carry. The name settles it, so the same run draws the same chart twice. Only an exact tie:
-  // a millisecond apart is a real difference, and a tolerance would be a rule we invented.
-  return {
-    ...current,
-    lanes: [...current.lanes].sort((a, b) =>
-      earliest(a) - earliest(b) || a.label.localeCompare(b.label)),
-  }
+  return { ...current, lanes: byStart(current.lanes) }
 })
 
 /** The calendar day of an instant, `2025-10-13`. */
@@ -369,6 +374,35 @@ const detailLanes = computed<TimelineLane[]>(() => {
     .filter(lane => lane.spans.length > 0)
 })
 
+/**
+ * The overview's rows where the run's window applies (viewer#67): the scenarios packed by time, each
+ * into the first row whose last period closed before its first opens. A run of ninety-four trading
+ * days, a scenario each, is ONE row where it drew ninety-four lanes of a sliver each, and the frame
+ * stood thousands of pixels above the stretch it draws apart. Each row says how many scenarios it
+ * holds, and a period's card names its own. The detail beneath keeps a lane per scenario, in the
+ * order chosen; the overview is by time whatever the order. Arrangement over the served stamps.
+ */
+const overviewLanes = computed<TimelineLane[]>(() => {
+  if (!bound.value) return scope.value.lanes
+  const rows: { closes: number, lanes: TimelineLane[] }[] = []
+  for (const lane of byStart(scope.value.lanes)) {
+    const opens = laneStart(lane)
+    const closes = Math.max(...lane.spans.map(span => span.to))
+    const row = rows.find(candidate => candidate.closes <= opens)
+    if (row) {
+      row.lanes.push(lane)
+      row.closes = closes
+    } else {
+      rows.push({ closes, lanes: [lane] })
+    }
+  }
+  return rows.map((row, index) => ({
+    id: `scenarios-${index + 1}`,
+    label: plural(row.lanes.length, t('scenario'), t('scenarios')),
+    spans: row.lanes.flatMap(lane => lane.spans),
+  }))
+})
+
 /** The calendar years a stretch touches. */
 function yearsIn(at: TimeWindow): number {
   return new Date(at.to).getUTCFullYear() - new Date(at.from).getUTCFullYear() + 1
@@ -417,7 +451,7 @@ const detailName = computed(() => {
     </div>
 
     <TimelineChart
-      :lanes="scope.lanes"
+      :lanes="overviewLanes"
       :from="scope.from"
       :to="scope.to"
       :format="axisFormat"

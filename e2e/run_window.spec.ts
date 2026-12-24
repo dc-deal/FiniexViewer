@@ -49,6 +49,18 @@ test('steps on, and the list and the frame on the timeline move with it', async 
   await expect(statement(page)).toContainText('Window Feb 2026 · 28 of 96')
 })
 
+/** viewer#67: ninety-six days one after another are one row of the overview, a lane each only beneath it. */
+test('packs the overview into one row, and draws a lane per scenario only beneath it', async ({ page }) => {
+  await openRun(page)
+  const timeline = page.locator('[data-panel="booking-periods"] .booking-timeline')
+  const overview = timeline.locator('.timeline:not([data-detail])')
+  await expect(overview.locator('.lane-label')).toHaveText([`${COUNT} scenarios`])
+  await expect(timeline.locator('[data-detail] .lane-label')).toHaveCount(27)
+  // one row: the overview no taller than a few of the detail's lanes, where it was ninety-six of them
+  const height = (await overview.boundingBox())!.height
+  expect(height).toBeLessThan(150)
+})
+
 /** A focus outside the new window is let go (decision 2 of viewer#64): nobody could see or undo it there. */
 test('lets go of a scenario in focus that the new window leaves out', async ({ page }) => {
   await openRun(page)
