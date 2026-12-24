@@ -73,6 +73,9 @@ objective it declared, and one click makes a combination the run on show.
   stretch of time, and the layout by run switches as set.
 - **A year of booking periods** — where a long run's timeline cannot set two periods apart, a frame on
   it draws the stretch it holds period by period beneath.
+- **A run of many scenarios** — above the trade history's scenario threshold a run is read a window
+  of its time at a time, a month to start; the scenario list, the booking periods, the trades and the
+  orders follow it.
 - **A warning says where it came from** — headed by the title of the validation check that decided it.
 - **Help where the pointer rests** — an ⓘ shows a name and a sentence, a click the whole text, and an
   empty area says why it is empty; in a dark and a light theme.
