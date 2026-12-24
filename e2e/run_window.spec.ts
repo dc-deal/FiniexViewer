@@ -10,11 +10,11 @@ import { COUNT, name, serveManyScenarios } from './many_scenarios'
  * the timeline following the bar, and a reload keeping the window.
  */
 
-async function openRun(page: Page): Promise<void> {
+async function openRun(page: Page, units: string[] = []): Promise<void> {
   await mockApi(page)
   await serveManyScenarios(page)
   await page.setViewportSize({ width: 1600, height: 1000 })
-  await openWith(page, '/', { run: FIXTURE_RUN })
+  await openWith(page, '/', { run: FIXTURE_RUN, units })
   for (const section of ['Scenarios', 'Booking periods']) {
     const trigger = page.locator('.panel-trigger', { hasText: section })
     await trigger.waitFor()
@@ -47,6 +47,15 @@ test('steps on, and the list and the frame on the timeline move with it', async 
   await expect(rosterNames(page).first()).toHaveText(name(27))
   await expect(detailScale(page)).toHaveText('Feb 2026')
   await expect(statement(page)).toContainText('Window Feb 2026 · 28 of 96')
+})
+
+/** A scenario in focus and no window, as a link names them: the run opens on the month that holds it, not on its first. */
+test('opens on the month that holds a scenario in focus named before any window', async ({ page }) => {
+  await openRun(page, [name(27)])
+  await expect(bar(page).locator('.run-window-name')).toHaveText('Feb 2026')
+  await expect(rosterNames(page)).toHaveCount(28)
+  await expect(rosterNames(page).first()).toHaveText(name(27))
+  await expect(detailScale(page)).toHaveText('Feb 2026')
 })
 
 /** viewer#67: ninety-six days one after another are one row of the overview, a lane each only beneath it. */

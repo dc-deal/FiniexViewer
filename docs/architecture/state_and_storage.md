@@ -130,7 +130,8 @@ with the whole list above it.
 
 A link says *look at this*: the server, the run, the scenarios in focus, the position marked, and the
 run chart's timeframe and moment. The run's window of time (viewer#64) is not carried yet: the run opens on
-its first window, as it does without a link. Its keys are the link keys of the context store; never the layout,
+its first window, as it does without a link — or, where the link names scenarios in focus outside it, on the
+stretch that holds them. Its keys are the link keys of the context store; never the layout,
 which is where things stand and stays the reader's own (`link_address.ts`).
 
 ```

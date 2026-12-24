@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import {
   clampWindow, offeredPresets, presetIn, presetOf, windowName, type WindowPreset,
 } from '@/components/runs/booking_period_window'
@@ -50,15 +50,18 @@ export const useRunWindowStore = defineStore('runWindow', () => {
    */
   const applies = computed(() => scenarios.value.length > settings.settings.scenarioThreshold && presets.value.length > 0)
 
+  /** The preset this run opens on. Null where none is offered. */
+  const openingPreset = computed<WindowPreset | null>(() =>
+    presets.value.includes(OPENING_PRESET) ? OPENING_PRESET : presets.value[presets.value.length - 1] ?? null)
+
   /** The window in force: the one asked for, kept inside the run; none for the whole run; the opening stretch where nothing was asked. */
   const window = computed<TimeWindow | null>(() => {
     const at = scale.value
-    if (!applies.value || !at) return null
+    if (!applies.value || !at || !openingPreset.value) return null
     const asked = context.main.run.window
     if (asked === 'whole') return null
     if (asked) return clampWindow(asked, at)
-    const preset = presets.value.includes(OPENING_PRESET) ? OPENING_PRESET : presets.value[presets.value.length - 1]!
-    return presetIn(preset, at.from, at)
+    return presetIn(openingPreset.value, at.from, at)
   })
 
   /**
@@ -72,6 +75,22 @@ export const useRunWindowStore = defineStore('runWindow', () => {
       .filter(entry => !entry.stretch || (entry.stretch.from < at.to && entry.stretch.to > at.from))
       .map(entry => entry.name)
   })
+
+  /**
+   * A focus named before any window was asked for — a copied link's, or one kept with the run — that the
+   * opening stretch would hide: the scenario list would leave it out while every other panel showed it.
+   * The window opens on the stretch holding the focus instead, written as asked, so that letting the focus
+   * go afterwards moves nothing. With several scenarios in focus, the stretch of the earliest.
+   */
+  watch([applies, scale, () => context.main.run.window, () => context.main.run.units], () => {
+    const at = scale.value
+    const opening = window.value
+    if (!applies.value || !at || !opening || !openingPreset.value || context.main.run.window !== null) return
+    const focused = scenarios.value.flatMap(entry =>
+      entry.stretch && context.main.run.units.includes(entry.name) ? [entry.stretch] : [])
+    if (focused.every(stretch => stretch.from < opening.to && stretch.to > opening.from)) return
+    context.setWindow(presetIn(openingPreset.value, Math.min(...focused.map(stretch => stretch.from)), at))
+  }, { immediate: true })
 
   /** The offered preset the window is exactly, or null for one moved free. */
   const preset = computed(() => window.value && scale.value ? presetOf(window.value, scale.value) : null)

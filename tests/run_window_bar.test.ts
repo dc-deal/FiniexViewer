@@ -44,6 +44,9 @@ describe('RunWindowBar', () => {
     expect(wrapper.find('.run-window').attributes('data-window')).toBe('set')
     expect(wrapper.find('.run-window-name').text()).toBe('Feb 2026')
     expect(wrapper.find('.run-window-count').text()).toBe('22 of 94 in the window')
+    // the words a narrow bar gives up first, and the × wrapping with the count it ends
+    expect(wrapper.find('.run-window-tail').text()).toBe('in the window')
+    expect(wrapper.find('.run-window-end [data-action="window-whole"]').exists()).toBe(true)
     expect(wrapper.find('[data-preset="month"]').attributes('aria-pressed')).toBe('true')
     expect(wrapper.find('[data-preset="week"]').attributes('aria-pressed')).toBeUndefined()
   })

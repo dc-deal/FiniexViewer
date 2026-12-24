@@ -63,7 +63,9 @@ what moves, because the question a reader brings is *what happened in March*.
 - **What it is:** a stretch of the run's market clock, held in the run's link (`run.window`) and
   stored with it. `null` is *nothing chosen*, so the run opens on its first month (or its shortest
   preset); `'whole'` is the reader's *the whole run*, which the opening month does not override.
-  A new run clears it. A copied link does not carry it.
+  A new run clears it. A copied link does not carry it. A focus named before any window — a link's,
+  or one kept with the run — that the opening month would leave out opens the window on the stretch
+  that holds it instead, written as chosen, so letting the focus go afterwards moves nothing.
 - **What it holds:** the scenarios whose served first and last tick (`first_tick_time`,
   `last_tick_time` on the roster's rows) reach into it, and every scenario without ticks, which no
   window can place outside. Arrangement over served instants — never a figure
@@ -83,6 +85,9 @@ what moves, because the question a reader brings is *what happened in March*.
   inside it stays.
 - **◀ ▶ step** a calendar window to its neighbour and a dragged one by its own length, kept inside
   the run; at the run's edge the arrow is disabled.
+- **A narrow bar stays one line as long as it can.** Below 36rem the count gives up its words
+  (`22 of 94`), and where even that does not fit, the count and its × wrap together — a × alone on
+  a second line would belong to nothing, and a bar that wraps on a step moves the list beneath it.
 
 ## Choosing scenarios — `run.units`, and what must not be narrowed with them
 

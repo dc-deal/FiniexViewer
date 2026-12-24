@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
+import { nextTick } from 'vue'
 import { setActivePinia, createPinia } from 'pinia'
 import { useContextStore } from '@/stores/context_store'
 import { useRunReportsStore } from '@/stores/run_reports_store'
@@ -126,11 +127,36 @@ describe('useRunWindowStore', () => {
     const context = useContextStore()
     const runWindow = useRunWindowStore()
 
-    context.toggleUnit('day_5')
     runWindow.step(1)
+    context.toggleUnit('day_5')
+    runWindow.set({ from: Date.UTC(2026, 2, 1), to: Date.UTC(2026, 2, 15) })
     expect(context.main.run.units).toEqual(['day_5'])
 
     runWindow.step(-1)
     expect(context.main.run.units).toEqual([])
+  })
+
+  /** A copied link names a focus and no window: the run opens on the stretch that holds the focus. */
+  it('opens on the stretch that holds a focus named before any window was asked for', async () => {
+    serveRun()
+    const context = useContextStore()
+    const runWindow = useRunWindowStore()
+    // a focus the opening month holds leaves the window as it opened
+    context.setUnits(['day_1'])
+    await nextTick()
+    expect(context.main.run.window).toBeNull()
+    expect(runWindow.name).toBe('Feb 2026')
+
+    serveRun()
+    context.setUnits(['day_5'])
+    await nextTick()
+    expect(context.main.run.window).toEqual({ from: Date.UTC(2026, 2, 1), to: Date.UTC(2026, 3, 1) })
+    expect(runWindow.name).toBe('Mar 2026')
+    expect(runWindow.inWindow).toContain('day_5')
+
+    // written as asked: letting the focus go moves nothing
+    context.clearUnits()
+    await nextTick()
+    expect(runWindow.name).toBe('Mar 2026')
   })
 })

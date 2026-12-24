@@ -53,19 +53,21 @@ const total = computed(() => runWindow.scenarios.length)
       :data-preset="preset"
       @click="runWindow.choose(preset)"
     >{{ PRESET_WORDS[preset] }}</AppButton>
-    <span class="run-window-count">
-      <template v-if="runWindow.inWindow">{{ held }} {{ t('of') }} {{ total }} {{ t('in the window') }}</template>
-      <template v-else>{{ t('the whole run') }} · {{ total }}</template>
+    <span class="run-window-end">
+      <span class="run-window-count">
+        <template v-if="runWindow.inWindow">{{ held }} {{ t('of') }} {{ total }}<span class="run-window-tail">{{ ' ' + t('in the window') }}</span></template>
+        <template v-else>{{ t('the whole run') }} · {{ total }}</template>
+      </span>
+      <AppButton
+        v-if="runWindow.inWindow"
+        variant="quiet"
+        size="compact"
+        glyph
+        :aria-label="t('The whole run')"
+        data-action="window-whole"
+        @click="runWindow.clear()"
+      ><AppIcon name="action-close" /></AppButton>
     </span>
-    <AppButton
-      v-if="runWindow.inWindow"
-      variant="quiet"
-      size="compact"
-      glyph
-      :aria-label="t('The whole run')"
-      data-action="window-whole"
-      @click="runWindow.clear()"
-    ><AppIcon name="action-close" /></AppButton>
   </div>
 </template>
 
@@ -79,6 +81,25 @@ const total = computed(() => runWindow.scenarios.length)
   margin: 0 0 var(--space-sm);
   font-family: monospace;
   font-size: var(--font-size-sm);
+  container: run-window / inline-size;
+}
+
+/* the count and the × that ends the window wrap together: a × alone on a second line belongs to nothing */
+.run-window-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  white-space: nowrap;
+}
+
+/* where the bar is narrow, the count keeps its figures and gives up its words first, so the bar stays one
+   line at a docked panel's usual width — a step from 8 to 12 then wraps nothing and moves no list below.
+   Measured 2026-12-24 with `Jan 2026 · 27 of 96`: one line down to 580 px with the words and to 480 px
+   without them; below that the count and the × wrap together */
+@container run-window (max-width: 36rem) {
+  .run-window-tail {
+    display: none;
+  }
 }
 
 .run-window-label,
