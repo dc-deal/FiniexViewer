@@ -45,7 +45,7 @@ GET /api/v1/reports/runs/{run_id}/run-summary         cross-section KPIs, summed
 GET /api/v1/reports/runs/{run_id}/scenario-details    the ROSTER — every scenario, produced or not
 GET /api/v1/reports/runs/{run_id}/warnings-errors     tiered warnings, per-unit errors, run outcome
 GET /api/v1/validation-checks                         what every check id a warning names means — read once
-GET /api/v1/reports/runs/{run_id}/portfolio           the same KPIs broken down per unit, and the positions still open
+GET /api/v1/reports/runs/{run_id}/portfolio           the same KPIs broken down per unit, the positions still open, and each unit's deepest drawdown periods
 GET /api/v1/reports/runs/{run_id}/booking-periods     the bookkeeping stretches, plus a completeness check
 GET /api/v1/reports/runs/{run_id}/config              what the run was commissioned with
 GET /api/v1/reports/runs/{run_id}/trade-history       every closed position, with its excursions

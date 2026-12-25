@@ -15,6 +15,7 @@ const SLOTS_OF_SOURCE: Record<string, string[]> = {
   runSummary: ['runSummary'],
   feedHealth: ['runSummary'],
   signal: ['signal'],
+  drawdownPeriods: ['portfolio'],
   warningsErrors: ['warningsErrors'],
   broker: ['broker'],
   aggregated: ['aggregated'],
@@ -99,6 +100,9 @@ export const useRunSectionsStore = defineStore('run_sections', () => {
     feedHealth: runs.feedHealth,
     // nothing where the run read no signal source: an empty list has nothing to say, as Feed health
     signal: reports.signal?.units.length ? reports.signal : null,
+    // nothing where no unit fell below its peak, and on a run recorded before contract 66, whose units
+    // list no period at all: an empty list has nothing to say
+    drawdownPeriods: reports.portfolio?.units.some(unit => unit.account_drawdown_periods.length > 0) ? reports.portfolio : null,
     warningsErrors: reports.warningsErrors,
     portfolio: reports.portfolio,
     broker: reports.broker,
@@ -123,6 +127,7 @@ export const useRunSectionsStore = defineStore('run_sections', () => {
     runSummary: runs.loadingSummary,
     feedHealth: runs.loadingSummary,
     signal: reports.loadingSignal,
+    drawdownPeriods: reports.loadingPortfolio,
     warningsErrors: reports.loadingWarningsErrors,
     portfolio: reports.loadingPortfolio,
     broker: reports.loadingBroker,

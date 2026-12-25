@@ -285,7 +285,10 @@ describe('api contract', () => {
     expect(open.length).toBeGreaterThan(0)
     for (const period of open) expect(period.duration_s).toBeNull()
     for (const unit of units.units) {
+      // every captured peak lay above zero, so every share is stated — null only where it did not
       const shares = unit.account_drawdown_periods.map(period => period.depth_pct)
+        .filter((share): share is number => share !== null)
+      expect(shares).toHaveLength(unit.account_drawdown_periods.length)
       expect(shares).toEqual([...shares].sort((a, b) => b - a))
       expect(unit.account_drawdown_periods.map(period => period.rank)).toEqual(shares.map((_, index) => index + 1))
       if (shares.length) expect(shares[0]).toBe(unit.account_max_dd_pct)

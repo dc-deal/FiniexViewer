@@ -61,6 +61,22 @@ describe('useRunSectionsStore', () => {
     expect(useRunSectionsStore().sources['signal']).toEqual(read)
   })
 
+  /**
+   * A run whose accounts never fell below their peak, or one recorded before contract 66, lists no
+   * drawdown period on any unit: its section leaves. One unit that fell is enough to hand it on.
+   */
+  it('hands the drawdown periods on only where a unit fell below its peak', () => {
+    const reports = useRunReportsStore()
+    const unit = (periods: number) => ({ name: `u${periods}`, account_drawdown_periods: Array.from({ length: periods }, (_, rank) => ({ rank: rank + 1 })) })
+    reports.portfolio = { run_id: 'r', units: [unit(0), unit(0)] } as unknown as PortfolioReport
+    expect(useRunSectionsStore().sources['drawdownPeriods']).toBeNull()
+    const fell = { run_id: 'r', units: [unit(0), unit(2)] } as unknown as PortfolioReport
+    reports.portfolio = fell
+    expect(useRunSectionsStore().sources['drawdownPeriods']).toEqual(fell)
+    reports.loadingPortfolio = true
+    expect(useRunSectionsStore().pending['drawdownPeriods']).toBe(true)
+  })
+
   it('says which sections are on their way, the summary standing for two', () => {
     useRunReportsStore().loadingTradeHistory = true
     useRunsStore().loadingSummary = true

@@ -234,11 +234,19 @@ export function utcDay(iso: string | null): string {
  * `2026-10-12 20:57:34Z → 20:59:06Z`. A deployment's first and last session start.
  */
 export function utcSpan(from: string | null, to: string | null): string {
-  const start = utcParts(from)
-  const end = utcParts(to)
+  return `${utcInstant(from)} → ${utcAfter(from, to)}`
+}
+
+/**
+ * A UTC instant read after another: its time alone where both fall on the same day, `20:59:06Z`,
+ * the whole instant otherwise. Empty for none, as `utcInstant`.
+ */
+export function utcAfter(anchor: string | null, iso: string | null): string {
+  const start = utcParts(anchor)
+  const end = utcParts(iso)
   const sameDay = start !== null && end !== null
     && start['year'] === end['year'] && start['month'] === end['month'] && start['day'] === end['day']
-  return `${utcInstant(from)} → ${sameDay ? `${end['hour']}:${end['minute']}:${end['second']}Z` : utcInstant(to)}`
+  return sameDay ? `${end['hour']}:${end['minute']}:${end['second']}Z` : utcInstant(iso)
 }
 
 /**

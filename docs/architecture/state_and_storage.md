@@ -49,7 +49,8 @@ is selected. `dock` and `places` are the dock store's (see [Docked Panels](../pa
 **Each panel keeps its own view in `panelViews`** (viewer#46) — HOW it shows its content, never
 WHAT, which is the link's. A record by the panel's dock id, the id `places` uses, so a section keeps
 ONE entry in the bundle's column and as a panel of its own. `expanded` holds the folds a panel can
-open — today the booking-period list, `periods-table` — and is bound to no run: the list stays open
+open — the names stand in `VIEW_FOLDS` (`arrangement_types.ts`): the booking-period list, a
+deployment's drawdown periods, the Layers panel's groups — and is bound to no run: the list stays open
 across a run change, a reload and ⇱ / ⇲. Only what differs from a default is stored, a name this
 build does not know is never read, and the dock store drops the entry of a kind this build no longer
 has when it attaches; the bundle's reset and the dock's leave it alone. A panel reads and writes it

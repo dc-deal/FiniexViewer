@@ -10,6 +10,7 @@ import ConfigPanel from '@/components/runs/ConfigPanel.vue'
 import TradeHistoryPanel from '@/components/runs/TradeHistoryPanel.vue'
 import FeedHealthPanel from '@/components/runs/FeedHealthPanel.vue'
 import SignalSourcesPanel from '@/components/runs/SignalSourcesPanel.vue'
+import DrawdownPeriodsPanel from '@/components/runs/DrawdownPeriodsPanel.vue'
 import LatestStatePanel from '@/components/runs/LatestStatePanel.vue'
 import VenueAccountPanel from '@/components/runs/VenueAccountPanel.vue'
 import type { PanelDescriptor } from '@/types/panel_types'
@@ -139,6 +140,21 @@ const PANELS: PanelDescriptor[] = [
     follows: ['run', 'units', 'window'],
     // the frame on its timeline is the run's window (viewer#64)
     chooses: ['window'],
+  },
+  {
+    // The other reading of how a run fell, beside the booking periods (viewer#65): each account's
+    // deepest stretches below its running peak, from the portfolio. Its own source answers null where
+    // no unit fell below its peak, and the column then drops it. Closed by default: evidence, opened
+    // with a question.
+    id: 'drawdown-periods',
+    title: 'Drawdown periods',
+    icon: 'kind-drawdown-periods',
+    component: DrawdownPeriodsPanel,
+    source: 'drawdownPeriods',
+    defaultOpen: false,
+    narrowing: 'filters',
+    follows: ['run', 'units', 'window'],
+    chooses: [],
   },
   {
     /*

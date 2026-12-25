@@ -700,11 +700,14 @@ export interface WarningsErrorsReport {
 export interface DrawdownPeriod {
   rank: number
   peak: number
-  // a magnitude below the peak, and the same as a share of it — ALREADY a percentage
+  // a magnitude below the peak, and the same as a share of it — ALREADY a percentage; the share is
+  // null where the peak was not above zero (their `portfolio` document)
   depth: number
-  depth_pct: number
-  started_at: string
-  trough_at: string
+  depth_pct: number | null
+  // the first value below the peak and the deepest one, on the run's own clock; null where a
+  // session's clock was not running yet
+  started_at: string | null
+  trough_at: string | null
   // null while the period was still open when the unit ended
   recovered_at: string | null
   // seconds from its start to its trough, and to its recovery; null where an instant is unknown, and

@@ -98,6 +98,16 @@ const HINTS: HintDefinition[] = [
     text: t('Per source, what its series could offer — its stretch, its gaps, why each pass ran — and per scenario, what the strategy did read: ticks with a fresh snapshot, an aged one, or none at all. The two may disagree, since a gap shorter than the staleness threshold of the run costs no stale tick. Mixed means the producer changed within the series, and scores either side of that change are not comparable.'),
   },
   {
+    id: 'drawdown-periods',
+    name: t('Drawdown periods'),
+    text: t('The five deepest stretches each account spent below its running peak, deepest first by their share of that peak: how far it fell, from which peak, when it began and reached its trough, and when it was back at the peak — or open, where it still was when the scenario ended. Rank 1 is the period the deepest drawdown measures.'),
+  },
+  {
+    id: 'deployment-drawdown-periods',
+    name: t('Drawdown periods'),
+    text: t('Opens the five deepest drawdown periods of this currency, from the curve its newest session that recorded them belongs to, which began at the instant named — so rank 1 can be shallower than the max DD beside it.'),
+  },
+  {
     id: 'layouts',
     name: t('Layouts'),
     text: t('A layout holds where the panels stand and nothing they show: loading one from the Layouts menu moves the panels and leaves the run, the deployment and every filter as they are. Changes go into the layout you loaded, and into the size you loaded it in: Full, Medium and Mobile are each a placement of their own, chosen in the submenu of the layout. A shipped layout keeps its name, and Reset brings every size back as shipped.'),

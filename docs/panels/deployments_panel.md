@@ -74,6 +74,18 @@ their **maximum** — each session carries the running decline against the peak 
 adding the column counts one decline once per session that was still inside it. The sessions table
 therefore has no totals row at all; the figures above it are the ledger's own, already reduced.
 
+**A deployment's deepest drawdown periods fold under its max DD** (viewer#65, contract 67). The list
+row serves the five of its currency, chosen on the server from its newest session that recorded
+them, with `drawdown_started_at`, where their curve began. A session may begin a curve of its own, so
+rank 1 can be shallower than the max DD beside it, and the control says where the curve began:
+`5 drawdown periods since 2026-02-01 18:00:00Z`. A table over days needs its width: the two
+stretches take most of it, and the peak and then the amount give way first. It opens the run report's table beneath the line, one fold for every
+currency's header, kept as the panel's view (`drawdown-periods`). Null (nothing recorded) and an
+empty list (a curve that never fell) draw no control. A session's own five stand in its run's
+report: measured 2026-12-25 on five finished sessions, each session row's list equals its run's
+portfolio unit. A session still running has no portfolio yet, so until it ends its five show here
+only, and only as the deployment's.
+
 **Three renderings that are decisions rather than styling**, each taken because the alternative
 misreports something:
 

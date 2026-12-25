@@ -382,6 +382,33 @@ describe('DeploymentHeader', () => {
     expect(mount(DeploymentHeader, { props: { row: { ...BASE_ROW, longest_gap_hours: 4.5 } } }).text())
       .toContain('longest idle 4.5 h')
   })
+
+  /**
+   * The five of the curve its newest recording session belongs to (contract 67), folded under the max
+   * DD. The control names where that curve began: rank 1 can be shallower than the max DD beside it.
+   */
+  it('folds the deepest drawdown periods under the max DD, naming where their curve began', async () => {
+    const periods = BASE_ROW.account_drawdown_periods!
+    expect(periods.length).toBeGreaterThan(0)
+    const wrapper = mount(DeploymentHeader, { props: { row: BASE_ROW } })
+    const control = wrapper.find('[data-action="drawdown-periods"]')
+    expect(control.text()).toBe(`${periods.length} drawdown periods since 2026-02-01 18:00:00Z`)
+    expect(control.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('.drawdown-period-list').exists()).toBe(false)
+    await control.trigger('click')
+    expect(control.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.findAll('.drawdown-period-list .record-row')).toHaveLength(periods.length)
+  })
+
+  /** Nothing recorded them, or the curve never fell: no control at all, and none without a currency. */
+  it('offers no periods where none were recorded, none fell, or nothing was booked', () => {
+    for (const account_drawdown_periods of [null, []]) {
+      const wrapper = mount(DeploymentHeader, { props: { row: { ...BASE_ROW, account_drawdown_periods } } })
+      expect(wrapper.find('[data-action="drawdown-periods"]').exists()).toBe(false)
+    }
+    const unbooked = mount(DeploymentHeader, { props: { row: { ...BASE_ROW, currency: null } } })
+    expect(unbooked.find('[data-action="drawdown-periods"]').exists()).toBe(false)
+  })
 })
 
 /**

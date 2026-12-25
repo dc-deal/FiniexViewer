@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   bookedAmount, bytes, drawdownFigure, largerFirst, modelledSpreadFigures, numberOrNa, orDash, percentOrNa, polarity, priceAt,
-  priceDistance, rValue, shortHash, signClass, sortInstant, spreadFigure, utcInstant, utcSpan,
+  priceDistance, rValue, shortHash, signClass, sortInstant, spreadFigure, utcAfter, utcInstant, utcSpan,
 } from '@/components/runs/report_format'
 
 /**
@@ -112,6 +112,19 @@ describe('report_format', () => {
 
     it('leaves a hole for an end that is not a date, rather than borrowing the other one', () => {
       expect(utcSpan('2026-10-12T20:57:34+00:00', null)).toBe('2026-10-12 20:57:34Z → ')
+    })
+  })
+
+  /** An instant read after another — a drawdown period's trough and recovery after its start. */
+  describe('utcAfter', () => {
+    it('gives the time alone on the UTC day of the anchor, the whole instant on another', () => {
+      expect(utcAfter('2026-10-12T20:57:34+00:00', '2026-10-12T20:59:06+00:00')).toBe('20:59:06Z')
+      expect(utcAfter('2026-10-12T23:59:00+00:00', '2026-10-13T00:01:00+00:00')).toBe('2026-10-13 00:01:00Z')
+    })
+
+    it('gives the whole instant where the anchor is unknown, and a hole for none', () => {
+      expect(utcAfter(null, '2026-10-12T20:59:06+00:00')).toBe('2026-10-12 20:59:06Z')
+      expect(utcAfter('2026-10-12T20:57:34+00:00', null)).toBe('')
     })
   })
 
