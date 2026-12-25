@@ -128,6 +128,10 @@ export interface RunHeader {
   // empty on a backtest, on a session that predates the field, and on one whose profile could not
   // be rendered
   rendered_config_id: string
+  // the identity of a frozen document naming, at each value of the rendered configuration, the
+  // configuration layer that set it (contract 75); its content is not served yet. Null on a run
+  // recorded before it, and where the configuration or its layers could not be rendered, traced or frozen
+  rendered_config_layers_id: string | null
   app_version: string
   git_commit: string
   reporting: string

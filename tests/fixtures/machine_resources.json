@@ -1,15 +1,15 @@
 {
-  "measured_at": "2026-12-22T17:58:42.084905+00:00",
+  "measured_at": "2026-12-25T10:43:17.987990+00:00",
   "cpu": {
     "count": 16.0,
     "count_source": "machine",
-    "used_pct": 42.6,
-    "window_s": 128.45
+    "used_pct": 56.8,
+    "window_s": 130.55
   },
   "memory": {
     "limit_bytes": 50514259968,
-    "used_bytes": 13523476480,
-    "used_pct": 26.8,
+    "used_bytes": 10369953792,
+    "used_pct": 20.5,
     "limit_source": "machine",
     "warn_at_pct": 80.0,
     "critical_at_pct": 90.0
@@ -21,9 +21,9 @@
       "stores": [
         "activities"
       ],
-      "free_bytes": 858281984000,
+      "free_bytes": 859255218176,
       "total_bytes": 1081101176832,
-      "free_pct": 79.4
+      "free_pct": 79.5
     },
     {
       "stores": [
@@ -36,9 +36,9 @@
         "runs",
         "session_state"
       ],
-      "free_bytes": 195794677760,
+      "free_bytes": 180041248768,
       "total_bytes": 1022744326144,
-      "free_pct": 19.1
+      "free_pct": 17.6
     }
   ],
   "keys": {

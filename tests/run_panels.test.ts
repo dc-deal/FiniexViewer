@@ -788,6 +788,7 @@ describe('RunHeaderPanel', () => {
       config_snapshot: 'ETHUSD_blocks.json',
       config_id: 'abc',
       rendered_config_id: '',
+      rendered_config_layers_id: null,
       app_version: '1.4.0',
       git_commit: '56b2677',
       reporting: 'expected',
