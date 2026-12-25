@@ -5,6 +5,7 @@ import { barOf } from '@/components/runs/run_chart_marks'
 import type { BookingPeriodRow, DrawdownPeriod, OrderHistoryRow } from '@/types/api/report_types'
 import type { BandDrawing, LaneMarkDrawing, SpanDrawing } from '@/types/chart_drawing_types'
 import type { Figure, FigureCard, Polarity } from '@/types/figure_types'
+import type { UnderwaterTrough } from '@/types/run_chart_types'
 import { plural, t } from '@/translate'
 
 /**
@@ -108,6 +109,21 @@ export function drawdownBands(
     })
   }
   return bands
+}
+
+/**
+ * The troughs of the unit's deepest drawdown periods, for the underwater pane: each at its own instant
+ * and depth, never spliced into the frames' curve (viewer#65). A trough whose instant or depth is not
+ * known is left out. Its id and card are its band's.
+ */
+export function drawdownTroughs(periods: DrawdownPeriod[], currency: string, unit: string): UnderwaterTrough[] {
+  return periods.flatMap(period => period.trough_at === null || period.depth_pct === null ? [] : [{
+    id: `drawdown|${unit}|${period.rank}`,
+    at: seconds(period.trough_at),
+    depth: period.depth_pct,
+    label: String(period.rank),
+    card: drawdownCard(period, currency),
+  }])
 }
 
 /** One order refused or expired, with its line in the card of a gathered mark. */

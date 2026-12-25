@@ -7,7 +7,7 @@ import type { IndicatorSeriesEntry } from '@/types/api/indicator_series_types'
 import type { RecordedWindow } from '@/types/api/state_frame_types'
 import type { ChartLayer, SegmentDrawing } from '@/types/chart_drawing_types'
 import type { DrawnSeries } from '@/types/indicator_drawing_types'
-import type { ChartCandles, ChartMark, ChartVolume } from '@/types/run_chart_types'
+import type { ChartCandles, ChartMark, ChartUnderwater, ChartVolume } from '@/types/run_chart_types'
 import seriesWindow from './fixtures/recorded_window_series.json'
 
 /**
@@ -74,6 +74,7 @@ const lw = vi.hoisted(() => {
       attachPrimitive: (primitive: unknown) => { made.fills.push(primitive) },
       priceScale: () => ({ applyOptions: (scale: Record<string, unknown>) => { made.scales.push(scale) } }),
       detachPrimitive: (primitive: unknown) => { made.fills = made.fills.filter(held => held !== primitive) },
+      getPane: () => ({ paneIndex: () => made.pane }),
       /** A format no number prints by itself, so a legend read through it shows that it was. */
       priceFormatter: () => ({ format: (value: number) => `~${value}` }),
     }
@@ -1083,6 +1084,93 @@ describe('CandleChart', () => {
       expect(live()).toEqual([])
       expect(wrapper.attributes('data-panes')).toBe('2')
       expect(wrapper.find('[data-legend="rsi_fast"]').exists()).toBe(false)
+    })
+  })
+
+  /**
+   * The underwater curve (viewer#65): painted by a primitive on a series that carries each bar's reading,
+   * in a pane of its own below the volume's and above the workers' — never a point of its own on the
+   * time scale, so a frame a minute apart parts no candle.
+   */
+  describe('the underwater curve', () => {
+    const live = () => lw.built.filter(made => !made.removed)
+    const carrier = () => live().find(made => made.options['lineVisible'] === false)
+    const OWN_VOLUME: ChartVolume = { basis: 'ticks', shown: true, ownPane: true, opacity: 1, bars: [] }
+    const UNDERWATER: ChartUnderwater = {
+      shown: true, opacity: 1, barSeconds: 3600,
+      samples: [{ at: BARS[0]!.time + 60, value: 0.01 }, { at: BARS[1]!.time + 60, value: 0.02 }, { at: BARS[1]!.time + 120, value: 0.0044 }],
+      troughs: [{ id: 'drawdown|unit|1', at: BARS[1]!.time + 90, depth: 0.03, label: '1', card: { title: 'Drawdown period 1', details: [] } }],
+    }
+    const RSI = (seriesWindow as RecordedWindow).indicator_series.find(item => item.layer === 'worker:rsi_fast')!
+
+    function mountWith(underwater: ChartUnderwater | null, volume: ChartVolume | null = OWN_VOLUME): VueWrapper {
+      mounted = mount(CandleChart, {
+        props: { data: BARS, volume, underwater, indicators: [{ entry: RSI, opacity: 1, span: null, place: 0 }] },
+      })
+      return mounted
+    }
+
+    it('stands in a pane of its own below the volume\'s, the workers\' below it, its scale running down from 0', async () => {
+      size = { width: 800, height: 400 }
+      const wrapper = mountWith(UNDERWATER)
+      await nextTick()
+      expect(carrier()!.pane).toBe(2)
+      // each bar's reading, the last frame inside it — what the crosshair snaps to, as the legend reads it
+      expect(carrier()!.data).toEqual([{ time: BARS[0]!.time, value: 0.01 }, { time: BARS[1]!.time, value: 0.0044 }])
+      expect(carrier()!.scales).toContainEqual(expect.objectContaining({ invertScale: true }))
+      expect(carrier()!.fills).toHaveLength(1)
+      expect(live().filter(made => made !== carrier()).map(made => made.pane)).toEqual([3])
+      expect(wrapper.attributes('data-panes')).toBe('4')
+      expect(wrapper.attributes('data-underwater')).toBe('3')
+    })
+
+    it('stands right below the candles where the volume shares their pane', async () => {
+      size = { width: 800, height: 400 }
+      mountWith(UNDERWATER, { ...OWN_VOLUME, ownPane: false })
+      await nextTick()
+      expect(carrier()!.pane).toBe(1)
+      expect(live().filter(made => made !== carrier()).map(made => made.pane)).toEqual([2])
+    })
+
+    /** A pane with nothing in it is room taken for nothing: hidden, or with no frame read, it gives its pane up. */
+    it('gives its pane up while hidden or with no frame, and stands again once shown with frames', async () => {
+      size = { width: 800, height: 400 }
+      const wrapper = mountWith({ ...UNDERWATER, samples: [] })
+      await nextTick()
+      expect(carrier()).toBeUndefined()
+      expect(wrapper.attributes('data-underwater')).toBeUndefined()
+      await wrapper.setProps({ underwater: UNDERWATER })
+      expect(carrier()!.pane).toBe(2)
+      expect(live().filter(made => made !== carrier()).map(made => made.pane)).toEqual([3])
+      await wrapper.setProps({ underwater: { ...UNDERWATER, shown: false } })
+      expect(carrier()).toBeUndefined()
+      expect(live().map(made => made.pane)).toEqual([2])
+      expect(wrapper.attributes('data-panes')).toBe('3')
+    })
+
+    it('says the drawdown of the last frame in the bar in its legend, as the report prints a depth', async () => {
+      size = { width: 800, height: 400 }
+      // the candles, the volume, the curve and the worker's pane, where jsdom lays nothing out
+      lw.paneRows.push({ top: 0, height: 200 }, { top: 201, height: 50 }, { top: 252, height: 70 }, { top: 323, height: 77 })
+      const wrapper = mountWith(UNDERWATER)
+      await nextTick()
+      const legend = () => wrapper.find('[data-legend="underwater"]').text()
+      expect(legend()).toContain('Drawdown')
+      expect(legend()).toContain('0.0044%')
+      lw.pointer.move!({ time: BARS[0]!.time, point: { x: 10, y: 10 } })
+      await nextTick()
+      expect(legend()).toContain('0.010%')
+    })
+
+    /** A trough says what its band says: one id, one card. */
+    it('shows the card of a trough under the pointer', async () => {
+      size = { width: 800, height: 400 }
+      const wrapper = mountWith(UNDERWATER)
+      await nextTick()
+      lw.pointer.move!({ hoveredInfo: { objectId: 'drawdown|unit|1' }, point: { x: 100, y: 300 } })
+      await nextTick()
+      expect(wrapper.find('.chart-card').text()).toContain('Drawdown period 1')
+      expect(lw.hovered.at(-1)).toBe('drawdown|unit|1')
     })
   })
 

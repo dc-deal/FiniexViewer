@@ -54,6 +54,7 @@ describe('LayersView', () => {
     const wrapper = mountOn('run-chart')
     expect(order(wrapper)).toEqual([
       'trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods', 'candles', 'volume',
+      'underwater',
     ])
     expect(wrapper.find('.fixed').text()).toContain('Candles')
     expect(wrapper.find('.chart-name').text()).toBe('Run chart')
@@ -63,7 +64,10 @@ describe('LayersView', () => {
   it('groups the layers by the pane they are drawn in, the volume in its own while its option says so', async () => {
     const wrapper = mountOn('run-chart')
     const groups = (): (string | undefined)[] => wrapper.findAll('[data-pane-group]').map(group => group.attributes('data-pane-group'))
-    expect(groups()).toEqual(['price', 'volume'])
+    expect(groups()).toEqual(['price', 'volume', 'underwater'])
+    // the underwater curve always in its own (viewer#65)
+    expect(wrapper.find('[data-pane-group="underwater"] .pane-heading').text()).toContain('Underwater pane')
+    expect(wrapper.find('[data-pane-group="underwater"] [data-layer="underwater"]').exists()).toBe(true)
     expect(wrapper.find('[data-pane-group="price"] .pane-heading').text()).toContain('Price pane')
     expect(wrapper.find('[data-pane-group="price"] [data-layer="candles"]').exists()).toBe(true)
     expect(wrapper.find('[data-pane-group="volume"] [data-layer="volume"]').exists()).toBe(true)
@@ -71,8 +75,8 @@ describe('LayersView', () => {
     // its option off, the volume stands in the pane of the candles, behind them
     await row(wrapper, 'volume').find('[data-action="open"]').trigger('click')
     await row(wrapper, 'volume').find('[data-action="option"]').trigger('click')
-    expect(groups()).toEqual(['price'])
-    expect(order(wrapper).slice(-2)).toEqual(['candles', 'volume'])
+    expect(groups()).toEqual(['price', 'underwater'])
+    expect(order(wrapper).slice(-3)).toEqual(['candles', 'volume', 'underwater'])
   })
 
   /** A pane's layers fold away together, and the fold is kept with the panel's view, as a list's is. */
@@ -194,6 +198,8 @@ describe('LayersView', () => {
     expect(summary.text()).toBe('pick a position')
     expect(row(wrapper, 'trades').find('.layer-summary').text()).toBe('none in view')
     expect(row(wrapper, 'state-frame').find('.layer-summary').text()).toBe('no frame on show')
+    // no frame read — a backtest's are not served — and the curve gives its pane up
+    expect(row(wrapper, 'underwater').find('.layer-summary').text()).toBe('no frames')
     // never in a browser tooltip
     expect(summary.attributes('title')).toBeUndefined()
     // why, on the layer's own name — on a row that opens onto nothing as well
@@ -201,6 +207,7 @@ describe('LayersView', () => {
     expect(tip('levels')).toBe('layer-empty-levels')
     expect(tip('trades')).toBe('layer-empty-trades')
     expect(tip('state-frame')).toBe('layer-empty-state-frame')
+    expect(tip('underwater')).toBe('layer-empty-underwater')
     // and whole behind the ⓘ of a row that opens, the reason first and what it draws after it
     await row(wrapper, 'trades').find('[data-action="open"]').trigger('click')
     expect(row(wrapper, 'trades').findComponent(HelpInfo).props('id')).toEqual(['layer-empty-trades', 'layer-trades'])
@@ -285,7 +292,7 @@ describe('LayersView', () => {
       const wrapper = mountWithSeries()
       const own = [...new Set(SERIES.map(entry => entry.pane).filter(pane => pane !== 'price'))]
       expect(wrapper.findAll('[data-pane-group]').map(group => group.attributes('data-pane-group')))
-        .toEqual(['price', 'volume', ...own])
+        .toEqual(['price', 'volume', 'underwater', ...own])
       // the candles' pane: the framework's layers and the workers', each worker drawing one layer
       // there and standing as its row alone
       const price = wrapper.find('[data-pane-group="price"]')
@@ -481,8 +488,12 @@ describe('LayersView', () => {
       await row(wrapper, 'volume').find('[data-action="pane-background"]').trigger('click')
       await row(wrapper, 'worker:rsi_fast').find('[data-action="open"]').trigger('click')
       await row(wrapper, 'worker:rsi_fast').find('[data-action="pane-frame"]').trigger('click')
+      // the underwater curve's row opens onto its pane's look alone, having no option of its own
+      await row(wrapper, 'underwater').find('[data-action="open"]').trigger('click')
+      await row(wrapper, 'underwater').find('[data-action="pane-background"]').trigger('click')
+      expect(row(wrapper, 'underwater').find('[data-action="option"]').exists()).toBe(false)
       expect(useArrangementStore().panelViews['run-chart']?.looks).toEqual({
-        price: { frame: true }, volume: { background: true }, rsi_fast: { frame: true },
+        price: { frame: true }, volume: { background: true }, rsi_fast: { frame: true }, underwater: { background: true },
       })
       // a series on the candles sets nothing: the candles' row does
       const onCandles = SERIES.find(entry => entry.pane === 'price')!.layer

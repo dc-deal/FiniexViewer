@@ -42,6 +42,13 @@ const LAYERS: Record<ChartLayerId, LayerDefinition> = {
       { id: 'area', label: t('area') },
     ],
   },
+  // their word for a chart's curve of the account below its running peak (their `state-frames` document)
+  underwater: {
+    title: t('Underwater'),
+    hintId: 'layer-underwater',
+    emptyHintId: 'layer-empty-underwater',
+    fixed: true,
+  },
   trades: {
     title: t('Trades'),
     hintId: 'layer-trades',
@@ -83,7 +90,7 @@ const LAYERS: Record<ChartLayerId, LayerDefinition> = {
  */
 const CHART_LAYERS: Record<string, readonly ChartLayerId[]> = {
   'run-chart': [
-    'volume', 'candles', 'drawdown-periods', 'periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit', 'trades',
+    'volume', 'candles', 'underwater', 'drawdown-periods', 'periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit', 'trades',
   ],
 }
 

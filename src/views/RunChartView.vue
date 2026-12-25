@@ -23,7 +23,7 @@ const chart = useRunChartStore()
 const {
   units, unit, waiting, unitCoverage, coverageError, timeframe, bars, loading, error, layers, offer, focusAt,
   priceFormat, volume, candles, loadingEdges, edgeError, paneWeights, maximizedPane, indicators, seriesOffer, seriesCutAt,
-  seriesError, ordersError, paneLooks, closedLegends,
+  seriesError, ordersError, paneLooks, closedLegends, underwater,
 } = storeToRefs(chart)
 
 /**
@@ -106,6 +106,7 @@ onUnmounted(() => chart.detach())
       :pane-looks="paneLooks"
       :hidden-panes="hiddenPanes"
       :closed-legends="closedLegends"
+      :underwater="underwater"
       @spacing="chart.setSpacing"
       @edge="chart.extendBars"
       @middle="chart.setVisibleMiddle"

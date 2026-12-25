@@ -58,7 +58,7 @@ export interface DockPlace {
  * that reads it.
  */
 export const VIEW_FOLDS = [
-  'periods-table', 'layers-pane-price', 'layers-pane-volume',
+  'periods-table', 'layers-pane-price', 'layers-pane-volume', 'layers-pane-underwater',
   // the framework's layers and the workers' in each of our panes: the same in every run, so kept for all
   'layers-framework-price', 'layers-workers-price', 'layers-framework-volume', 'layers-workers-volume',
   // a deployment's deepest drawdown periods under its max DD, one fold for every currency's header

@@ -6,9 +6,9 @@ import type { ChartPaneId, PaneBox, PaneWeights } from '@/types/chart_pane_types
 /**
  * The weight a pane stands at where the reader never dragged it. The price pane takes the library's
  * own weight for its first pane, 2; a pane below it 0.5, so a fifth of the height — where Kraken Pro
- * stands its volume. A worker's pane, named by the backend, stands like the volume's.
+ * stands its volume. The underwater curve's pane and a worker's, named by the backend, stand like the volume's.
  */
-export const DEFAULT_PANE_WEIGHTS: Record<ChartPaneId, number> = { price: 2, volume: 0.5 }
+export const DEFAULT_PANE_WEIGHTS: Record<ChartPaneId, number> = { price: 2, volume: 0.5, underwater: 0.5 }
 
 /** The weight of a pane by its name, where the reader never dragged it. */
 export function defaultWeight(pane: string): number {

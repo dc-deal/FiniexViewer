@@ -5,6 +5,7 @@ import { describeFailure } from '@/stores/describe_failure'
 import { isAbsent } from '@/types/api/absence_types'
 import type { SectionAbsence } from '@/types/api/absence_types'
 import type { IndicatorSeriesEntry } from '@/types/api/indicator_series_types'
+import type { UnderwaterSample } from '@/types/run_chart_types'
 
 /** The most records one page asks for — the route serves up to 2,000. */
 const PAGE = 2000
@@ -47,7 +48,8 @@ function merged(held: IndicatorSeriesEntry, more: IndicatorSeriesEntry): Indicat
 
 /**
  * What a session's drawing workers recorded for the unit on the run chart (contract 55): one entry
- * per series, merged across the pages read, the state frames that come with them dropped.
+ * per series, merged across the pages read — and of the state frames that come with them, each
+ * one's account drawdown, the underwater curve's samples (viewer#65); the rest of a frame is dropped.
  *
  * Only the series the unit's timeline lists are drawn — their document: *"Draw only the series the
  * run's timeline lists."* They are read for the stretch whose bars the chart holds and grow with
@@ -56,6 +58,8 @@ function merged(held: IndicatorSeriesEntry, more: IndicatorSeriesEntry): Indicat
  */
 export const useIndicatorSeriesStore = defineStore('indicator_series', () => {
   const series = shallowRef<IndicatorSeriesEntry[]>([])
+  /** Each frame's `account_drawdown_pct` at its instant, in order of time. */
+  const drawdowns = shallowRef<UnderwaterSample[]>([])
   const absence = shallowRef<SectionAbsence | null>(null)
   /** Why a read failed, in words; null once a later one succeeds. */
   const error = ref<string | null>(null)
@@ -67,8 +71,10 @@ export const useIndicatorSeriesStore = defineStore('indicator_series', () => {
   const cutAt = ref<number | null>(null)
 
   let target: SeriesTarget | null = null
-  /** Whether the unit's timeline lists a drawing worker at all — asked once per unit. */
+  /** Whether the unit's timeline lists anything read here — a drawing worker, or state frames — asked once per unit. */
   let drawing = false
+  /** The frames held by their declared key, `record_no`: a frame met again along the chart's edges is held once. */
+  let frames = new Map<number, UnderwaterSample>()
   /**
    * The stretches read, in UTC ms, in order and apart: only what a page actually covered. A read cut
    * at its pages, or failed, leaves its rest out, so a later follow reads it then — never a stretch
@@ -90,6 +96,8 @@ export const useIndicatorSeriesStore = defineStore('indicator_series', () => {
     wanted = null
     reading = false
     series.value = []
+    frames = new Map()
+    drawdowns.value = []
     absence.value = null
     error.value = null
     cutAt.value = null
@@ -145,6 +153,13 @@ export const useIndicatorSeriesStore = defineStore('indicator_series', () => {
         held.set(entry.layer, known ? merged(known, entry) : entry)
       }
       series.value = [...held.values()]
+      if (answer.state_frames.length) {
+        // a frame recorded before contract 67 has no field: no value, a gap in the curve
+        for (const frame of answer.state_frames) {
+          frames.set(frame.record_no, { at: Date.parse(frame.frame_time) / 1000, value: frame.account_drawdown_pct ?? null })
+        }
+        drawdowns.value = [...frames.values()].sort((a, b) => a.at - b.at)
+      }
       if (!answer.truncated || !answer.next_from) return { reached: span.to, used }
       from = Date.parse(answer.next_from)
     }
@@ -212,7 +227,7 @@ export const useIndicatorSeriesStore = defineStore('indicator_series', () => {
           absence.value = timeline
           return
         }
-        drawing = timeline.streams.some(stream => stream.stream_kind === 'indicator_series')
+        drawing = timeline.streams.some(stream => stream.stream_kind === 'indicator_series' || stream.stream_kind === 'state_frames')
       } catch (failure) {
         if (own === generation) error.value = describeFailure(failure, 'The indicator series could not be read')
         return
@@ -226,5 +241,5 @@ export const useIndicatorSeriesStore = defineStore('indicator_series', () => {
     await readWanted(generation)
   }
 
-  return { series, absence, error, loading, cutAt, follow, clear }
+  return { series, drawdowns, absence, error, loading, cutAt, follow, clear }
 })

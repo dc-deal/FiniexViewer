@@ -217,6 +217,16 @@ const HINTS: HintDefinition[] = [
     text: t('The unit on show has no drawdown period on the bars loaded: its account never fell below its peak there, or its portfolio is not written yet — a session writes it when it ends.'),
   },
   {
+    id: 'layer-underwater',
+    name: t('Underwater'),
+    text: t('How far the account stood below its peak at each state frame, in a pane of its own below the candles — a frame is a sample, so a dip between two frames is not drawn. The rings are the troughs of the deepest drawdown periods, measured at every tick, so a ring can stand below the curve. Frame and Background set its pane apart.'),
+  },
+  {
+    id: 'layer-empty-underwater',
+    name: t('Underwater'),
+    text: t('No state frame is read for the unit on show: a backtest records its frames only when asked, and they are not served yet; a run from before its frames carried the drawdown draws none either.'),
+  },
+  {
     id: 'layer-refusals',
     name: t('Refused orders'),
     text: t('Orders of the unit on show that were refused — denied before anything was sent, rejected by the venue, or any other refusal the Orders panel marks — as a cross, and orders that ran out without filling as a ring, in a row above the booking periods. They have no price, so they stand at the time they ended. Several close together are drawn as one with a count; zoom in to draw them apart.'),

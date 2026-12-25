@@ -5,7 +5,7 @@ import { findCoverage } from '@/api/api_client'
 import {
   autoTimeframe, chartPriceFormat, chartUnits, defaultUnit, unitTickSize,
 } from '@/components/runs/run_chart'
-import { drawdownBands, periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
+import { drawdownBands, drawdownTroughs, periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
 import { entryExitLines, frameMoment, positionLevels } from '@/components/runs/run_chart_levels'
 import { restingOrders } from '@/components/runs/run_chart_orders'
 import {
@@ -32,7 +32,9 @@ import type { PaneLook, PaneLooks, PaneWeights } from '@/types/chart_pane_types'
 import type { DrawnSeries, IndicatorLayer, ServedLayerId } from '@/types/indicator_drawing_types'
 import type { LayerState } from '@/types/layer_types'
 import type { PositionRef } from '@/types/context_types'
-import type { ChartCandles, ChartMark, ChartUnit, ChartVolume, TimeframeOffer, VolumeBasis } from '@/types/run_chart_types'
+import type {
+  ChartCandles, ChartMark, ChartUnderwater, ChartUnit, ChartVolume, TimeframeOffer, VolumeBasis,
+} from '@/types/run_chart_types'
 
 /** One market's coverage as asked — the answer, or that the archive holds nothing for it. */
 type CoverageEntry = CoverageResponse | 'none'
@@ -284,7 +286,7 @@ export const useRunChartStore = defineStore('runChart', () => {
    * on screen 2026-10-27: switching the trades off stretched the candles).
    */
   const layers = computed<ChartLayer[]>(() => arranged.value.flatMap(state =>
-    state.id === 'volume' || state.id === 'candles' ? [] : [{
+    state.id === 'volume' || state.id === 'candles' || state.id === 'underwater' ? [] : [{
       id: state.id,
       drawings: drawn[state.id].value,
       ...(state.opacity < 100 ? { opacity: state.opacity / 100 } : {}),
@@ -326,6 +328,28 @@ export const useRunChartStore = defineStore('runChart', () => {
       ownPane: state.option === true,
       opacity: state.opacity / 100,
       bars: served.value.map(bar => ({ time: bar.t, value: traded ? bar.v : bar.tc, rising: bar.c >= bar.o })),
+    }
+  })
+
+  /**
+   * The underwater curve (viewer#65): the account drawdown of each state frame read with the bars, in
+   * a pane of its own, and the troughs of the unit's deepest periods as marks there. The frames are
+   * a session's — a backtest's are not served yet — and the troughs come with the portfolio its end
+   * writes.
+   */
+  const underwater = computed<ChartUnderwater | null>(() => {
+    const state = arranged.value.find(entry => entry.id === 'underwater')
+    if (!state) return null
+    const minutes = timeframe.value ? timeframeStore.minutesFor(timeframe.value) : null
+    const portfolio = unitPortfolio.value
+    return {
+      shown: visible(state),
+      opacity: state.opacity / 100,
+      samples: indicatorSeries.drawdowns,
+      troughs: unit.value && portfolio
+        ? drawdownTroughs(portfolio.account_drawdown_periods, portfolio.currency, unit.value.name)
+        : [],
+      barSeconds: minutes ? minutes * 60 : null,
     }
   })
 
@@ -456,8 +480,8 @@ export const useRunChartStore = defineStore('runChart', () => {
     return { from, to: Math.min(Date.parse(span.to), from + (BARS_PER_BATCH - 1) * period) + 1 }
   })
 
-  // A session's drawing workers, for the unit on show (contract 55). A backtest records them too,
-  // but its streams over time are not served yet, so only a session asks.
+  // A session's drawing workers and state frames, for the unit on show (contract 55). A backtest
+  // records them too, but its streams over time are not served yet, so only a session asks.
   watch(
     [() => viewers.value > 0, () => runsStore.selectedRun?.run_id, () => runsStore.selectedRun?.group,
       () => unit.value?.name, () => seriesSpan.value?.from, () => seriesSpan.value?.to],
@@ -687,7 +711,7 @@ export const useRunChartStore = defineStore('runChart', () => {
 
   return {
     units, unit, waiting, unitCoverage, coverageError, window, coveredTimeframes, timeframe,
-    bars, loading, error, events, marks, layers, candles, volume, volumeBasis, focus, offer, focusAt, priceFormat,
+    bars, loading, error, events, marks, layers, candles, volume, volumeBasis, underwater, focus, offer, focusAt, priceFormat,
     paneWeights, maximizedPane, paneLooks, setPaneLook, closedLegends, closeLegend, indicators, indicatorLayers, seriesOffer, seriesCutAt, seriesError,
     ordersError, visibleMiddle,
     loadingEdges: loader.loadingEdges, edgeError: loader.edgeError,

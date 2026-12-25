@@ -3,15 +3,16 @@ import type { ChartLayerId } from '@/types/chart_drawing_types'
 /**
  * The panes a chart stacks of its own, top to bottom — ours, so a closed set. The price pane holds
  * the candles and everything drawn on them; the volume may stand in a pane of its own below them,
- * the way TradingView and Kraken Pro draw it. A worker's series names a pane of its own by a name
+ * the way TradingView and Kraken Pro draw it; the underwater curve stands in its own below that
+ * (viewer#65). A worker's series names a pane of its own by a name
  * the backend chooses (contract 55), so a pane in general is a `string`: its own below these, in the
  * order served (*pane* is testingide#379's word, never our docked *panel*).
  */
-export const CHART_PANE_IDS = ['price', 'volume'] as const
+export const CHART_PANE_IDS = ['price', 'volume', 'underwater'] as const
 export type ChartPaneId = typeof CHART_PANE_IDS[number]
 
 /** The layer each pane draws first — the one its lever on the chart shows and hides. */
-export const PANE_LAYERS: Record<ChartPaneId, ChartLayerId> = { price: 'candles', volume: 'volume' }
+export const PANE_LAYERS: Record<ChartPaneId, ChartLayerId> = { price: 'candles', volume: 'volume', underwater: 'underwater' }
 
 /**
  * How tall each pane stands against the others, by its name: the weight the chart library keeps for

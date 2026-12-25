@@ -36,11 +36,14 @@ export function isLayerGroupKey(value: unknown): value is LayerGroupKey {
 
 /**
  * The pane a layer of ours is drawn in: one that may have a pane of its own — the volume — stands in
- * it while its option says so, every other in the pane of the candles.
+ * it while its option says so, one that always has it — the underwater curve — stands in it, every
+ * other in the pane of the candles.
  */
 export function framePaneOf(id: ChartLayerId, option: boolean | null | undefined): ChartPaneId {
-  if (layerDefinition(id).option?.id !== 'own-pane' || option !== true) return 'price'
-  return CHART_PANE_IDS.find(pane => PANE_LAYERS[pane] === id) ?? 'price'
+  const own = CHART_PANE_IDS.find(pane => pane !== 'price' && PANE_LAYERS[pane] === id)
+  if (!own) return 'price'
+  if (layerDefinition(id).option?.id !== 'own-pane') return own
+  return option === true ? own : 'price'
 }
 
 /** The worker instance a served layer belongs to, by the form their document gives it: `worker:<instance>[:<name>]`. */

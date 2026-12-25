@@ -863,6 +863,42 @@ describe('useRunChartStore', () => {
   })
 
   /**
+   * The underwater curve (viewer#65): each frame's account drawdown, read with the bars, and the troughs
+   * of the unit's deepest periods from its portfolio row — a bar's length on show beside them, by which
+   * a frame stands within its candle.
+   */
+  it('hands the underwater curve a session\'s frames, its troughs and the length of a bar on show', async () => {
+    vi.mocked(apiClient.getRecordedStreams).mockResolvedValue(seriesStreams as RecordedStreams)
+    vi.mocked(apiClient.getRecordedWindow).mockResolvedValue({ ...(seriesWindow as RecordedWindow), truncated: false, next_from: null })
+    const session: RunInfo = {
+      ...runInfo, run_id: 'session_1', group: 'autotrader',
+      data_windows: [{ unit_name: 'demo_btcusd_bot', start_date: '2026-10-01T00:00:00+00:00', end_date: null }],
+    }
+    useRunsStore().runs = [session]
+    useContextStore().selectRun('session_1')
+    const reports = useRunReportsStore()
+    reports.config = { run_id: 'session_1', config: { broker_type: 'kraken_spot', symbol: 'BTCUSD' } } as unknown as RunConfigReport
+    reports.tradeHistory = { trades: [], keys: { trades: [] } } as unknown as TradeHistoryReport
+    const own = portfolio.units.find(row => row.account_drawdown_periods.length)!
+    reports.portfolio = { ...portfolio, units: [{ ...own, name: 'demo_btcusd_bot' }] }
+    const chart = useRunChartStore()
+    chart.attach()
+    chart.chooseTimeframe('M5')
+    await flushPromises()
+    const frames = (seriesWindow as RecordedWindow).state_frames
+    expect(chart.underwater).toMatchObject({ shown: true, opacity: 1, barSeconds: 300 })
+    expect(chart.underwater!.samples.map(entry => entry.at)).toEqual(frames.map(frame => Date.parse(frame.frame_time) / 1000))
+    const troughs = own.account_drawdown_periods.filter(period => period.trough_at !== null && period.depth_pct !== null)
+    expect(chart.underwater!.troughs.map(entry => entry.id)).toEqual(troughs.map(period => `drawdown|demo_btcusd_bot|${period.rank}`))
+    expect(chart.underwater!.troughs.length).toBeGreaterThan(0)
+    // its pane closed on the chart: the layer stands hidden, and the chart gives the pane up
+    useChartLayers(() => 'run-chart').showGroup('pane:underwater', false)
+    expect(chart.underwater!.shown).toBe(false)
+    // never among the layers the drawing host paints
+    expect(chart.layers.map(entry => entry.id)).not.toContain('underwater')
+  })
+
+  /**
    * A session's drawing workers (contract 55): each series the reader left shown, at its layer's
    * opacity, where the timeframe on show can draw it — its own and every finer one. A backtest asks
    * for none: its streams over time are not served yet.

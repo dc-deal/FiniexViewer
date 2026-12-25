@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { periodCard } from '@/components/runs/booking_period_card'
 import { drawdownCard } from '@/components/runs/drawdown_period_format'
 import { ORDER_REFUSALS } from '@/components/runs/report_format'
-import { drawdownBands, periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
+import { drawdownBands, drawdownTroughs, periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
 import type {
   BookingPeriodRow, BookingPeriodsReport, DrawdownPeriod, OrderHistoryReport, OrderHistoryRow, PortfolioReport,
 } from '@/types/api/report_types'
@@ -107,6 +107,20 @@ describe('run_chart_lane', () => {
       expect(drawdownBands([drawdown({ started_at: null })], 'EUR', 'u', hours(6), null)).toEqual([])
       const [band] = drawdownBands([drawdown({ started_at: iso(T0), trough_at: null, recovered_at: iso(T0 + 2 * HOUR) })], 'EUR', 'u', hours(6), null)
       expect(band).toMatchObject({ from: T0, to: T0 + 2 * HOUR, trough: null })
+    })
+  })
+
+  /** The troughs for the underwater pane (viewer#65): at their own instant and depth, under their band's id and card. */
+  describe('drawdownTroughs', () => {
+    it('places each trough at its instant and depth, under its band\'s id and card', () => {
+      const row = drawdown({ rank: 3, trough_at: iso(T0 + 2 * HOUR + 90), depth_pct: 0.026 })
+      const [trough] = drawdownTroughs([row], 'EUR', 'u')
+      expect(trough).toEqual({ id: 'drawdown|u|3', at: T0 + 2 * HOUR + 90, depth: 0.026, label: '3', card: drawdownCard(row, 'EUR') })
+      expect(trough!.id).toBe(drawdownBands([row], 'EUR', 'u', hours(6), null)[0]!.id)
+    })
+
+    it('leaves out a trough whose instant or depth is not known', () => {
+      expect(drawdownTroughs([drawdown({ trough_at: null }), drawdown({ depth_pct: null })], 'EUR', 'u')).toEqual([])
     })
   })
 

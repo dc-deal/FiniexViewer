@@ -62,7 +62,10 @@ const runChart = useRunChartStore()
 const empty = computed(() => {
   // with no bars the chart says so itself, for every layer at once
   if (lastChart.value !== 'run-chart' || !runChart.bars.length) return new Set<ChartLayerId>()
-  return new Set<ChartLayerId>(runChart.layers.filter(layer => !layer.hidden && !layer.drawings.length).map(layer => layer.id))
+  const ids = new Set<ChartLayerId>(runChart.layers.filter(layer => !layer.hidden && !layer.drawings.length).map(layer => layer.id))
+  // the underwater curve draws in a pane of its own, and gives the pane up while it has no frame
+  if (runChart.underwater?.shown && !runChart.underwater.samples.length) ids.add('underwater')
+  return ids
 })
 
 /**
@@ -92,7 +95,7 @@ function servedInfoIds(layer: IndicatorLayer): string[] {
 }
 
 /** Each pane's name in the list, as a heading above its layers. */
-const PANE_TITLES: Record<ChartPaneId, string> = { price: t('Price pane'), volume: t('Volume pane') }
+const PANE_TITLES: Record<ChartPaneId, string> = { price: t('Price pane'), volume: t('Volume pane'), underwater: t('Underwater pane') }
 
 /**
  * The workers' layers of the unit on the run chart (contract 55), drawn or not — the run chart's,
@@ -227,6 +230,7 @@ function toggleSource(pane: string, source: string): void {
 const folds: Record<ChartPaneId, { value: boolean }> = {
   price: useViewExpanded('layers-pane-price', true),
   volume: useViewExpanded('layers-pane-volume', true),
+  underwater: useViewExpanded('layers-pane-underwater', true),
 }
 
 /** A worker's panes folded, kept for the run they belong to: another run names other panes. */
@@ -266,6 +270,7 @@ function refuseFixed(event: { related: HTMLElement }): boolean {
  */
 function emptyWord(row: LayerState): string {
   if (row.id === 'state-frame') return t('no frame on show')
+  if (row.id === 'underwater') return t('no frames')
   if (row.id === 'trades' || row.id === 'periods' || row.id === 'refusals' || row.id === 'drawdown-periods' || row.option) {
     return t('none in view')
   }
@@ -304,10 +309,12 @@ const openedServed = ref(new Set<string>())
 /**
  * The pane whose frame and background a row sets (operator, 2026-11-13: in the options of the
  * pane's first row) — the candles' for the pane of the candles, the volume's while it stands in a
- * pane of its own, a worker's first series for its own pane. None for every other row.
+ * pane of its own, the underwater curve's for its own, a worker's first series for its own pane. None
+ * for every other row.
  */
 function lookPane(row: LayerState): string | null {
   if (row.id === 'candles') return 'price'
+  if (row.id === 'underwater') return 'underwater'
   return row.id === 'volume' && paneOf(row) === 'volume' ? 'volume' : null
 }
 
@@ -331,12 +338,13 @@ function toggleServed(layer: IndicatorLayer): void {
 }
 
 /**
- * Whether a row has anything to open onto: an option or the candles' forms. A layer with neither — the
- * booking periods — shows no marker, and a click opens nothing; what it draws is behind its ⓘ.
+ * Whether a row has anything to open onto: an option, the candles' forms, or its pane's look. A layer
+ * with none — the booking periods — shows no marker, and a click opens nothing; what it draws is behind
+ * its ⓘ.
  */
 function openable(row: LayerState): boolean {
   const definition = layerDefinition(row.id)
-  return Boolean(definition.option || definition.forms)
+  return Boolean(definition.option || definition.forms || lookPane(row))
 }
 
 function toggle(row: LayerState): void {

@@ -2,7 +2,7 @@
 
 The run chart stacks PANES, one above the other on one time axis, the way TradingView and Kraken
 Pro do (viewer#57): the pane of the candles on top, and below it the volume in a pane of its own,
-with its own scale. A seam between two panes is dragged to make one taller, and the chart keeps the
+with its own scale, and the underwater curve below that (viewer#65). A seam between two panes is dragged to make one taller, and the chart keeps the
 heights the reader gave them. *Pane* is testingide#379's word for such a band of a chart — never the
 docked *panel*, which holds the whole chart.
 
@@ -14,6 +14,9 @@ docked *panel*, which holds the whole chart.
 │ ▐████ + ████▌   ✕                                           │  ← the time lane, at its bottom
 ├──────────────────────── seam: drag it ───────────────────────┤
 │ ▂▅▃▇▂▁▃▅▂▁▃▆▂                                            1.2K │  ← the volume's own pane, a fifth
+├──────────────────────────────────────────────────────────────┤
+│ ───╮  ╭──╮ ╭─────────────────────╮  ╭────                0.00% │  ← the underwater curve, down
+│    ╰──╯  ╰─╯ ○1                  ╰──╯                   0.10% │    from 0, a trough's ring
 └──────────────────────────────────────────────────────────────┘
   10:00          11:00          12:00                               ← one time axis for every pane
 ```
@@ -43,6 +46,34 @@ and no other layer passes it.
 - **Each bar faint in its candle's direction** — the polarity roles at 45 % of the layer's opacity.
 - **The run chart only.** `CandleChart` builds the series only where it is handed a `volume`; the
   free chart, which draws no layers, builds none and stacks one pane.
+
+## The underwater curve — the account below its peak (viewer#65, 2026-12-25)
+
+How far the account stood below its running peak, over time — their `state-frames` document's own
+words: *"a chart's underwater curve drawn from the frames agrees with them"*. A layer of the Layers
+panel, fixed like the volume, always in a pane of its own below the volume's and above a worker's.
+
+- **Each state frame's `account_drawdown_pct`**, read with the frames the chart's recorded window
+  already serves beside a worker's series (`indicator_series_store`, keyed by `record_no`). The rest of
+  a frame is dropped. A null value, and a frame recorded before contract 67, is a gap in the curve.
+- **At its own instant within its candle**, never a point of the time scale: a frame a minute apart
+  would part the candles of a coarser timeframe (why a worker's series draws only on its own and finer
+  ones). So a primitive paints it (`underwater_curve.ts`), as far into the bar as the frame lies into
+  its period, on every timeframe.
+- **A sample, not the slot's deepest** (testingide, 2026-12-25): a dip between two frames is not drawn.
+  The troughs of the five deepest periods were measured at every tick, so they stand as rings of
+  their own at their `depth_pct`, their rank beside them — never spliced into the curve, and a ring
+  may stand below it. A ring's id and card are its band's, so the pointer on it draws the band's
+  bounds through the candles.
+- **The pane's scale runs down from 0** (`invertScale`), fitted to the deepest sample or trough in
+  view, printed as the report prints a depth (`percentFigure`). It hangs on a series that draws
+  nothing and carries, at each bar's open, the reading of the last frame inside it: the library draws
+  a pane only for a series, and its crosshair snaps to one — at 0 it pulled the crosshair to the top,
+  at the reading it says the bar's drawdown on the scale, as the legend does.
+- **No frame, no pane** — hidden, or none read. A backtest's frames are not served yet (their
+  #579-B), so a backtest shows no curve; its row says *no frames*, and its help card why.
+- **Its legend** says the drawdown of the last frame inside the bar under the pointer — the last
+  bar's otherwise — and nothing beside the word where no frame fell in that bar.
 
 ## The heights — a weight, kept
 
@@ -198,6 +229,8 @@ drag kept only the panes it read, and a hidden volume came back at its default.
 - `run_chart_store` — `volume.ownPane` from the layer's option, `paneWeights` and `setPaneWeights`,
   `maximizedPane` and `setMaximizedPane`, `paneLooks` and `setPaneLook`, `resetPanes`.
 - `src/components/pane_look.ts` — the primitive that paints a pane's background and frame.
+- `src/components/underwater_curve.ts` — the underwater curve's primitive and its placing; built
+  and taken down by `CandleChart.placeUnderwater`, handed by `run_chart_store.underwater`.
 
 ## Not built yet
 
@@ -213,15 +246,20 @@ drag kept only the panes it read, and a hidden volume came back at its default.
 - `use_chart_panes.test.ts` — the weights laid out, kept or default, or one pane at the whole height
   and the other folded to a line; a drag told once, never for a click that moved nothing or a chart of
   one pane; no longer heard once unmounted; each pane's place measured, and again when it changes size.
+- `underwater_curve.test.ts` — a frame within its candle, none before the first bar or past the
+  last; the curve broken at a gap; a trough at its own depth; the scale from 0 to the deepest in view;
+  the legend's reading of a bar.
 - `chart_legend.test.ts` — the figures of a bar as served, at the tick size; the volume's word and its
-  value in the format handed in, its own legend or behind the close, and nothing while hidden; each
+  value in the format handed in, its own legend or behind the close, and nothing while hidden; the
+  underwater pane's drawdown below the volume's; each
   legend at the top of its pane, a folded pane's as a line in the pane at the whole height.
 - `candle_chart.test.ts` — the volume in its own pane at a fifth, or in the pane of the candles; moved
   between them as its option switches, never built anew, and its pane given up while hidden; the kept
   weights laid out and the dragged ones told; the new price series built before the old one goes;
   the legends at the top of their panes, following the bar under the pointer, and the plot's width;
   the controls of the pane under the pointer, the eye, the whole height and back, and a double click
-  on the seam asking for the first heights.
+  on the seam asking for the first heights; the underwater pane below the volume's and above a
+  worker's, given up without a frame, its legend and a trough's card.
 - `arrangement_store.test.ts`, `named_layouts_store.test.ts`, `run_chart_store.test.ts` — the weights
   and the pane at the whole height read field by field, kept beside the layers, saved with a layout
   and laid out by it; a drag ending the whole height, a reset taking both.

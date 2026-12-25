@@ -1,4 +1,4 @@
-import { priceAt } from '@/components/runs/report_format'
+import { percentFigure, priceAt } from '@/components/runs/report_format'
 import { t } from '@/translate'
 import type { ChartBar } from '@/types/api/bar_types'
 import type { PaneBox, PaneLegend, PaneLegendEntry, SeriesLegendLine } from '@/types/chart_pane_types'
@@ -20,6 +20,11 @@ export interface LegendSource {
    */
   formatVolume: (value: number) => string
   /**
+   * The underwater pane's reading of that bar, where the pane stands (viewer#65): the account drawdown
+   * of the last state frame inside it, none where no frame fell in it. Null where the pane does not stand.
+   */
+  underwater: { value: number | null } | null
+  /**
    * The workers' series, each with the pane it is drawn in, in the order served (contract 55): those
    * on the candles join the price pane's legend, the others make a legend of their own pane each.
    */
@@ -27,8 +32,9 @@ export interface LegendSource {
 }
 
 /**
- * The legend of each pane, top to bottom (viewer#57): the open, high, low and close of the bar, and
- * the volume's value in its own pane — or behind the close where it shares the pane of the candles.
+ * The legend of each pane, top to bottom (viewer#57): the open, high, low and close of the bar, the
+ * volume's value in its own pane — or behind the close where it shares the pane of the candles — and
+ * the account's drawdown in the underwater pane.
  * Only what the bars serve, printed; no change from the bar before is computed here. A hidden volume
  * says nothing: it gives its pane up (operator, 2026-11-12).
  */
@@ -51,6 +57,10 @@ export function paneLegends(source: LegendSource): PaneLegend[] {
     const value = source.volumeValue !== null ? source.formatVolume(source.volumeValue) : null
     if (volume.ownPane) legends.push({ pane: 'volume', entries: [{ label, value }], series: [] })
     else if (value !== null) candles.push({ label, value })
+  }
+  if (source.underwater) {
+    const value = source.underwater.value
+    legends.push({ pane: 'underwater', entries: [{ label: t('Drawdown'), value: value === null ? null : percentFigure(value) }], series: [] })
   }
   const own = [...new Set(source.series.map(drawn => drawn.pane).filter(pane => pane !== 'price'))]
   for (const pane of own) legends.push({ pane, entries: [], series: lines(pane) })

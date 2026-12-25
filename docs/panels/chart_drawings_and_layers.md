@@ -245,6 +245,8 @@ the same five the run report's section lists ([Run Bundle](../runs/run_bundle.md
   that started before the first bar starts at it.
 - **An empty layer** says *none in view*, and why on its name's help card: the account never fell
   there, or a session still runs and writes its portfolio only when it ends.
+- **The same troughs stand in the underwater pane**, at their own depth, under the same id and card —
+  the pointer on either draws the band's bounds: [Chart Panes](chart_panes.md#the-underwater-curve--the-account-below-its-peak-viewer65-2026-12-25).
 
 ## The volume — a layer the library draws (2026-10-27)
 

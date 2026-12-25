@@ -19,15 +19,16 @@ import type { ChartMark } from '@/types/run_chart_types'
  */
 export const CHART_LAYER_IDS = [
   'levels', 'entry-exit', 'trades', 'state-frame', 'periods', 'refusals', 'resting-orders', 'drawdown-periods', 'volume',
-  'candles',
+  'candles', 'underwater',
 ] as const
 export type ChartLayerId = typeof CHART_LAYER_IDS[number]
 
 /**
  * The layers the chart's own drawing host paints. The candles and the volume are layers to the
- * reader — shown, hidden, fainter — but the chart library draws them, as series of their own.
+ * reader — shown, hidden, fainter — but the chart library draws them, as series of their own; the
+ * underwater curve is painted in a pane of its own (`underwater_curve.ts`).
  */
-export type DrawingLayerId = Exclude<ChartLayerId, 'volume' | 'candles'>
+export type DrawingLayerId = Exclude<ChartLayerId, 'volume' | 'candles' | 'underwater'>
 
 /**
  * What a drawing's colour says — a role, never a colour; the shape and the word say it first. `warning`

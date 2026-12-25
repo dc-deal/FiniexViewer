@@ -7,7 +7,7 @@ const BAR = { time: 1_760_000_000, open: 0.87412, high: 0.8743, low: 0.87401, cl
 function source(fields: Partial<LegendSource> = {}): LegendSource {
   // a format no number would print by itself, so a value read through it shows that it was
   return {
-    bar: BAR, volumeValue: 1234.5, volume: null, tickSize: null, formatVolume: value => `${value / 1000}K`, series: [],
+    bar: BAR, volumeValue: 1234.5, volume: null, tickSize: null, formatVolume: value => `${value / 1000}K`, underwater: null, series: [],
     ...fields,
   }
 }
@@ -60,6 +60,21 @@ describe('paneLegends', () => {
   it('leaves the value out where the volume has none on that bar', () => {
     const legends = paneLegends(source({ volumeValue: null, volume: { basis: 'traded', shown: true, ownPane: true } }))
     expect(read(legends[1])).toEqual(['Volume'])
+  })
+
+  /** The underwater pane (viewer#65): below the volume's and above a worker's, its reading as the report prints a depth. */
+  it('gives the underwater pane where it stands a legend of the account drawdown, below the volume and above the workers', () => {
+    const line = { layer: 'worker:rsi', title: 'RSI', entries: [] }
+    const legends = paneLegends(source({
+      volume: { basis: 'traded', shown: true, ownPane: true },
+      underwater: { value: 0.0044 },
+      series: [{ pane: 'rsi', line }],
+    }))
+    expect(legends.map(legend => legend.pane)).toEqual(['price', 'volume', 'underwater', 'rsi'])
+    expect(read(legends[2])).toEqual(['Drawdown 0.0044%'])
+    // no frame in the bar: the word alone; the pane not standing: nothing
+    expect(read(paneLegends(source({ underwater: { value: null } }))[1])).toEqual(['Drawdown'])
+    expect(paneLegends(source()).map(legend => legend.pane)).toEqual(['price'])
   })
 
   /**

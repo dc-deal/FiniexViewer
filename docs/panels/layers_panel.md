@@ -26,10 +26,11 @@ Run chart · ETHUSD_aug_sep
 - **The register** is `src/layer_registry.ts`: each layer's title, its hint and its one option, and
   which chart draws which layers, back to front (`chartLayers`). The free chart draws none today.
 - **Grouped by the pane each layer is drawn in** (operator, 2026-11-12), the way TradingView's
-  object tree is: the pane of the candles, and the volume's own while its option *own pane* is on —
-  off, the volume stands in the group of the candles, behind them. A group's heading is an uppercase
+  object tree is: the pane of the candles, the volume's own while its option *own pane* is on —
+  off, the volume stands in the group of the candles, behind them — and the underwater curve's
+  (viewer#65), whose row opens onto its pane's look alone. A group's heading is an uppercase
   label that folds it away; the fold is kept with the panel's view (`layers-pane-price`,
-  `layers-pane-volume`). Each group is a list of its own, so a layer is dragged within its pane only.
+  `layers-pane-volume`, `layers-pane-underwater`). Each group is a list of its own, so a layer is dragged within its pane only.
   Below the pane, a group for each source of a layer waits for testingide#379's layers. The tree is
   agreed with FiniexTestingIDE as a direction (2026-11-12, #379's section *Grouping the layers*):
   pane, then source — *framework* (ours, from the record routes), the algo, a worker instance — then

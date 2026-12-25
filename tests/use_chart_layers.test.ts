@@ -17,7 +17,7 @@ describe('useChartLayers', () => {
   it('reads a chart\'s layers front first', () => {
     const { rows } = useChartLayers(() => 'run-chart')
     expect(rows.value.map(row => row.id)).toEqual([
-      'trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods', 'candles', 'volume',
+      'trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods', 'underwater', 'candles', 'volume',
     ])
   })
 
@@ -96,10 +96,10 @@ describe('useChartLayers', () => {
     const { rows, reorder } = useChartLayers(() => 'run-chart')
     const moved: ChartLayerId[] = ['levels', 'trades', 'entry-exit', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods']
     reorder(moved)
-    expect(rows.value.map(row => row.id)).toEqual([...moved, 'candles', 'volume'])
+    expect(rows.value.map(row => row.id)).toEqual([...moved, 'underwater', 'candles', 'volume'])
     reorder(['trades', 'levels'])
     reorder(['trades', 'trades', 'levels'])
-    expect(rows.value.map(row => row.id)).toEqual([...moved, 'candles', 'volume'])
+    expect(rows.value.map(row => row.id)).toEqual([...moved, 'underwater', 'candles', 'volume'])
   })
 
   /** Back to the chart's own arrangement, nothing is kept — no entry stands for a chart nobody arranged. */

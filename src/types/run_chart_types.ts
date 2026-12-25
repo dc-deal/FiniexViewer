@@ -102,6 +102,40 @@ export interface ChartVolume {
   bars: { time: number, value: number, rising: boolean }[]
 }
 
+/** One state frame's reading of the account's drawdown: its instant in UTC seconds, its value in percent. */
+export interface UnderwaterSample {
+  at: number
+  /** `account_drawdown_pct` as served: how far equity lay below its running peak; null breaks the curve. */
+  value: number | null
+}
+
+/**
+ * The trough of one of the unit's deepest drawdown periods, a mark of its own in the underwater pane
+ * (viewer#65): at its instant and its depth, its rank beside it. Its id and card are the period's band's,
+ * so the band's bounds are drawn while the pointer rests on either.
+ */
+export interface UnderwaterTrough {
+  id: string
+  /** UTC seconds. */
+  at: number
+  /** `depth_pct` — measured at every tick, so it may lie deeper than the frame beside it. */
+  depth: number
+  label: string
+  card: FigureCard
+}
+
+/** The underwater curve as the chart draws it: the frames' readings, and the troughs of the deepest periods. */
+export interface ChartUnderwater {
+  shown: boolean
+  /** The share of its strength it is drawn at, 0–1 — set in the Layers panel. */
+  opacity: number
+  /** In order of time, as read with the stretch the bars cover. */
+  samples: UnderwaterSample[]
+  troughs: UnderwaterTrough[]
+  /** The length of a bar on show in seconds — where a frame stands within its candle; null where unknown. */
+  barSeconds: number | null
+}
+
 /**
  * The forms the price takes on the chart — ours, so a closed set. Each is the library's own series
  * over the served bars; nothing is computed from them (a Heikin-Ashi candle would be, and is not

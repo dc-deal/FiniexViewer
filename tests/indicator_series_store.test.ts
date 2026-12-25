@@ -79,7 +79,7 @@ beforeEach(() => {
 })
 
 describe('indicator series store', () => {
-  it('reads every series of the stretch across its pages, and leaves the frames behind', async () => {
+  it('reads every series of the stretch across its pages, and of the frames only their drawdown', async () => {
     pageSize = 12
     const store = useIndicatorSeriesStore()
     await store.follow({ runId: RUN, unit: UNIT }, { from: FROM, to: TO })
@@ -92,6 +92,26 @@ describe('indicator series store', () => {
     }
     expect(store.cutAt).toBeNull()
     expect(store.loading).toBe(false)
+    // each frame's account drawdown at its instant, in order — the underwater curve's samples (viewer#65)
+    expect(store.drawdowns).toEqual(CAPTURED.state_frames
+      .map(frame => ({ at: Date.parse(frame.frame_time) / 1000, value: frame.account_drawdown_pct }))
+      .sort((a, b) => a.at - b.at))
+  })
+
+  /** Keyed by `record_no`, the frames' declared key: a frame met again along the chart's edges is held once. */
+  it('holds a frame met twice once, and one recorded before the drawdown was a value as a gap', async () => {
+    const [first, ...rest] = CAPTURED.state_frames
+    const older = { ...first! } as Partial<typeof first>
+    delete older!.account_drawdown_pct
+    vi.mocked(apiClient.getRecordedWindow).mockImplementation(async () => ({
+      ...CAPTURED, truncated: false, next_from: null, indicator_series: [], state_frames: [older as typeof first, ...rest] as typeof CAPTURED.state_frames,
+    }))
+    const store = useIndicatorSeriesStore()
+    await store.follow({ runId: RUN, unit: UNIT }, { from: FROM, to: FROM + 3_600_000 })
+    await store.follow({ runId: RUN, unit: UNIT }, { from: FROM, to: TO })
+    expect(apiClient.getRecordedWindow).toHaveBeenCalledTimes(2)
+    expect(store.drawdowns).toHaveLength(CAPTURED.state_frames.length)
+    expect(store.drawdowns.find(entry => entry.at === Date.parse(first!.frame_time) / 1000)?.value).toBeNull()
   })
 
   it('stops at its pages and says where the series end', async () => {
@@ -105,12 +125,22 @@ describe('indicator series store', () => {
     expect(read.every(time => time < store.cutAt!)).toBe(true)
   })
 
-  it('reads no window for a unit whose timeline lists no drawing worker', async () => {
-    timeline = { ...TIMELINE, streams: TIMELINE.streams.filter(stream => stream.stream_kind !== 'indicator_series') }
+  it('reads no window for a unit whose timeline lists neither a drawing worker nor state frames', async () => {
+    timeline = { ...TIMELINE, streams: [] }
     const store = useIndicatorSeriesStore()
     await store.follow({ runId: RUN, unit: UNIT }, { from: FROM, to: TO })
     expect(apiClient.getRecordedWindow).not.toHaveBeenCalled()
     expect(store.series).toEqual([])
+    expect(store.drawdowns).toEqual([])
+  })
+
+  /** A session without a drawing worker still draws its underwater curve from its frames. */
+  it('reads the frames of a unit whose timeline lists them and no drawing worker', async () => {
+    timeline = { ...TIMELINE, streams: TIMELINE.streams.filter(stream => stream.stream_kind !== 'indicator_series') }
+    const store = useIndicatorSeriesStore()
+    await store.follow({ runId: RUN, unit: UNIT }, { from: FROM, to: TO })
+    expect(apiClient.getRecordedWindow).toHaveBeenCalled()
+    expect(store.drawdowns).toHaveLength(CAPTURED.state_frames.length)
   })
 
   it('holds an absent stream as an absence, never as an error', async () => {
@@ -196,5 +226,13 @@ describe('indicator series store', () => {
     await late
     expect(store.series).toEqual([])
     expect(apiClient.getRecordedWindow).not.toHaveBeenCalled()
+  })
+
+  it('lets the frames of a unit go with it', async () => {
+    const store = useIndicatorSeriesStore()
+    await store.follow({ runId: RUN, unit: UNIT }, { from: FROM, to: TO })
+    expect(store.drawdowns.length).toBeGreaterThan(0)
+    await store.follow(null, null)
+    expect(store.drawdowns).toEqual([])
   })
 })

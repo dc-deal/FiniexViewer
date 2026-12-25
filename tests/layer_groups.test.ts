@@ -20,8 +20,12 @@ describe('layer groups', () => {
     expect(['levels', 'worker:', 'pane: x', 42, null].some(isLayerGroupKey)).toBe(false)
   })
 
-  /** The volume stands in a pane of its own only while its option says so; every other layer of ours in the candles'. */
+  /**
+   * The volume stands in a pane of its own only while its option says so, the underwater curve always
+   * in its own; every other layer of ours in the candles'.
+   */
   it('puts a layer of ours in the pane it is drawn in', () => {
+    expect(framePaneOf('underwater', null)).toBe('underwater')
     expect(framePaneOf('volume', true)).toBe('volume')
     expect(framePaneOf('volume', false)).toBe('price')
     expect(framePaneOf('volume', null)).toBe('price')

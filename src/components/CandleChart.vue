@@ -17,6 +17,8 @@ import type { BarRange } from '@/components/chart_geometry'
 import { legendLines, legendTops, paneLegends } from '@/components/chart_legend'
 import { NEUTRAL_TOKENS, seriesLegend } from '@/components/indicator_drawing'
 import { PaneLookPrimitive } from '@/components/pane_look'
+import { percentFigure } from '@/components/runs/report_format'
+import { UnderwaterCurve, readingOf } from '@/components/underwater_curve'
 import type { BarEdge } from '@/composables/use_bar_loader'
 import { useChartPanes } from '@/composables/use_chart_panes'
 import { useIndicatorSeries } from '@/composables/use_indicator_series'
@@ -25,7 +27,7 @@ import type { ChartLayer } from '@/types/chart_drawing_types'
 import type { PaneLooks, PaneWeights } from '@/types/chart_pane_types'
 import type { FigureCard } from '@/types/figure_types'
 import type { DrawnSeries, IndicatorInks } from '@/types/indicator_drawing_types'
-import type { ChartCandles, ChartVolume, PriceForm } from '@/types/run_chart_types'
+import type { ChartCandles, ChartUnderwater, ChartVolume, PriceForm } from '@/types/run_chart_types'
 import { t } from '@/translate'
 
 const props = defineProps<{
@@ -72,6 +74,11 @@ const props = defineProps<{
   hiddenPanes?: readonly string[] | null
   /** The panes whose legend shows its first line alone, the series behind its fold. */
   closedLegends?: readonly string[] | null
+  /**
+   * The underwater curve (viewer#65), in a pane of its own below the volume's — standing while it is
+   * shown and has frames to draw. Left out, none.
+   */
+  underwater?: ChartUnderwater | null
 }>()
 
 const emit = defineEmits<{
@@ -138,6 +145,8 @@ const VOLUME_TOP = 0.8
  * 2026-11-12).
  */
 const OWN_PANE_MARGINS = { top: 0.2, bottom: 0 }
+/** The underwater pane's: its legend's line above 0, and room below for the ring of the deepest trough. */
+const UNDERWATER_MARGINS = { top: 0.2, bottom: 0.08 }
 
 const container = ref<HTMLElement | null>(null)
 let chart: IChartApi | null = null
@@ -145,6 +154,11 @@ let series: ISeriesApi<SeriesType> | null = null
 /** The form the price series was built in — a change of form builds it anew. */
 let builtForm: PriceForm | null = null
 let volumeSeries: ISeriesApi<'Histogram'> | null = null
+/** The underwater pane's series: each bar's reading, drawn by nothing, carrying the curve, its scale and the crosshair. */
+let underwaterSeries: ISeriesApi<'Line'> | null = null
+const underwaterCurve = new UnderwaterCurve()
+/** Whether the underwater curve stands in its pane — what the panes are laid out by. */
+const underwaterStands = ref(false)
 /** What the chart draws for itself — one series primitive for every layer. */
 let host: ChartDrawingHost | null = null
 let resizeObserver: ResizeObserver | null = null
@@ -176,13 +190,15 @@ let laneShare = 0
 const indicatorSeries = useIndicatorSeries({
   chart: () => chart,
   drawn: () => props.indicators ?? [],
-  firstPane: () => volumeOwnPane.value ? 2 : 1,
+  firstPane: () => 1 + (volumeOwnPane.value ? 1 : 0) + (underwaterStands.value ? 1 : 0),
   inks: () => indicatorInks(readColours()),
   symbolFormat: () => props.priceFormat ? { type: 'price', ...props.priceFormat } : null,
 })
 
 /** The panes the chart stacks now, top to bottom, by name. */
-const paneIds = computed(() => ['price', ...(volumeOwnPane.value ? ['volume'] : []), ...indicatorSeries.panes.value])
+const paneIds = computed(() => [
+  'price', ...(volumeOwnPane.value ? ['volume'] : []), ...(underwaterStands.value ? ['underwater'] : []), ...indicatorSeries.panes.value,
+])
 
 /**
  * The pane at the whole height — only while it stands. A pane given it can go: the volume hidden, a
@@ -257,6 +273,9 @@ const legends = computed(() => {
     volume: props.volume ?? null,
     tickSize: props.priceFormat?.minMove ?? null,
     formatVolume: value => volumeFormat.value?.(value) ?? String(value),
+    underwater: bar && underwaterStands.value && props.underwater
+      ? { value: readingOf(props.underwater.samples, bar.time, props.underwater.barSeconds) }
+      : null,
     // a series' values print as its own scale prints them, the value as served until it is drawn
     series: (props.indicators ?? []).map(({ entry, span }) => ({
       pane: entry.pane,
@@ -325,7 +344,11 @@ let visibleMiddle: number | null = null
  */
 const shownLayers = computed(() => (props.layers ?? []).filter(layer => !layer.hidden))
 const drawings = computed(() => shownLayers.value.flatMap(layer => layer.drawings))
-const cards = computed(() => new Map<string, FigureCard>(drawings.value.map(drawing => [drawing.id, drawing.card])))
+// a trough in the underwater pane says what its band says, under the same id
+const cards = computed(() => new Map<string, FigureCard>([
+  ...drawings.value.map(drawing => [drawing.id, drawing.card] as const),
+  ...(underwaterStands.value ? props.underwater?.troughs ?? [] : []).map(trough => [trough.id, trough.card] as const),
+]))
 
 /** The marks drawn, and how many events they stand for — a gathered mark for each of its members. */
 const markCount = computed(() => drawings.value.filter(drawing => drawing.kind === 'marker').length)
@@ -603,6 +626,9 @@ function layoutIndicators(): void {
   if (!chart || !series) return
   // taken off while their panes stand: the build takes a worker's pane down with its series
   clearLooks()
+  // the workers' panes stand below the underwater's: taken down first, a new one is put where theirs was
+  indicatorSeries.remove()
+  placeUnderwater()
   indicatorSeries.build()
   panes.applyWeights()
   paneCount.value = chart.panes().length
@@ -746,10 +772,11 @@ function placeVolume(): void {
   // edge, a layer switched — the weights laid out again undid a drag the reader still held
   if (own === placedOwn) return
   placedOwn = own
-  // the workers' panes stand below the volume's: taken down first, the volume's own pane is pane 1 —
-  // and the looks off them before, while they stand
+  // the workers' panes and the underwater's stand below the volume's: taken down first, the volume's own
+  // pane is pane 1 — and the looks off them before, while they stand
   clearLooks()
   indicatorSeries.remove()
+  takeUnderwaterDown()
   const index = own ? 1 : 0
   if (volumeSeries.getPane().paneIndex() !== index) volumeSeries.moveToPane(index)
   volumeOwnPane.value = own
@@ -770,6 +797,70 @@ function placeVolume(): void {
   panes.applyWeights()
   paneCount.value = chart.panes().length
   panes.track()
+}
+
+/** Whether the underwater curve takes a pane: shown, with frames read — a pane with nothing in it is room taken for nothing. */
+function underwaterWanted(): boolean {
+  return Boolean(props.underwater?.shown && props.underwater.samples.length)
+}
+
+/** The underwater pane's series taken down — its pane goes with it, the library removes a pane left empty. */
+function takeUnderwaterDown(): void {
+  if (!chart || !underwaterSeries) return
+  underwaterSeries.detachPrimitive(underwaterCurve)
+  chart.removeSeries(underwaterSeries)
+  underwaterSeries = null
+}
+
+/**
+ * What the underwater pane's series carries: at each bar's open, the reading of the last frame inside
+ * it — the legend's — and only the time where no frame fell in the bar. The crosshair snaps to it.
+ */
+function carrierData(data: ChartBar[], curve: ChartUnderwater): ({ time: UTCTimestamp, value: number } | { time: UTCTimestamp })[] {
+  return data.map(bar => {
+    const value = readingOf(curve.samples, bar.time, curve.barSeconds)
+    return value === null ? { time: bar.time as UTCTimestamp } : { time: bar.time as UTCTimestamp, value }
+  })
+}
+
+/**
+ * The underwater curve in its pane, below the volume's own (viewer#65): built where it is wanted and
+ * not standing where it belongs, taken down where it is not wanted. Kept as it stands otherwise, so a
+ * scale the reader dragged stays. The workers' panes below it are taken down before.
+ */
+function placeUnderwater(): void {
+  if (!chart) return
+  const wanted = underwaterWanted()
+  const index = volumeOwnPane.value ? 2 : 1
+  if (underwaterSeries && (!wanted || underwaterSeries.getPane().paneIndex() !== index)) takeUnderwaterDown()
+  if (wanted && !underwaterSeries) {
+    underwaterSeries = chart.addSeries(LineSeries, {
+      lineVisible: false, pointMarkersVisible: false, crosshairMarkerVisible: false,
+      lastValueVisible: false, priceLineVisible: false,
+      // the scale prints a depth as the report does
+      priceFormat: { type: 'custom', formatter: percentFigure, minMove: 0.000001 },
+    }, index)
+    // inverted: a drawdown is a positive figure, drawn down from 0 at the top
+    underwaterSeries.priceScale().applyOptions({ invertScale: true, scaleMargins: UNDERWATER_MARGINS })
+    underwaterSeries.attachPrimitive(underwaterCurve)
+  }
+  underwaterStands.value = wanted
+  showUnderwater()
+}
+
+/** The curve's frames, troughs and inks handed on — the pane laid out anew where it comes or goes. */
+function showUnderwater(): void {
+  if (chart && series && underwaterWanted() !== underwaterStands.value) {
+    layoutIndicators()
+    return
+  }
+  const curve = props.underwater
+  if (!curve || !underwaterSeries) return
+  // the bars it carries are the candles' own, so the time scale keeps the points it has
+  underwaterSeries.setData(carrierData(props.data, curve))
+  const colours = readColours()
+  underwaterCurve.setInks({ colour: colours.fall, surface: colours.surface, opacity: curve.opacity })
+  underwaterCurve.setData(curve.samples, curve.troughs, props.data.map(bar => bar.time), curve.barSeconds)
 }
 
 /** The volume bars, in the colour of their candle's direction, faint — or none, where hidden. */
@@ -801,6 +892,8 @@ function showData(data: ChartBar[]): void {
   const range = shift !== null ? chart.timeScale().getVisibleLogicalRange() : null
   settle()
   series.setData(priceData(data) as never)
+  // before the view is framed: the underwater series' old bars would stand on the time scale beside the new ones
+  showUnderwater()
   shown = data
   showDrawings()
   if (shift === null) frame()
@@ -863,6 +956,7 @@ watch(() => props.layers, () => {
 })
 watch(() => props.focus, () => frame())
 watch(() => props.volume, () => showVolume())
+watch(() => props.underwater, () => showUnderwater())
 watch(() => props.candles, () => showCandles())
 /**
  * What the workers' series draw, as one word: their layers, their strength and the stretch each
@@ -895,6 +989,7 @@ watch(() => props.priceFormat, () => {
     :data-drawings="drawingCounts"
     :data-panes="paneCount"
     :data-indicators="(indicators ?? []).length"
+    :data-underwater="underwaterStands ? underwater?.samples.length : undefined"
     :data-bars="data.length"
     :data-time-at="timeAt"
     :data-visible-from="visibleFrom ?? undefined"
