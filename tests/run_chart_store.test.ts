@@ -886,6 +886,9 @@ describe('useRunChartStore', () => {
     chart.chooseTimeframe('M5')
     await flushPromises()
     const frames = (seriesWindow as RecordedWindow).state_frames
+    // read to the end of the last bar on show: a frame stands inside its bar, not at its open
+    const read = vi.mocked(apiClient.getRecordedWindow).mock.lastCall![2]
+    expect(Date.parse(read.to!)).toBeGreaterThanOrEqual((ANSWER.bars.at(-1)!.t + 300) * 1000)
     expect(chart.underwater).toMatchObject({ shown: true, opacity: 1, barSeconds: 300 })
     expect(chart.underwater!.samples.map(entry => entry.at)).toEqual(frames.map(frame => Date.parse(frame.frame_time) / 1000))
     const troughs = own.account_drawdown_periods.filter(period => period.trough_at !== null && period.depth_pct !== null)

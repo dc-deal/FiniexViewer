@@ -1,6 +1,6 @@
 import type {
   AutoscaleInfo, IChartApiBase, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive,
-  PrimitiveHoveredItem, SeriesAttachedParameter, SeriesType, Time,
+  Logical, PrimitiveHoveredItem, SeriesAttachedParameter, SeriesType, Time,
 } from 'lightweight-charts'
 import { MARK_TEXT_PX } from '@/components/chart_geometry'
 import { barOf } from '@/components/runs/run_chart_marks'
@@ -236,14 +236,18 @@ export class UnderwaterCurve implements ISeriesPrimitive<Time> {
     const series = this._series
     if (!chart || !series) return
     const timeScale = chart.timeScale()
-    const range = timeScale.getVisibleLogicalRange()
     const visible = timeScale.getVisibleRange()
     const zero = series.priceToCoordinate(0)
-    if (!range || !visible || zero === null || range.to <= range.from) return
+    // the bar spacing exactly, from two neighbouring places: the plot's width over the logical range in
+    // view is close but not equal, and a frame at a bar's end then missed the next bar's start, a step
+    // in the curve at every bar on a coarse timeframe
+    const first = timeScale.logicalToCoordinate(0 as Logical)
+    const next = timeScale.logicalToCoordinate(1 as Logical)
+    if (!visible || zero === null || first === null || next === null || next <= first) return
     const scale: UnderwaterScale = {
       x: time => timeScale.timeToCoordinate(time as Time),
       y: value => series.priceToCoordinate(value),
-      spacing: timeScale.width() / (range.to - range.from),
+      spacing: next - first,
     }
     const to = (visible.to as number) + (this._barSeconds ?? 1)
     const runs = placeCurve(inView(this._samples, visible.from as number, to), this._barTimes, this._barSeconds, scale)

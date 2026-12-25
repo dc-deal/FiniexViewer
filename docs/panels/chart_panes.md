@@ -56,6 +56,7 @@ panel, fixed like the volume, always in a pane of its own below the volume's and
 - **Each state frame's `account_drawdown_pct`**, read with the frames the chart's recorded window
   already serves beside a worker's series (`indicator_series_store`, keyed by `record_no`). The rest of
   a frame is dropped. A null value, and a frame recorded before contract 67, is a gap in the curve.
+  The read reaches one period past the last bar's open, so the frames inside that bar are read too.
 - **At its own instant within its candle**, never a point of the time scale: a frame a minute apart
   would part the candles of a coarser timeframe (why a worker's series draws only on its own and finer
   ones). So a primitive paints it (`underwater_curve.ts`), as far into the bar as the frame lies into

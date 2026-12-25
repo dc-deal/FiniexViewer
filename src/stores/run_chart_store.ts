@@ -461,23 +461,26 @@ export const useRunChartStore = defineStore('runChart', () => {
   })
 
   /**
-   * The stretch a session's series are read over: what the bars cover, `loadedTo` being the last
-   * millisecond loaded. While the first batch is on its way, the stretch it covers at the least — from
-   * its start the bars of one batch, within the window — so the series are asked WITH the bars rather
-   * than after them (operator, 2026-11-13: the drawing came late). A batch over a gap covers more, and
-   * the read grows with what the bars then cover; what it read stays read.
+   * The stretch a session's series and frames are read over: what the bars cover, every bar opening up
+   * to `loadedTo` — and one period past it, because a state frame stands INSIDE its bar where a series
+   * stands at its open: a read ending at the last open lost that bar's frames (viewer#65), on H1 an
+   * hour of them. While the first
+   * batch is on its way, the stretch it covers at the least — from its start the bars of one batch,
+   * within the window — so the series are asked WITH the bars rather than after them (operator,
+   * 2026-11-13: the drawing came late). A batch over a gap covers more, and the read grows with what
+   * the bars then cover; what it read stays read.
    */
   const seriesSpan = computed<{ from: number, to: number } | null>(() => {
     const from = loader.loadedFrom.value
     if (from === null) return null
-    const to = loader.loadedTo.value
-    if (to !== null) return { from, to: to + 1 }
-    const span = window.value
     const tf = timeframe.value
+    const period = (tf ? timeframeStore.minutesFor(tf) ?? 1 : 1) * 60_000
+    const to = loader.loadedTo.value
+    if (to !== null) return { from, to: to + period }
+    const span = window.value
     if (!span || !tf) return null
-    const period = (timeframeStore.minutesFor(tf) ?? 1) * 60_000
     // a full batch without a gap ends on the bar that opens a batch less one period on, as `loadedTo` will
-    return { from, to: Math.min(Date.parse(span.to), from + (BARS_PER_BATCH - 1) * period) + 1 }
+    return { from, to: Math.min(Date.parse(span.to), from + (BARS_PER_BATCH - 1) * period) + period }
   })
 
   // A session's drawing workers and state frames, for the unit on show (contract 55). A backtest
