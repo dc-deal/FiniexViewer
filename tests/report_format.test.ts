@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  bookedAmount, bytes, drawdownFigure, largerFirst, modelledSpreadFigures, numberOrNa, orDash, percentOrNa, polarity, priceAt,
-  priceDistance, rValue, shortHash, signClass, sortInstant, spreadFigure, utcAfter, utcInstant, utcSpan,
+  bookedAmount, bytes, drawdownFigure, largerFirst, modelledSpreadFigures, numberOrNa, orDash, percentFigure, percentOrNa, polarity,
+  priceAt, priceDistance, rValue, shortHash, signClass, sortInstant, spreadFigure, utcAfter, utcInstant, utcSpan,
 } from '@/components/runs/report_format'
 
 /**
@@ -157,6 +157,27 @@ describe('report_format', () => {
 
     it('leaves a flat cell without a colour class', () => {
       expect([12.5, -0.01, 0, null].map(value => signClass(value))).toEqual(['positive', 'negative', '', ''])
+    })
+  })
+
+  /** Two decimals from a tenth of a percent up; below it, two significant digits rather than 0.00. */
+  describe('percentFigure', () => {
+    it('keeps two decimals from a tenth of a percent up, and for zero', () => {
+      expect(percentFigure(1.4355859890003324)).toBe('1.44%')
+      expect(percentFigure(0.1022089453629865)).toBe('0.10%')
+      expect(percentFigure(-11.326582281709921)).toBe('-11.33%')
+      expect(percentFigure(0)).toBe('0.00%')
+    })
+
+    it('keeps two significant digits below it, on either side of zero', () => {
+      expect(percentFigure(0.004370443794814537)).toBe('0.0044%')
+      expect(percentFigure(0.026443924508330385)).toBe('0.026%')
+      expect(percentFigure(0.0003324943392911313)).toBe('0.00033%')
+      expect(percentFigure(-0.009864975541022432)).toBe('-0.0099%')
+    })
+
+    it('stops at six decimals, so a residue never reads in exponent notation', () => {
+      expect(percentFigure(1e-13)).toBe('0.000000%')
     })
   })
 

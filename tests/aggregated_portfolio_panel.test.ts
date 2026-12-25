@@ -149,7 +149,7 @@ describe('AggregatedPortfolioPanel', () => {
     })
 
     it('carries the balance change as a magnitude and a percentage together', () => {
-      expect(figures(mountPanel())['Balance change']).toBe('3.95 EUR (0.01%)')
+      expect(figures(mountPanel())['Balance change']).toBe('3.95 EUR (0.0099%)')
     })
 
     it('shows the averages behind the profit factor, and the direction split', () => {

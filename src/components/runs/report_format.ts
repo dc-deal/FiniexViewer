@@ -156,7 +156,12 @@ export function percent(ratio: number): string {
  * Measured: `max_drawdown_pct: 3.4737` is 3.47 %, which we once rendered as 347.4 %.
  */
 export function percentFigure(value: number): string {
-  return `${value.toFixed(2)}%`
+  // below a tenth of a percent two decimals read 0.00 % for a figure that was measured: a depth of
+  // 0.0044 % stood as `0.00%` beside its own amount. There it keeps two significant digits, at most
+  // six decimals, so a residue near zero does not turn into exponent notation
+  const size = Math.abs(value)
+  if (size === 0 || size >= 0.1) return `${value.toFixed(2)}%`
+  return `${value.toFixed(Math.min(6, 1 - Math.floor(Math.log10(size))))}%`
 }
 
 /**
