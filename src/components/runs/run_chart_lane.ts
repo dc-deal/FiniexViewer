@@ -1,16 +1,18 @@
 import { periodCard } from '@/components/runs/booking_period_card'
+import { drawdownCard } from '@/components/runs/drawdown_period_format'
 import { ORDER_REFUSALS, polarity, quantity, sortInstant, utcInstant } from '@/components/runs/report_format'
 import { barOf } from '@/components/runs/run_chart_marks'
-import type { BookingPeriodRow, OrderHistoryRow } from '@/types/api/report_types'
-import type { LaneMarkDrawing, SpanDrawing } from '@/types/chart_drawing_types'
+import type { BookingPeriodRow, DrawdownPeriod, OrderHistoryRow } from '@/types/api/report_types'
+import type { BandDrawing, LaneMarkDrawing, SpanDrawing } from '@/types/chart_drawing_types'
 import type { Figure, FigureCard, Polarity } from '@/types/figure_types'
 import { plural, t } from '@/translate'
 
 /**
  * What the run chart draws in its TIME LANE along the bottom of the pane (viewer#41, section D): the
  * booking periods of the unit on show, and its orders refused or expired, which have no price to
- * stand at. Pure functions over what the run's reports already hold — the booking periods and the
- * order history; nothing here fetches, and nothing is computed that the rows do not state.
+ * stand at — and the ranks of its deepest drawdown periods (viewer#65), whose fill stands over the
+ * candles. Pure functions over what the run's reports already hold — the booking periods, the order
+ * history and the portfolio; nothing here fetches, and nothing is computed that the rows do not state.
  */
 
 /**
@@ -70,6 +72,42 @@ export function periodSpans(
     })
   }
   return spans
+}
+
+/**
+ * The unit's deepest drawdown periods as bands, from the bar each started in to the bar it recovered
+ * in, its rank at the bar of its trough. A period that started before the first bar loaded starts at
+ * it; one still open, or recovered past the bars loaded, runs to the last bar loaded; one that
+ * recovered before the first bar, or started past the bars loaded (`cutAt`), is not drawn yet. An
+ * instant unknown — a session's clock not running yet — leaves out what needs it: no start, no band;
+ * no trough, no rank. Its card is its row in the run report's table.
+ */
+export function drawdownBands(
+  periods: DrawdownPeriod[], currency: string, unit: string, barTimes: number[], cutAt: number | null,
+): BandDrawing[] {
+  const first = barTimes[0]
+  const last = barTimes.at(-1)
+  if (first === undefined || last === undefined) return []
+  const loaded = (at: number): boolean => at >= first && (cutAt === null || at <= cutAt)
+  const bands: BandDrawing[] = []
+  for (const period of periods) {
+    if (period.started_at === null) continue
+    const started = seconds(period.started_at)
+    const back = period.recovered_at === null ? null : seconds(period.recovered_at)
+    if ((back !== null && back < first) || (cutAt !== null && started > cutAt)) continue
+    const trough = period.trough_at === null ? null : seconds(period.trough_at)
+    bands.push({
+      kind: 'band',
+      id: `drawdown|${unit}|${period.rank}`,
+      from: barOf(barTimes, started) ?? first,
+      to: back === null ? last : barOf(barTimes, back)!,
+      trough: trough !== null && loaded(trough) ? barOf(barTimes, trough) : null,
+      label: String(period.rank),
+      role: 'negative',
+      card: drawdownCard(period, currency),
+    })
+  }
+  return bands
 }
 
 /** One order refused or expired, with its line in the card of a gathered mark. */

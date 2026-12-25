@@ -25,7 +25,7 @@ describe('layer_registry', () => {
   /** The free chart draws only its candles: the Layers panel has nothing to arrange there. */
   it('says which chart draws which layers, back to front', () => {
     expect(chartLayers('run-chart')).toEqual([
-      'volume', 'candles', 'periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit', 'trades',
+      'volume', 'candles', 'drawdown-periods', 'periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit', 'trades',
     ])
     expect(chartLayers('chart')).toEqual([])
   })
@@ -34,6 +34,7 @@ describe('layer_registry', () => {
     expect(arrangeLayers('run-chart', undefined)).toEqual([
       { id: 'volume', shown: true, opacity: 100, option: true, form: null },
       { id: 'candles', shown: true, opacity: 100, option: null, form: 'candles' },
+      { id: 'drawdown-periods', shown: true, opacity: 100, option: null, form: null },
       { id: 'periods', shown: true, opacity: 100, option: null, form: null },
       { id: 'refusals', shown: true, opacity: 100, option: null, form: null },
       { id: 'state-frame', shown: true, opacity: 100, option: null, form: null },
@@ -54,6 +55,7 @@ describe('layer_registry', () => {
       { id: 'volume', shown: true, opacity: 100, option: true, form: null },
       { id: 'candles', shown: true, opacity: 100, option: null, form: 'candles' },
       // kept before they existed: they stand where the chart's own order puts them
+      { id: 'drawdown-periods', shown: true, opacity: 100, option: null, form: null },
       { id: 'periods', shown: true, opacity: 100, option: null, form: null },
       { id: 'refusals', shown: true, opacity: 100, option: null, form: null },
       { id: 'state-frame', shown: true, opacity: 100, option: null, form: null },
@@ -68,7 +70,9 @@ describe('layer_registry', () => {
   /** A kept order is reconciled: what the chart no longer draws goes, what it draws since stands where its own order has it. */
   it('reconciles a kept order against the layers the chart draws', () => {
     expect(arrangeLayers('run-chart', { order: ['trades', 'levels'] }).map(state => state.id))
-      .toEqual(['volume', 'candles', 'periods', 'refusals', 'state-frame', 'resting-orders', 'trades', 'entry-exit', 'levels'])
+      .toEqual([
+        'volume', 'candles', 'drawdown-periods', 'periods', 'refusals', 'state-frame', 'resting-orders', 'trades', 'entry-exit', 'levels',
+      ])
     expect(arrangeLayers('chart', { order: ['trades'] })).toEqual([])
   })
 
@@ -76,7 +80,9 @@ describe('layer_registry', () => {
   it('keeps a fixed layer at the back whatever order was kept', () => {
     expect(layerDefinition('volume').fixed).toBe(true)
     expect(arrangeLayers('run-chart', { order: ['trades', 'candles', 'volume', 'levels', 'entry-exit'] }).map(state => state.id))
-      .toEqual(['volume', 'candles', 'trades', 'periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit'])
+      .toEqual([
+        'volume', 'candles', 'trades', 'drawdown-periods', 'periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit',
+      ])
   })
 
   /** The candles' form is kept only where it is not their own first, and a form read back is held to the set. */
@@ -93,7 +99,8 @@ describe('layer_registry', () => {
     expect(keptLayers('run-chart', own)).toBeUndefined()
     const changed = own.map(state => state.id === 'trades' ? { ...state, shown: false, opacity: 40, option: false } : state)
     expect(keptLayers('run-chart', [...changed].reverse())).toEqual({
-      order: ['trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'candles', 'volume'], hidden: ['trades'], opacity: { trades: 40 }, options: { 'trade-signs': false },
+      order: ['trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods', 'candles', 'volume'],
+      hidden: ['trades'], opacity: { trades: 40 }, options: { 'trade-signs': false },
     })
   })
 })

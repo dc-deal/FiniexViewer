@@ -5,7 +5,7 @@ import { findCoverage } from '@/api/api_client'
 import {
   autoTimeframe, chartPriceFormat, chartUnits, defaultUnit, unitTickSize,
 } from '@/components/runs/run_chart'
-import { periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
+import { drawdownBands, periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
 import { entryExitLines, frameMoment, positionLevels } from '@/components/runs/run_chart_levels'
 import { restingOrders } from '@/components/runs/run_chart_orders'
 import {
@@ -255,6 +255,13 @@ export const useRunChartStore = defineStore('runChart', () => {
       : []),
     refusals: computed(() => unit.value
       ? refusalMarks(reports.orderHistory?.orders ?? [], unit.value.name, barTimes.value, cutAt.value, perMark.value)
+      : []),
+    // the unit's deepest drawdown periods, from its portfolio row (viewer#65) — none while a session
+    // runs, which writes its portfolio when it ends
+    'drawdown-periods': computed(() => unit.value && unitPortfolio.value
+      ? drawdownBands(
+        unitPortfolio.value.account_drawdown_periods, unitPortfolio.value.currency, unit.value.name, barTimes.value, cutAt.value,
+      )
       : []),
     // the unit's orders that rested at a price, from its order-event stream
     'resting-orders': computed(() => unit.value

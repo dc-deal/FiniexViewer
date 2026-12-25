@@ -5,7 +5,7 @@ import type {
 import {
   MARK_TEXT_PX, hitDrawing, laneBox, placeLayer, type BarRange, type ChartScale, type LaneBox, type PlacedLayer,
 } from '@/components/chart_geometry'
-import type { ChartLayer, DrawingRole } from '@/types/chart_drawing_types'
+import type { ChartDrawing, ChartLayer, DrawingRole } from '@/types/chart_drawing_types'
 
 /** The canvas target the library hands a renderer — taken from its own signature, not a second import. */
 type CanvasTarget = Parameters<IPrimitivePaneRenderer['draw']>[0]
@@ -26,6 +26,8 @@ export interface DrawingColours {
 const DEFAULT_SPACING = 6
 /** How strong a booking period's strip is filled: quiet, so the candles above it read first. */
 const SPAN_FILL = 0.35
+/** How strong a drawdown period is filled over the candles: barely, so they read through it. */
+const BAND_FILL = 0.1
 /** How far apart two words stand, top to bottom, before one covers the other — the text's own size. */
 const WORD_HEIGHT_PX = MARK_TEXT_PX + 1
 
@@ -171,13 +173,13 @@ export class ChartDrawingHost implements ISeriesPrimitive<Time> {
     const height = chart.paneSize(0).height
     this._lane = laneBox(height, {
       strip: drawings.some(drawing => drawing.kind === 'span'),
-      marks: drawings.some(drawing => drawing.kind === 'lane-mark'),
+      marks: drawings.some(inMarksRow),
     })
     // the volume stands above the lane while something of it is shown; with all of it switched off it
     // sinks into the lane's room, which the candles' scale keeps free, so nothing of the candles moves
     // (operator, on screen 2026-11-12: it floated over an empty band)
     const shown = this._layers.some(layer => !layer.hidden
-      && layer.drawings.some(drawing => drawing.kind === 'span' || drawing.kind === 'lane-mark'))
+      && layer.drawings.some(drawing => drawing.kind === 'span' || inMarksRow(drawing)))
     const share = this._lane && height > 0 && shown ? this._lane.height / height : 0
     if (share !== this._laneShare) {
       this._laneShare = share
@@ -223,8 +225,15 @@ export class ChartDrawingHost implements ISeriesPrimitive<Time> {
       for (const layer of this._shown()) paintLayer(context, layer, colours, this._font, mediaSize.height)
       const hovered = this._shown().flatMap(layer => layer.spans).find(placed => placed.span.id === this._hovered)
       if (hovered) paintBounds(context, hovered.x1, hovered.x2, hovered.y, colours.roles.annotation)
+      const band = this._shown().flatMap(layer => layer.bands).find(placed => placed.band.id === this._hovered)
+      if (band) paintBounds(context, band.x1, band.x2, band.bottom ?? mediaSize.height, colours.roles.annotation)
     })
   }
+}
+
+/** What stands in the lane's row of marks: an order refused or expired, and a drawdown period's rank. */
+function inMarksRow(drawing: ChartDrawing): boolean {
+  return drawing.kind === 'lane-mark' || (drawing.kind === 'band' && drawing.trough !== null)
 }
 
 /** A booking period's two bounds, dashed through the candles above the lane while it is hovered. */
@@ -243,8 +252,8 @@ export function paintBounds(context: CanvasRenderingContext2D, x1: number, x2: n
 }
 
 /**
- * One placed layer onto the canvas: a moment as a dashed rule over the pane's `height`, the time lane's
- * periods and orders, its levels as dashed rules with their word, its lines, then its marks — the
+ * One placed layer onto the canvas: a drawdown period faint behind the rest, a moment as a dashed rule
+ * over the pane's `height`, the time lane's periods and orders, its levels as dashed rules with their word, its lines, then its marks — the
  * shape, and its count or sign beyond it in the same colour, since a colour never travels alone. A
  * layer set fainter in the Layers panel is painted so, whole.
  */
@@ -255,6 +264,18 @@ export function paintLayer(
   if (layer.opacity < 1) context.globalAlpha = layer.opacity
   context.font = font
   context.lineWidth = 1
+  // a drawdown period: barely filled over the candles, above the lane; its rank in the lane at its
+  // trough, a numeral in its role, so its colour does not travel alone
+  for (const placed of layer.bands) {
+    context.fillStyle = colours.roles[placed.band.role]
+    context.globalAlpha = layer.opacity * BAND_FILL
+    context.fillRect(placed.x1, 0, Math.max(1, placed.x2 - placed.x1), placed.bottom ?? height)
+    context.globalAlpha = layer.opacity
+    if (!placed.tag) continue
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    context.fillText(placed.band.label, placed.tag.x, placed.tag.y)
+  }
   for (const placed of layer.times) {
     context.strokeStyle = colours.roles[placed.time.role]
     context.setLineDash([4, 3])

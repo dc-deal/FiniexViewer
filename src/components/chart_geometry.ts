@@ -1,5 +1,5 @@
 import type {
-  ChartLayer, ChartLayerId, LaneMarkDrawing, LineDrawing, SegmentDrawing, SpanDrawing, TimeDrawing,
+  BandDrawing, ChartLayer, ChartLayerId, LaneMarkDrawing, LineDrawing, SegmentDrawing, SpanDrawing, TimeDrawing,
 } from '@/types/chart_drawing_types'
 import type { ChartMark } from '@/types/run_chart_types'
 
@@ -28,6 +28,8 @@ const LANE_GAP_PX = 3
 export const LANE_STRIP_PX = 12
 /** The largest an order's mark is drawn in the lane. */
 const LANE_MARK_PX = 9
+/** How far from a drawdown period's rank the pointer may rest and still be on it: half a mark and a little. */
+const TAG_REACH_PX = LANE_MARK_PX / 2 + 2
 
 /**
  * The time lane along the bottom of the pane, where TradingView puts its event marks (viewer#41,
@@ -42,6 +44,8 @@ export interface LaneBox {
   markY: number | null
   /** How much of the pane the lane takes from the bottom: what the price scale leaves free. */
   height: number
+  /** Its top edge — where a drawing over the candles stops. */
+  top: number
 }
 
 /** The time lane in a pane `height` px tall, with the rows drawn in — null where neither is. */
@@ -50,7 +54,7 @@ export function laneBox(height: number, rows: { strip: boolean, marks: boolean }
   const stripTop = rows.strip ? height - LANE_PAD_PX - LANE_STRIP_PX : height
   const markY = rows.marks ? (rows.strip ? stripTop - LANE_GAP_PX : height - LANE_PAD_PX) - LANE_MARK_PX / 2 : null
   const top = markY !== null ? markY - LANE_MARK_PX / 2 - LANE_PAD_PX : stripTop - LANE_PAD_PX
-  return { stripTop, stripHeight: rows.strip ? LANE_STRIP_PX : 0, markY, height: height - top }
+  return { stripTop, stripHeight: rows.strip ? LANE_STRIP_PX : 0, markY, height: height - top, top }
 }
 
 /** A bar's range: its marks stand away from it, above its high or below its low. */
@@ -129,6 +133,16 @@ export interface PlacedLaneMark {
   size: number
 }
 
+export interface PlacedBand {
+  band: BandDrawing
+  x1: number
+  x2: number
+  /** Where its fill stops: the time lane's top, null for the pane's foot where no lane is drawn. */
+  bottom: number | null
+  /** Where its rank stands, in the lane's row of marks — null without a trough loaded or that row. */
+  tag: { x: number, y: number } | null
+}
+
 export interface PlacedLayer {
   id: ChartLayerId
   /** The share of its strength it is painted at, 0–1. */
@@ -141,6 +155,7 @@ export interface PlacedLayer {
   times: PlacedTime[]
   spans: PlacedSpan[]
   laneMarks: PlacedLaneMark[]
+  bands: PlacedBand[]
   /** How far the marks reach beyond their bars, above and below — room the price scale has to leave. */
   reach: { above: number, below: number }
 }
@@ -153,7 +168,7 @@ export interface PlacedLayer {
 export function placeLayer(layer: ChartLayer, bars: ReadonlyMap<number, BarRange>, scale: ChartScale): PlacedLayer {
   const placed: PlacedLayer = {
     id: layer.id, opacity: layer.opacity ?? 1, hidden: layer.hidden ?? false,
-    marks: [], segments: [], lines: [], times: [], spans: [], laneMarks: [], reach: { above: 0, below: 0 },
+    marks: [], segments: [], lines: [], times: [], spans: [], laneMarks: [], bands: [], reach: { above: 0, below: 0 },
   }
   const lane = scale.lane ?? null
   const taken = new Map<string, number>()
@@ -195,6 +210,17 @@ export function placeLayer(layer: ChartLayer, bars: ReadonlyMap<number, BarRange
       const half = scale.spacing / 2
       placed.spans.push({
         span: drawing, x1: from - half, x2: drawing.endsAtOpen ? to - half : to + half, y: lane.stripTop, height: lane.stripHeight,
+      })
+    } else if (drawing.kind === 'band') {
+      // as a booking period's strip: from the left edge of its first bar to the right edge of its last
+      const from = scale.x(drawing.from)
+      const to = scale.x(drawing.to)
+      if (from === null || to === null) continue
+      const half = scale.spacing / 2
+      const trough = drawing.trough === null ? null : scale.x(drawing.trough)
+      placed.bands.push({
+        band: drawing, x1: from - half, x2: to + half, bottom: lane ? lane.top : null,
+        tag: lane && lane.markY !== null && trough !== null ? { x: trough, y: lane.markY } : null,
       })
     } else if (drawing.kind === 'lane-mark') {
       const x = scale.x(drawing.time)
@@ -251,6 +277,13 @@ export function hitDrawing(layers: readonly PlacedLayer[], x: number, y: number)
       if (Math.abs(x - placed.x) > half || Math.abs(y - placed.y) > half) continue
       const distance = Math.hypot(x - placed.x, y - placed.y)
       if (!best || distance < best.distance) best = { id: placed.mark.id, distance, point: true }
+    }
+    // a drawdown period is found at its rank alone: its fill covers the candles, and the pointer resting
+    // anywhere on them would bring its card up
+    for (const placed of layer.bands) {
+      if (!placed.tag || Math.abs(x - placed.tag.x) > TAG_REACH_PX || Math.abs(y - placed.tag.y) > TAG_REACH_PX) continue
+      const distance = Math.hypot(x - placed.tag.x, y - placed.tag.y)
+      if (!best || distance < best.distance) best = { id: placed.band.id, distance, point: true }
     }
     if (best) return best
     for (const placed of layer.spans) {

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   LANE_STRIP_PX, MARK_TEXT_PX, hitDrawing, laneBox, markSize, placeLayer, type BarRange, type ChartScale,
 } from '@/components/chart_geometry'
-import type { LaneMarkDrawing, LineDrawing, SegmentDrawing, SpanDrawing } from '@/types/chart_drawing_types'
+import type { BandDrawing, LaneMarkDrawing, LineDrawing, SegmentDrawing, SpanDrawing } from '@/types/chart_drawing_types'
 import type { ChartMark } from '@/types/run_chart_types'
 
 /**
@@ -148,6 +148,10 @@ describe('chart_geometry', () => {
       kind: 'lane-mark', id: 'order|u|1', time: 2, at: 2, shape: 'cross', text: '×3', role: 'warning',
       card: { title: '3 orders refused', details: [] },
     }
+    const BAND: BandDrawing = {
+      kind: 'band', id: 'drawdown|u|1', from: 1, to: 3, trough: 2, label: '1', role: 'negative',
+      card: { title: 'Drawdown period 1', details: [] },
+    }
 
     it('takes from the bottom only the rows something is drawn in', () => {
       expect(laneBox(400, { strip: false, marks: false })).toBeNull()
@@ -176,6 +180,26 @@ describe('chart_geometry', () => {
       expect(placed.laneMarks[0]).toMatchObject({ x: 20, y: scale.lane!.markY })
       expect(placeLayer({ id: 'refusals', drawings: [REFUSED] }, BARS, SCALE).laneMarks).toEqual([])
       expect(placeLayer({ id: 'periods', drawings: [SPAN] }, BARS, SCALE).spans).toEqual([])
+    })
+
+    /** A drawdown period (viewer#65): over the candles down to the lane, its rank in the row of the marks. */
+    it('runs a drawdown period over the candles down to the lane, its rank at its trough in the row of the marks', () => {
+      const scale = { ...SCALE, lane: laneBox(400, { strip: true, marks: true }) }
+      const [placed] = placeLayer({ id: 'drawdown-periods', drawings: [BAND] }, BARS, scale).bands
+      expect(placed).toMatchObject({ x1: 5, x2: 35, bottom: scale.lane!.top, tag: { x: 20, y: scale.lane!.markY } })
+      // the lane's top stands above its rows
+      expect(scale.lane!.top).toBeLessThan(scale.lane!.markY!)
+      // without a lane it reaches the pane's foot and draws no rank; without a trough, no rank either
+      expect(placeLayer({ id: 'drawdown-periods', drawings: [BAND] }, BARS, SCALE).bands[0]).toMatchObject({ bottom: null, tag: null })
+      expect(placeLayer({ id: 'drawdown-periods', drawings: [{ ...BAND, trough: null }] }, BARS, scale).bands[0]!.tag).toBeNull()
+    })
+
+    /** Its fill covers the candles: found there, its card would come up wherever the pointer rests on them. */
+    it('finds a drawdown period at its rank alone, never in its fill', () => {
+      const scale = { ...SCALE, lane: laneBox(400, { strip: true, marks: true }) }
+      const band = placeLayer({ id: 'drawdown-periods', drawings: [BAND] }, BARS, scale)
+      expect(hitDrawing([band], 20, scale.lane!.markY!)).toMatchObject({ id: 'drawdown|u|1', point: true })
+      expect(hitDrawing([band], 20, 100)).toBeNull()
     })
 
     it('finds an order as a point and a period anywhere in its strip', () => {

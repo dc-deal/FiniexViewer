@@ -36,8 +36,8 @@ than 12 px, so on a long window they covered their neighbours. Drawn here, a mar
 bar, between 5 and 12 px, and the mark of the position looked at half as large again.
 
 The run chart's layers stand back to front as the register orders them (`chartLayers` in
-`layer_registry.ts`): the volume and the candles behind, the time lane, then the state frame, the
-levels, the line and the trades in front.
+`layer_registry.ts`): the volume and the candles behind, the drawdown periods faint over them, the
+time lane, then the state frame, the levels, the line and the trades in front.
 
 ## Drawings — in testingide#379's vocabulary
 
@@ -52,6 +52,7 @@ and the card it shows there; a time is the open of a bar drawn.
 | `time { time }` | a moment over the whole height, dashed: the state frame on show. Ours until testingide#379 names one | `run_chart_levels.ts` |
 | `span { from, to, endsAtOpen }` | a stretch of time in the lane's strip: a booking period | `run_chart_lane.ts` |
 | `lane-mark { time, shape }` | a moment with no price, in the lane's row: an order refused (cross) or expired (ring), single or gathered `×N` | `run_chart_lane.ts` |
+| `band { from, to, trough }` | a stretch faint over the whole height above the lane, its rank in the lane's row at `trough`: a drawdown period | `run_chart_lane.ts` |
 
 A drawing's colour is a ROLE (`positive` · `negative` · `flat` · `mixed` · `entry` · `annotation` · `warning` · `order`), read from the
 theme tokens by the chart and handed to the host — a canvas cannot read CSS. The shape and the word
@@ -218,6 +219,32 @@ unit's order-event stream, asked through the route's own narrowing (`order-event
   404 KB. The backtests in the archive trade at the market; the field study placed limit orders.
 - **An empty layer** says why in its hint: a market order fills at once, and a run without the stream
   has none. A read that failed says so over the chart, beside the other notices.
+
+## Drawdown periods (viewer#65, 2026-12-25)
+
+The deepest drawdown periods of the unit on show, from its portfolio row (`account_drawdown_periods`),
+the same five the run report's section lists ([Run Bundle](../runs/run_bundle.md)).
+
+```
+│░░░░░░░░░░░░░░░░░░░░░│ candles …          │░░░░░░░│                  │
+│░░░░░░░░░░░░░░░░░░░░░│                    │░░░░░░░│                  │
+│            1        │                    │   3   │                  │  ← the rank at its trough
+│ ▐████ + ████▌  ▐█ − █▌     ▐██████████ + ██████████▌                │  ← booking periods
+```
+
+- **Faint over the candles**, in the `negative` role at a tenth of its strength, from the left edge of
+  the bar its `started_at` falls in to the right edge of the bar its `recovered_at` falls in — to the
+  last bar loaded while it is open — and down to the time lane, never over it.
+- **Its rank stands in the lane's row of marks** at the bar of its `trough_at`, a numeral, so its colour
+  does not travel alone. It is found there and only there: its fill covers the candles, and a card
+  coming up wherever the pointer rests on them would bury them. Under the pointer its bounds run dashed
+  through the candles, as a booking period's do; its card is its row in the run report's table
+  (`drawdownCard`, `drawdown_period_format.ts`).
+- **An instant unknown** — a session's clock not running yet — leaves out what needs it: no start, no
+  band; no trough, no rank. Before the first bar and past the bars loaded nothing is drawn; a period
+  that started before the first bar starts at it.
+- **An empty layer** says *none in view*, and why on its name's help card: the account never fell
+  there, or a session still runs and writes its portfolio only when it ends.
 
 ## The volume — a layer the library draws (2026-10-27)
 

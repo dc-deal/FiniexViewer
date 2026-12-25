@@ -72,6 +72,7 @@
   "Disabled": {"field": "units_disabled", "doc": "run-summary", "their": null, "ours": null, "note": ""},
   "Domain": {"field": "domain", "doc": "feed-stability", "their": null, "ours": null, "note": ""},
   "Drawdown curve began": {"field": "drawdown_started_at", "doc": "portfolio", "their": null, "ours": null, "note": ""},
+  "Drawdown period": {"field": "rank", "doc": "portfolio", "their": null, "ours": null, "note": "the title of a drawdown period's card on the run chart, its rank after it", "same_as": "Rank"},
   "Drawdown restarts": {"field": "drawdown_restarts", "doc": "portfolio", "their": null, "ours": null, "note": ""},
   "Emergency:": {"field": "emergency_reason", "doc": "warnings-errors", "their": null, "ours": null, "note": ""},
   "End reason": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved src/components/runs/run_chart_orders.ts"},

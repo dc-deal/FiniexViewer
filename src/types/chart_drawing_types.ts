@@ -12,13 +12,14 @@ import type { ChartMark } from '@/types/run_chart_types'
 /**
  * A set of drawings switched as one — a *drawing layer* in FiniexTestingIDE's glossary (contract
  * 35): the trades' marks, the levels of the position in focus, the line from its entry to its exit,
- * the orders resting at their price, and in the time lane along the bottom the booking periods and
- * the orders refused or expired.
+ * the orders resting at their price, the deepest drawdown periods faint over the candles, and in the
+ * time lane along the bottom the booking periods and the orders refused or expired.
  * Ours, so a closed set — a name read back from storage is checked against it; `layer_registry.ts`
  * describes each and says which chart draws which.
  */
 export const CHART_LAYER_IDS = [
-  'levels', 'entry-exit', 'trades', 'state-frame', 'periods', 'refusals', 'resting-orders', 'volume', 'candles',
+  'levels', 'entry-exit', 'trades', 'state-frame', 'periods', 'refusals', 'resting-orders', 'drawdown-periods', 'volume',
+  'candles',
 ] as const
 export type ChartLayerId = typeof CHART_LAYER_IDS[number]
 
@@ -115,7 +116,29 @@ export interface LaneMarkDrawing {
   card: FigureCard
 }
 
-export type ChartDrawing = ChartMark | SegmentDrawing | LineDrawing | TimeDrawing | SpanDrawing | LaneMarkDrawing
+/**
+ * A drawdown period of the unit on show (viewer#65), faint over the whole height of the pane above the
+ * time lane, from the bar it started in to the bar it recovered in — to the last bar loaded while it is
+ * open. Its rank stands in the lane's row of marks at the bar of its trough, and that is where its card
+ * is found; hovered, its two bounds run dashed through the candles, as a booking period's do. Ours,
+ * until testingide#379 names one.
+ */
+export interface BandDrawing {
+  kind: 'band'
+  id: string
+  /** The open of the bar it started in. */
+  from: number
+  /** The open of the bar it recovered in, or of the last bar loaded. */
+  to: number
+  /** The open of the bar of its trough; null where none is in the bars loaded, and no rank is drawn. */
+  trough: number | null
+  /** Its rank, drawn at the trough. */
+  label: string
+  role: DrawingRole
+  card: FigureCard
+}
+
+export type ChartDrawing = ChartMark | SegmentDrawing | LineDrawing | TimeDrawing | SpanDrawing | LaneMarkDrawing | BandDrawing
 
 /** One layer: its drawings, drawn in list order — a later layer stands in front of an earlier one. */
 export interface ChartLayer {

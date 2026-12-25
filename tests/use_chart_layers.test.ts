@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useChartLayers } from '@/composables/use_chart_layers'
 import { useArrangementStore } from '@/stores/arrangement_store'
+import type { ChartLayerId } from '@/types/chart_drawing_types'
 
 /**
  * The drawing layers of one chart, arranged by its dock id: read front first, written with the
@@ -15,7 +16,9 @@ describe('useChartLayers', () => {
 
   it('reads a chart\'s layers front first', () => {
     const { rows } = useChartLayers(() => 'run-chart')
-    expect(rows.value.map(row => row.id)).toEqual(['trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'candles', 'volume'])
+    expect(rows.value.map(row => row.id)).toEqual([
+      'trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods', 'candles', 'volume',
+    ])
   })
 
   it('keeps a hidden layer, a fainter one and a switched option with the chart\'s own view', () => {
@@ -91,11 +94,12 @@ describe('useChartLayers', () => {
    */
   it('takes a new order of the movable layers whole, and keeps the fixed ones at the back', () => {
     const { rows, reorder } = useChartLayers(() => 'run-chart')
-    reorder(['levels', 'trades', 'entry-exit', 'resting-orders', 'state-frame', 'refusals', 'periods'])
-    expect(rows.value.map(row => row.id)).toEqual(['levels', 'trades', 'entry-exit', 'resting-orders', 'state-frame', 'refusals', 'periods', 'candles', 'volume'])
+    const moved: ChartLayerId[] = ['levels', 'trades', 'entry-exit', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods']
+    reorder(moved)
+    expect(rows.value.map(row => row.id)).toEqual([...moved, 'candles', 'volume'])
     reorder(['trades', 'levels'])
     reorder(['trades', 'trades', 'levels'])
-    expect(rows.value.map(row => row.id)).toEqual(['levels', 'trades', 'entry-exit', 'resting-orders', 'state-frame', 'refusals', 'periods', 'candles', 'volume'])
+    expect(rows.value.map(row => row.id)).toEqual([...moved, 'candles', 'volume'])
   })
 
   /** Back to the chart's own arrangement, nothing is kept — no entry stands for a chart nobody arranged. */

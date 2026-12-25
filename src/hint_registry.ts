@@ -207,6 +207,16 @@ const HINTS: HintDefinition[] = [
     text: t('The unit on show has no booking period on the bars loaded: a run books a period when it seals one, and a period of another unit is drawn on that unit.'),
   },
   {
+    id: 'layer-drawdown-periods',
+    name: t('Drawdown periods'),
+    text: t('The deepest drawdown periods of the unit on show, faint over the candles from the bar each started in to the bar it recovered in, its rank in the strip along the bottom at the bar of its trough. Rest the pointer on a rank for its card; its bounds then run through the candles.'),
+  },
+  {
+    id: 'layer-empty-drawdown-periods',
+    name: t('Drawdown periods'),
+    text: t('The unit on show has no drawdown period on the bars loaded: its account never fell below its peak there, or its portfolio is not written yet — a session writes it when it ends.'),
+  },
+  {
     id: 'layer-refusals',
     name: t('Refused orders'),
     text: t('Orders of the unit on show that were refused — denied before anything was sent, rejected by the venue, or any other refusal the Orders panel marks — as a cross, and orders that ran out without filling as a ring, in a row above the booking periods. They have no price, so they stand at the time they ended. Several close together are drawn as one with a count; zoom in to draw them apart.'),

@@ -287,7 +287,9 @@ describe('useRunChartStore', () => {
     chart.attach()
     await flushPromises()
     const layer = (id: string) => chart.layers.find(entry => entry.id === id)!.drawings
-    expect(chart.layers.map(entry => entry.id)).toEqual(['periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit', 'trades'])
+    expect(chart.layers.map(entry => entry.id)).toEqual([
+      'drawdown-periods', 'periods', 'refusals', 'state-frame', 'resting-orders', 'levels', 'entry-exit', 'trades',
+    ])
     expect(layer('levels')).toEqual([])
     expect(layer('trades').length).toBeGreaterThan(0)
 
@@ -295,6 +297,26 @@ describe('useRunChartStore', () => {
     await flushPromises()
     expect(layer('levels').map(drawing => drawing.kind === 'segment' && drawing.label)).toEqual(['SL', 'TP'])
     expect(layer('entry-exit').every(drawing => drawing.kind === 'line')).toBe(true)
+  })
+
+  /** The unit's deepest drawdown periods, from its portfolio row (viewer#65) — here moved onto the bars on show. */
+  it('draws the drawdown periods of the unit on show from its portfolio row', async () => {
+    chooseFixtureRun()
+    vi.mocked(apiClient.getBars).mockResolvedValue({
+      bars: Array.from({ length: 60 }, (_, index) => ({ t: 1761886800 + index * 60, o: 0.87, h: 0.88, l: 0.86, c: 0.87, v: 1, tc: 1 })),
+      truncated: false,
+      priceBasis: '',
+    })
+    const at = (minute: number) => new Date((1761886800 + minute * 60) * 1000).toISOString()
+    const own = portfolio.units.find(row => row.account_drawdown_periods.length)!.account_drawdown_periods[0]!
+    const moved = { ...own, rank: 1, started_at: at(2), trough_at: at(5), recovered_at: at(10) }
+    useRunReportsStore().portfolio = { ...portfolio, units: portfolio.units.map(row => ({ ...row, account_drawdown_periods: [moved] })) }
+    const chart = useRunChartStore()
+    chart.attach()
+    await flushPromises()
+    expect(chart.layers.find(entry => entry.id === 'drawdown-periods')!.drawings).toEqual([expect.objectContaining({
+      kind: 'band', id: `drawdown|${chart.unit!.name}|1`, from: 1761886800 + 120, to: 1761886800 + 600, trough: 1761886800 + 300,
+    })])
   })
 
   /**
@@ -520,10 +542,10 @@ describe('useRunChartStore', () => {
     // the chart paints nothing of it and keeps its marks' room
     expect(chart.layers.map(entry => [entry.id, entry.opacity ?? 1, entry.hidden ?? false]))
       .toEqual([
-        ['periods', 1, false], ['refusals', 1, false], ['state-frame', 1, false], ['resting-orders', 1, false],
-        ['trades', 1, false], ['levels', 0.4, false], ['entry-exit', 1, true],
+        ['drawdown-periods', 1, false], ['periods', 1, false], ['refusals', 1, false], ['state-frame', 1, false],
+        ['resting-orders', 1, false], ['trades', 1, false], ['levels', 0.4, false], ['entry-exit', 1, true],
       ])
-    const [, , , , trading, levels] = chart.layers
+    const [, , , , , trading, levels] = chart.layers
     expect(trading!.drawings.length).toBeGreaterThan(0)
     // the signs switched off keep their room and paint no text, so the switch rescales nothing
     expect(trading!.drawings.every(drawing => drawing.kind === 'marker' && drawing.textHidden === true)).toBe(true)

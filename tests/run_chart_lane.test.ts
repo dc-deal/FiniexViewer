@@ -1,15 +1,21 @@
 import { describe, it, expect } from 'vitest'
 import { periodCard } from '@/components/runs/booking_period_card'
+import { drawdownCard } from '@/components/runs/drawdown_period_format'
 import { ORDER_REFUSALS } from '@/components/runs/report_format'
-import { periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
-import type { BookingPeriodRow, BookingPeriodsReport, OrderHistoryReport, OrderHistoryRow } from '@/types/api/report_types'
+import { drawdownBands, periodSpans, refusalMarks } from '@/components/runs/run_chart_lane'
+import type {
+  BookingPeriodRow, BookingPeriodsReport, DrawdownPeriod, OrderHistoryReport, OrderHistoryRow, PortfolioReport,
+} from '@/types/api/report_types'
 
 import periodsFixture from './fixtures/run_booking_periods.json'
 import ordersFixture from './fixtures/order_history.json'
+import portfolioFixture from './fixtures/portfolio.json'
 
 const PERIOD = (periodsFixture as BookingPeriodsReport).periods[0] as BookingPeriodRow
 const ORDERS = (ordersFixture as OrderHistoryReport).orders
 const REFUSING = 'EURGBP_refusals_01'
+const DRAWDOWN = (portfolioFixture as PortfolioReport).units.find(unit => unit.account_drawdown_periods.length)!
+  .account_drawdown_periods[0]!
 
 const HOUR = 3600
 const T0 = Date.parse('2025-10-10T00:00:00Z') / 1000
@@ -29,6 +35,10 @@ function period(fields: Partial<BookingPeriodRow>): BookingPeriodRow {
 
 function order(fields: Partial<OrderHistoryRow>): OrderHistoryRow {
   return { ...ORDERS[0]!, scenario_name: 'u', ...fields }
+}
+
+function drawdown(fields: Partial<DrawdownPeriod>): DrawdownPeriod {
+  return { ...DRAWDOWN, ...fields }
 }
 
 /** The time lane along the bottom of the run chart (viewer#41, section D), read from what the run's reports hold. */
@@ -60,6 +70,43 @@ describe('run_chart_lane', () => {
     it('draws the periods of the unit on show and of no other', () => {
       const rows = [period({ opened_at: iso(T0), closed_at: iso(T0 + HOUR) }), period({ unit_name: 'other', opened_at: iso(T0), closed_at: iso(T0 + HOUR) })]
       expect(periodSpans(rows, 'u', hours(4), null)).toHaveLength(1)
+    })
+  })
+
+  /** The deepest drawdown periods of the unit on show (viewer#65), from its portfolio row. */
+  describe('drawdownBands', () => {
+    it('spans a period from the bar it started in to the bar it recovered in, its rank at the bar of its trough, its card the table\'s row', () => {
+      const row = drawdown({
+        rank: 2, started_at: iso(T0 + HOUR / 2), trough_at: iso(T0 + 2 * HOUR + 60), recovered_at: iso(T0 + 4 * HOUR + 60),
+      })
+      const [band] = drawdownBands([row], 'EUR', 'u', hours(6), null)
+      expect(band).toMatchObject({
+        kind: 'band', id: 'drawdown|u|2', from: T0, to: T0 + 4 * HOUR, trough: T0 + 2 * HOUR, label: '2', role: 'negative',
+      })
+      expect(band!.card).toEqual(drawdownCard(row, 'EUR'))
+    })
+
+    it('runs a period still open to the last bar loaded, and one that started before the first bar from it', () => {
+      const bars = hours(4, T0 + 10 * HOUR)
+      const [open] = drawdownBands([drawdown({ started_at: iso(T0), trough_at: iso(T0 + 11 * HOUR), recovered_at: null })], 'EUR', 'u', bars, null)
+      expect(open).toMatchObject({ from: T0 + 10 * HOUR, to: T0 + 13 * HOUR, trough: T0 + 11 * HOUR })
+    })
+
+    it('draws none that recovered before the first bar or started past the bars loaded, and no rank for a trough outside them', () => {
+      const bars = hours(4, T0 + 10 * HOUR)
+      expect(drawdownBands([drawdown({ started_at: iso(T0), recovered_at: iso(T0 + 5 * HOUR) })], 'EUR', 'u', bars, null)).toEqual([])
+      const cut = T0 + 11 * HOUR
+      expect(drawdownBands([drawdown({ started_at: iso(T0 + 12 * HOUR), recovered_at: null })], 'EUR', 'u', bars, cut)).toEqual([])
+      const early = drawdown({ started_at: iso(T0), trough_at: iso(T0 + HOUR), recovered_at: iso(T0 + 12 * HOUR) })
+      expect(drawdownBands([early], 'EUR', 'u', bars, null)[0]!.trough).toBeNull()
+      expect(drawdownBands([drawdown({})], 'EUR', 'u', [], null)).toEqual([])
+    })
+
+    /** Null where a session's clock was not running yet (their portfolio document): no start, no band; no trough, no rank. */
+    it('leaves out what an unknown instant would need', () => {
+      expect(drawdownBands([drawdown({ started_at: null })], 'EUR', 'u', hours(6), null)).toEqual([])
+      const [band] = drawdownBands([drawdown({ started_at: iso(T0), trough_at: null, recovered_at: iso(T0 + 2 * HOUR) })], 'EUR', 'u', hours(6), null)
+      expect(band).toMatchObject({ from: T0, to: T0 + 2 * HOUR, trough: null })
     })
   })
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import RecordList from '@/components/base/RecordList.vue'
-import { amount, duration, magnitude, orDash, percentFigure, utcAfter, utcInstant } from '@/components/runs/report_format'
+import { recovered, toTrough } from '@/components/runs/drawdown_period_format'
+import { amount, magnitude, orDash, percentFigure } from '@/components/runs/report_format'
 import { rowKey } from '@/api/list_key'
 import type { DrawdownPeriod } from '@/types/api/report_types'
 import type { ListColumn } from '@/types/list_types'
@@ -18,28 +19,6 @@ defineProps<{
   currency: string
   keyFields: string[]
 }>()
-
-/** A stretch stated in seconds, in parentheses after its instant; nothing where none was stated. */
-function lasting(seconds: number | null): string {
-  return seconds === null ? '' : ` (${duration(seconds / 3600)})`
-}
-
-/** From the first value below the peak to the deepest one, the date said once; a dash for an instant unknown. */
-function toTrough(period: DrawdownPeriod): string {
-  const start = utcInstant(period.started_at) || '—'
-  const trough = utcAfter(period.started_at, period.trough_at) || '—'
-  return `${start} → ${trough}${lasting(period.to_trough_s)}`
-}
-
-/**
- * Back at the peak, and how long the period lasted. `open` while it still was when the unit ended:
- * its end is on no record, so it has no length either. A length is also null where an instant lies
- * before the start — a session replaying an earlier stretch after a restart — and is then left out.
- */
-function recovered(period: DrawdownPeriod): string {
-  if (period.recovered_at === null) return t('open')
-  return `${utcAfter(period.started_at, period.recovered_at)}${lasting(period.duration_s)}`
-}
 
 /*
  * The two stretches take most of the width: a period over days reads

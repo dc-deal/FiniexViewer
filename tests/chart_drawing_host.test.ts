@@ -266,6 +266,13 @@ describe('ChartDrawingHost', () => {
         card: { title: '3 orders refused', details: [] },
       }],
     }
+    const DRAWDOWNS: ChartLayer = {
+      id: 'drawdown-periods',
+      drawings: [{
+        kind: 'band', id: 'drawdown|u|1', from: 1, to: 2, trough: 2, label: '1', role: 'negative',
+        card: { title: 'Drawdown period 1', details: [] },
+      }],
+    }
 
     it('leaves the lane free below the candles, for a hidden layer as well, and finds a period in it', () => {
       const host = new ChartDrawingHost()
@@ -330,6 +337,41 @@ describe('ChartDrawingHost', () => {
       const hovered = draw()
       expect(hovered).toContain('moveTo(-30,0)')
       expect(hovered).toContain('moveTo(60,0)')
+    })
+
+    /** A drawdown period's rank stands in the row of the marks (viewer#65): the lane takes that row for it. */
+    it('takes the row of the marks for a drawdown period\'s rank, and finds the period there', () => {
+      const host = new ChartDrawingHost()
+      attachTo(host)
+      host.setDrawings([DRAWDOWNS], BARS, COLOURS)
+      const lane = laneBox(400, { strip: false, marks: true })!
+      expect(host.autoscaleInfo()!.margins!.below).toBe(lane.height)
+      expect(host.hitTest(20, lane.markY!)).toMatchObject({ externalId: 'drawdown|u|1', hitTestPriority: 2 })
+      expect(host.hitTest(20, 100)).toBeNull()
+    })
+
+    it('fills a drawdown period barely over the candles down to the lane, its rank in its role, and its bounds dashed while hovered', () => {
+      const host = new ChartDrawingHost()
+      attachTo(host)
+      host.setDrawings([DRAWDOWNS], BARS, COLOURS)
+      const draw = (): string[] => {
+        const { context, calls } = recordingContext()
+        const target = { useMediaCoordinateSpace: (paint: (scope: unknown) => void) => paint({ context, mediaSize: { width: 800, height: 400 } }) }
+        host.paneViews()[0]!.renderer()!.draw(target as never)
+        return calls
+      }
+      const lane = laneBox(400, { strip: false, marks: true })!
+      const calls = draw()
+      // ten bars on 800 px: a bar is 80 px wide, so the period runs from x −30 to 60, its rank at 20
+      expect(calls).toContain('fillStyle=#a00')
+      expect(calls).toContain('globalAlpha=0.1')
+      expect(calls).toContain(`fillRect(-30,0,90,${lane.top})`)
+      expect(calls).toContain(`fillText(1,20,${lane.markY})`)
+      expect(calls).not.toContain('moveTo(60,0)')
+      host.setHovered('drawdown|u|1')
+      const hovered = draw()
+      expect(hovered).toContain('moveTo(-30,0)')
+      expect(hovered).toContain(`lineTo(60,${lane.top})`)
     })
 
     it('fills a period quiet in its role with its sign inside where it fits, and marks an order with its count beside it', () => {
