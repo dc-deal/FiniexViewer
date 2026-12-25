@@ -406,6 +406,31 @@ test('a session’s indicator series are drawn, and zoomed, quickly', async ({ p
   expect(perStep).toBeLessThan(500)
 })
 
+/**
+ * A session fallen below its peak (viewer#65): every frame of its timeline standing at its own instant
+ * in the Underwater pane beneath the candles. From the run chosen until the pane holds every frame, and
+ * a zoom step with the pane drawn, the mean of ten — at the session's own cadence, a frame a minute, and
+ * at ten thousand, about the frames of a week at that cadence, packed into its hours.
+ */
+for (const frames of [344, 10_000]) {
+  test(`a session’s underwater curve of ${frames} frames is drawn, and zoomed, quickly`, async ({ page }) => {
+    await mockApi(page, { drawdown: { frames } })
+    await page.setViewportSize({ width: 1800, height: 900 })
+    const chart = page.locator('[data-panel-kind="run-chart"] .candle-chart')
+    const drawn = await timed(`run chart — underwater, ${frames} frames`, async () => {
+      await openWith(page, '/', { run: SERIES_RUN, units: ['indicator_series_session'] })
+      await page.waitForFunction(
+        count => document.querySelector('[data-panel-kind="run-chart"] .candle-chart')?.getAttribute('data-underwater') === String(count),
+        frames,
+        { polling: 'raf', timeout: 30_000 },
+      )
+    })
+    const perStep = await zoomSteps(page, chart, `run chart — a zoom step, underwater ${frames} (mean)`)
+    expect(drawn).toBeLessThan(6000)
+    expect(perStep).toBeLessThan(500)
+  })
+}
+
 test('earlier bars are merged across a gap quickly', async ({ page }) => {
   await mockApi(page, { firstTick: { unit: 'EURGBP_refusals_01', at: '2025-10-10T06:00:00+00:00' } })
   await page.setViewportSize({ width: 1800, height: 900 })

@@ -270,3 +270,7 @@ chosen until its venue account draws the venue's table (viewer#54), read inside 
 zoom step again over the refusing unit, whose time lane gathers its refusals anew at each width of
 a bar (viewer#41, section D). And a window resized between two widths, each step until the second
 frame after it: since the dock lays out in proportion, every panel on show is laid out again.
+And the underwater pane (viewer#65) on the series session made to fall below its peak
+(`drawdown_session.ts`, the mock's `drawdown` option: its frames spread over its timeline with five
+dips, its portfolio naming the five): the run chosen until the pane holds every frame, and a zoom
+step over it — at its own 344 frames and at 10,000.

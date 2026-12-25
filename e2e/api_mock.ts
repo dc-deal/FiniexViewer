@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import type { Page, Route } from '@playwright/test'
+import { drawdownFrames, drawdownUnit } from './drawdown_session'
 
 /**
  * The backend, replayed from the unit fixtures.
@@ -206,6 +207,12 @@ interface ApiMockOptions {
    * one over both stretches of the captured EURGBP bars, three weeks apart.
    */
   firstTick?: { unit: string, at: string }
+  /**
+   * The session that draws, fallen below its peak (viewer#65): `frames` frames spread over its
+   * timeline, carrying a drawdown of five dips, and a portfolio naming those five. The captured
+   * session never fell, so every frame of it reads 0 and its run has no portfolio of its own here.
+   */
+  drawdown?: { frames: number }
 }
 
 /** A number where a list belongs: `.filter` on it throws, which is how the original defect landed. */
@@ -308,7 +315,14 @@ export async function mockApi(page: Page, options: ApiMockOptions = {}): Promise
     if (recorded && recorded[1] === SERIES_RUN) {
       // the session that draws: its timeline as captured, and its captured window's frames and
       // series' bars of the range asked — every one of them, as one page
-      if (!recorded[3]) return route.fulfill({ json: fixture('recorded_streams_series.json'), headers: CONTRACT })
+      const timeline = fixture('recorded_streams_series.json') as { streams: Record<string, unknown>[] }
+      const drawdown = options.drawdown
+      if (!recorded[3]) {
+        if (!drawdown) return route.fulfill({ json: timeline, headers: CONTRACT })
+        const streams = timeline.streams.map(stream =>
+          stream['stream_kind'] === 'state_frames' ? { ...stream, record_count: drawdown.frames } : stream)
+        return route.fulfill({ json: { ...timeline, streams }, headers: CONTRACT })
+      }
       const page = fixture('recorded_window_series.json') as {
         state_frames: { frame_time: string }[], indicator_series: { times: string[], data: Record<string, unknown[]> }[]
       }
@@ -316,7 +330,11 @@ export async function mockApi(page: Page, options: ApiMockOptions = {}): Promise
       const from = asked.get('from') ? Date.parse(asked.get('from')!) : -Infinity
       const to = asked.get('to') ? Date.parse(asked.get('to')!) : Infinity
       const inside = (time: string) => Date.parse(time) >= from && Date.parse(time) < to
-      const frames = page.state_frames.filter(frame => inside(frame.frame_time))
+      const span = timeline.streams.find(stream => stream['stream_kind'] === 'state_frames')!
+      const captured = drawdown
+        ? drawdownFrames(page.state_frames[0]!, span['first_record_time'] as string, span['last_record_time'] as string, drawdown.frames) as { frame_time: string }[]
+        : page.state_frames
+      const frames = captured.filter(frame => inside(frame.frame_time))
       const series = page.indicator_series.map(entry => {
         const kept = entry.times.flatMap((time, index) => inside(time) ? [index] : [])
         return {
@@ -405,6 +423,16 @@ export async function mockApi(page: Page, options: ApiMockOptions = {}): Promise
       // the session that draws is captured with its configuration alone: it names its market
       if (runId === SERIES_RUN && section === 'config') {
         return route.fulfill({ json: fixture('run_config_series.json'), headers: CONTRACT })
+      }
+      // fallen below its peak, it names its five deepest drawdown periods: the dips its frames carry
+      if (runId === SERIES_RUN && section === 'portfolio' && options.drawdown) {
+        const timeline = fixture('recorded_streams_series.json') as { unit_name: string, streams: Record<string, unknown>[] }
+        const span = timeline.streams.find(stream => stream['stream_kind'] === 'state_frames')!
+        const frame = (fixture('recorded_window_series.json') as { state_frames: Record<string, unknown>[] }).state_frames[0]!
+        const body = fixture(file) as { units: Record<string, unknown>[] } & Record<string, unknown>
+        const unit = drawdownUnit(body.units[0]!, timeline.unit_name, frame['account_currency'] as string,
+          span['first_record_time'] as string, span['last_record_time'] as string)
+        return route.fulfill({ json: { ...body, run_id: SERIES_RUN, units: [unit] }, headers: CONTRACT })
       }
       // and the field study as well: the run chart draws its resting orders on its market's candles
       if (runId === LIVE_RUN && section === 'config') {
