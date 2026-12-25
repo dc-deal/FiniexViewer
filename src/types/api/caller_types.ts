@@ -32,4 +32,9 @@ export interface CallerIdentity {
   grants: string[] | null
   /** Free text the operator attached to the token. */
   note: string | null
+  /**
+   * The account's picture (contract 74): a `picture_id` the open `/pictures/file` route serves as a
+   * PNG, not cut to a circle. Null where the account names none, and always with gating off.
+   */
+  profile_picture: string | null
 }

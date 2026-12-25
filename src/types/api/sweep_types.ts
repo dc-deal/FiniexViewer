@@ -177,9 +177,19 @@ export interface SweepCombination {
   origin_evidence_grades: string
   price_bases: string
   input_files: number | null
+  // since contract 59 the files whose origin no stamp attests, whatever their class; a row with
+  // `logic_version` 21 or older counted every file that was not production data its producer stamped
   unstamped_input_files: number | null
+  // the server clock rules its tick files' times were converted with, comma-joined (`UTC+0h`), and the
+  // bar timeframes whose warmup reached into a venue's published history (contract 59); empty where
+  // none, and on a row written before
+  server_clock_rules: string
+  external_warmup_timeframes: string
   // when a prune removed the run's records; empty while it did not — then the figures cannot be checked
   records_pruned_at: string
+  // a session's start that found its account's declared exclusivity false (contract 62); null on
+  // every backtest, which meets no venue at its start, and on a row with `logic_version` 22 or older
+  exclusivity_violated_at: string | null
   /**
    * What the combination ran with (contract 40): the run-config store's ids of its rendered scenario
    * set and of its broker configuration, comma-joined where it traded under several. Empty on a row

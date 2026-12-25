@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
@@ -17,6 +17,18 @@ import { useRunsStore } from '@/stores/runs_store'
 import type { BrokerReport, RunInfo } from '@/types/api/report_types'
 
 import brokerFixture from './fixtures/broker.json'
+
+/*
+ * Offline, as every unit test: choosing a run asks for its header and configuration, and the channels
+ * read the validation catalogue. Unanswered here, those reached the network, and under load their
+ * refusals stood in the suite's output (2026-12-22). They never answer, so nothing below waits on them.
+ */
+vi.mock('@/api/api_client', async (original) => ({
+  ...await original<typeof import('@/api/api_client')>(),
+  getRunHeader: vi.fn(() => new Promise(() => {})),
+  getRunConfig: vi.fn(() => new Promise(() => {})),
+  getValidationChecks: vi.fn(() => new Promise(() => {})),
+}))
 
 const RUN = '20261022_081400_0a1b2c3d'
 

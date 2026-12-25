@@ -794,6 +794,7 @@ describe('RunHeaderPanel', () => {
       origin: {
         channel: 'cli', client: 'console', principal: 'operator',
         host: 'h_x29og8', allow_dirty: false, first_start: false, accept_composite_change: null,
+        book_closed_externally: [],
       },
       code_identity: null,
       ticks_from: 'archive',
@@ -801,6 +802,12 @@ describe('RunHeaderPanel', () => {
       data_windows: null,
       run_purpose: 'regular',
       report_contract: 26,
+      // the rules its results are grouped under (contract 70); null on a run recorded before
+      composite_definition_id: null,
+      composite_definition_fingerprint: null,
+      composite_key_version: null,
+      // a backtest names no twin (contract 71)
+      twin_pairing: null,
       ...overrides,
     }
   }
@@ -957,7 +964,7 @@ describe('RunHeaderPanel', () => {
       props: { model: headerModel({}, header({
         origin: {
           channel: 'cli', client: 'console', principal: 'operator', host: 'h',
-          allow_dirty: true, first_start: false, accept_composite_change: null,
+          allow_dirty: true, first_start: false, accept_composite_change: null, book_closed_externally: [],
         },
       })) },
     })
@@ -1002,7 +1009,7 @@ describe('RunHeaderPanel', () => {
       props: { model: headerModel({}, header({
         origin: {
           channel: 'cli', client: 'console', principal: 'operator', host: 'h',
-          allow_dirty: false, first_start: true, accept_composite_change: null,
+          allow_dirty: false, first_start: true, accept_composite_change: null, book_closed_externally: [],
         },
       })) },
     })
@@ -1030,6 +1037,7 @@ describe('RunHeaderPanel', () => {
         origin: {
           channel: 'cli', client: 'console', principal: 'operator', host: 'h',
           allow_dirty: false, first_start: false, accept_composite_change: 'b1fc487a',
+          book_closed_externally: [],
         },
       })) },
     })

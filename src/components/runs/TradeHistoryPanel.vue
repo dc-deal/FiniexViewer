@@ -13,7 +13,7 @@ import {
 import { tradeDetails } from '@/components/runs/trade_card'
 import { useDisplaySettings } from '@/composables/use_display_settings'
 import { useViewRows } from '@/composables/use_panel_view'
-import { useScenarioSelection, showsUnit } from '@/composables/use_scenario_selection'
+import { useScenarioSelection, isShown } from '@/composables/use_scenario_selection'
 import { marksPosition, usePositionLink } from '@/composables/use_position_link'
 import { useSymbolFacet } from '@/composables/use_symbol_facet'
 import { useTickSizes } from '@/composables/use_tick_sizes'
@@ -147,7 +147,7 @@ function rowClass(trade: TradeRow): string | undefined {
  * a single scenario's trades — a run-wide figure read as a unit's is the silent wrongness this
  * whole selection was built to avoid.
  */
-const narrowed = computed(() => narrowing.units.value.length > 0)
+const narrowed = computed(() => narrowing.shown.value !== null)
 
 /**
  * The narrowing applies to the ROWS, and before the cap. Capping first would take the first N
@@ -159,9 +159,9 @@ const narrowed = computed(() => narrowing.units.value.length > 0)
  * "traded nothing", never "failed to match", and the empty state below says exactly that.
  */
 const inScenario = computed(() => {
-  const units = narrowing.units.value
-  if (!units.length) return props.model.trades
-  return props.model.trades.filter(trade => showsUnit(units, trade.scenario_name))
+  const shown = narrowing.shown.value
+  if (shown === null) return props.model.trades
+  return props.model.trades.filter(trade => isShown(shown, trade.scenario_name))
 })
 
 /** The symbols picked narrow what the scenario selection left, before the cap as well (viewer#36). */

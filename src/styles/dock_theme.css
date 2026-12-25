@@ -32,6 +32,17 @@
   --dv-drag-over-background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
   --dv-drag-over-border-color: var(--color-accent);
   --dv-tabs-container-scrollbar-color: var(--color-border);
+  /* dockview's default is a translucent white, which a light surface swallows */
+  --dv-scrollbar-background-color: color-mix(in srgb, var(--color-text-secondary) 55%, transparent);
+}
+
+/*
+ * The bar under a tab strip that holds more tabs than fit is dockview's own, 4 px tall, and too thin
+ * to take hold of with the pointer (operator, 2026-12-22). It shows while the pointer is over the strip.
+ */
+.dockview-theme-dark .dv-scrollable .dv-scrollbar-horizontal,
+.dockview-theme-light .dv-scrollable .dv-scrollbar-horizontal {
+  height: 6px;
 }
 
 .dockview-theme-dark .dv-tab:hover,

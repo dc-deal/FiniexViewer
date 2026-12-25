@@ -14,6 +14,7 @@ const SLOTS_OF_SOURCE: Record<string, string[]> = {
   header: ['runHeader'],
   runSummary: ['runSummary'],
   feedHealth: ['runSummary'],
+  signal: ['signal'],
   warningsErrors: ['warningsErrors'],
   broker: ['broker'],
   aggregated: ['aggregated'],
@@ -96,6 +97,8 @@ export const useRunSectionsStore = defineStore('run_sections', () => {
     header: headerModel.value,
     runSummary: runs.summary,
     feedHealth: runs.feedHealth,
+    // nothing where the run read no signal source: an empty list has nothing to say, as Feed health
+    signal: reports.signal?.units.length ? reports.signal : null,
     warningsErrors: reports.warningsErrors,
     portfolio: reports.portfolio,
     broker: reports.broker,
@@ -119,6 +122,7 @@ export const useRunSectionsStore = defineStore('run_sections', () => {
   const pending = computed<Record<string, boolean>>(() => ({
     runSummary: runs.loadingSummary,
     feedHealth: runs.loadingSummary,
+    signal: reports.loadingSignal,
     warningsErrors: reports.loadingWarningsErrors,
     portfolio: reports.loadingPortfolio,
     broker: reports.loadingBroker,

@@ -13,8 +13,8 @@
  *   hover    the surface lifts AND the border takes the interactive colour
  *   active   the surface sinks AND the control moves down a pixel — surface alone is far too weak
  *            here (a luminance ratio of ~1.1), position is not
- *   disabled muted ink, a muted border and `not-allowed` — the look this component reclaims, so
- *            that grey finally MEANS something
+ *   disabled muted ink and `not-allowed`, a solid one with its muted border — the look this
+ *            component reclaims, so that grey finally MEANS something
  *
  * The toggle reuses `active` as a lasting state rather than inventing a fifth look: a button that
  * is the chosen one of a group looks the way a pressed button looks, which is what it is.
@@ -165,6 +165,15 @@ withDefaults(defineProps<{
   border-color: var(--color-border);
   background-color: var(--color-bg-elevated);
   cursor: not-allowed;
+}
+
+/* a quiet or link button keeps its own shape when disabled: a box it never wears at rest made the
+   dead one read as MORE of a control than its live neighbour (the run window's ‹ › at the run's
+   edge, the operator's screen 2026-12-24) — muted ink alone says it */
+.app-button.quiet:disabled,
+.app-button.link:disabled {
+  border-color: transparent;
+  background: none;
 }
 
 /* a pixel is not vestibular motion, but the fade beside it is the part worth dropping */

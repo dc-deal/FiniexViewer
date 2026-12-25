@@ -223,6 +223,12 @@ function utcParts(iso: string | null): Record<string, string> | null {
   return part
 }
 
+/** The UTC day of an instant, `2026-07-16` — a stretch of days or months, where the time says nothing. Empty for none. */
+export function utcDay(iso: string | null): string {
+  const part = utcParts(iso)
+  return part ? `${part['year']}-${part['month']}-${part['day']}` : ''
+}
+
 /**
  * A stretch between two UTC instants, the date said once where both fall on the same day:
  * `2026-10-12 20:57:34Z → 20:59:06Z`. A deployment's first and last session start.

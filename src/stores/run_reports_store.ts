@@ -6,7 +6,7 @@ import {
   getRunHeader,
   getPendingOrders,
   getPortfolio,
-  getRunConfig, getScenarioDetails, getTradeHistory, getVenueAccount, getVenueReads, getWarningsErrors,
+  getRunConfig, getScenarioDetails, getSignal, getTradeHistory, getVenueAccount, getVenueReads, getWarningsErrors,
 } from '@/api/api_client'
 import { ArtifactUnreadableError } from '@/api/artifact_unreadable_error'
 import { isAbsent } from '@/types/api/absence_types'
@@ -26,6 +26,7 @@ import type {
   VenueReads,
   WarningsErrorsReport,
 } from '@/types/api/report_types'
+import type { SignalReport } from '@/types/api/signal_types'
 import type { ScenarioDetailsReport } from '@/types/api/scenario_types'
 import type { StateFramesLatest } from '@/types/api/state_frame_types'
 import { t } from '@/translate'
@@ -40,6 +41,7 @@ export const useRunReportsStore = defineStore('run_reports', () => {
   const warningsErrors = ref<WarningsErrorsReport | null>(null)
   const portfolio = ref<PortfolioReport | null>(null)
   const broker = ref<BrokerReport | null>(null)
+  const signal = ref<SignalReport | null>(null)
   const aggregated = ref<AggregatedPortfolioReport | null>(null)
   const pendingOrders = ref<PendingOrdersReport | null>(null)
   const orderHistory = ref<OrderHistoryReport | null>(null)
@@ -68,6 +70,7 @@ export const useRunReportsStore = defineStore('run_reports', () => {
   const loadingWarningsErrors = ref(false)
   const loadingPortfolio = ref(false)
   const loadingBroker = ref(false)
+  const loadingSignal = ref(false)
   const loadingAggregated = ref(false)
   const loadingPendingOrders = ref(false)
   const loadingOrderHistory = ref(false)
@@ -124,6 +127,7 @@ export const useRunReportsStore = defineStore('run_reports', () => {
     warningsErrors.value = null
     portfolio.value = null
     broker.value = null
+    signal.value = null
     aggregated.value = null
     pendingOrders.value = null
     orderHistory.value = null
@@ -142,6 +146,7 @@ export const useRunReportsStore = defineStore('run_reports', () => {
     loadingWarningsErrors.value = false
     loadingPortfolio.value = false
     loadingBroker.value = false
+    loadingSignal.value = false
     loadingAggregated.value = false
     loadingPendingOrders.value = false
     loadingOrderHistory.value = false
@@ -218,6 +223,15 @@ export const useRunReportsStore = defineStore('run_reports', () => {
   function loadBroker(runId: string): Promise<void> {
     return loadSection('broker', broker, loadingBroker,
       () => getBroker(runId), t('Could not load the broker conditions'))
+  }
+
+  /**
+   * The signal sources the run read, and what its strategy decided on: written by a run that binds a
+   * signal worker, and empty where it bound none (their `signal` document).
+   */
+  function loadSignal(runId: string): Promise<void> {
+    return loadSection('signal', signal, loadingSignal,
+      () => getSignal(runId), t('Could not load the signal sources'))
   }
 
   /**
@@ -424,6 +438,7 @@ export const useRunReportsStore = defineStore('run_reports', () => {
     absences,
     portfolio,
     broker,
+    signal,
     aggregated,
     pendingOrders,
     orderHistory,
@@ -436,6 +451,7 @@ export const useRunReportsStore = defineStore('run_reports', () => {
     loadingWarningsErrors,
     loadingPortfolio,
     loadingBroker,
+    loadingSignal,
     loadingAggregated,
     loadingPendingOrders,
     loadingOrderHistory,
@@ -453,6 +469,7 @@ export const useRunReportsStore = defineStore('run_reports', () => {
     loadPortfolio,
     loadRunHeader,
     loadBroker,
+    loadSignal,
     loadAggregated,
     loadPendingOrders,
     loadOrderHistory,

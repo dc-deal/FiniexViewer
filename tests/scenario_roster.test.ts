@@ -68,6 +68,7 @@ function report(units: ScenarioRow[]): ScenarioDetailsReport {
       scenario_count: units.length,
       symbols: ['ETHUSD'],
       price_bases: 'order_driven',
+      origin_classes: 'production',
     }],
     keys: { units: ['name'], data_brokers: ['data_broker_type'] },
     scenario_count: units.length,
@@ -156,12 +157,13 @@ function rowNames(wrapper: VueWrapper): string[] {
 /** The panel under a host that carries the narrowing, the way RunsView does. */
 function mountWithSelection(
   model: ScenarioDetailsReport | ScenarioRosterView = MIXED,
-  initial: string[] = []
+  initial: string[] = [],
+  inWindow: string[] | null = null
 ) {
   let unit!: ReturnType<typeof provideTestSelection>
   const Host = defineComponent({
     setup() {
-      unit = provideTestSelection(initial)
+      unit = provideTestSelection(initial, inWindow)
       return () => h(ScenarioRosterPanel, { model: asView(model) })
     },
   })
@@ -442,6 +444,21 @@ describe('ScenarioRosterPanel', () => {
       expect(picked[0]?.text()).toContain('eth_b')
       expect(headOf(wrapper, 'eth_b').attributes('aria-pressed')).toBe('true')
       expect(headOf(wrapper, 'eth_a').attributes('aria-pressed')).toBe('false')
+    })
+
+    /**
+     * The run's window of time (viewer#64) narrows the rows and picks none: the window is a stretch
+     * read, not a choice, and the scenario in focus stays the one the reader clicked.
+     */
+    it('lists the scenarios of the run\'s window, and picks none of them', async () => {
+      const { wrapper, unit } = mountWithSelection(MIXED, [], ['eth_a', 'eth_broken'])
+      expect(rowNames(wrapper)).toEqual(['eth_a', 'eth_broken'])
+      expect(unit.value).toEqual([])
+      expect(wrapper.findAll('.record-row.picked')).toHaveLength(0)
+
+      await headOf(wrapper, 'eth_a').trigger('click')
+      expect(unit.value).toEqual(['eth_a'])
+      expect(rowNames(wrapper)).toEqual(['eth_a', 'eth_broken'])
     })
 
     // A panel mounted with no host behaves as it did before a selection existed.

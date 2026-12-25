@@ -11,6 +11,7 @@ import { useContextStore } from '@/stores/context_store'
 import { useRunChartStore } from '@/stores/run_chart_store'
 import { useRunReportsStore } from '@/stores/run_reports_store'
 import { useRunsStore } from '@/stores/runs_store'
+import { useSettingsStore } from '@/stores/settings_store'
 import { useIndicatorSeriesStore } from '@/stores/indicator_series_store'
 import * as apiClient from '@/api/api_client'
 import type { CoverageResponse } from '@/types/api/bar_types'
@@ -36,6 +37,7 @@ const trades = tradeFixture as unknown as TradeHistoryReport
 
 const COVERAGE: CoverageResponse = {
   start: '2025-09-21T00:00:00+00:00', end: '2026-10-09T20:56:00+00:00', timeframes: ['H1', 'M1', 'M5'],
+  origin_classes: 'production', collected_since: null,
 }
 
 /** One bar a minute over the fixture run's units, so every trade of theirs has a candle. */
@@ -227,6 +229,28 @@ describe('RunChartQuickBar', () => {
     expect(blocked.text()).toContain('processed no tick')
     expect(blocked.attributes('disabled')).toBeDefined()
     expect(options.length).toBe(RUNS.find(run => run.run_id === RUN)!.data_windows!.length)
+  })
+
+  /**
+   * A run read a window of time at a time (viewer#64): the menu lists the window's units, as the
+   * scenario list does, and the unit on show wherever it lies, so the select never names nothing.
+   */
+  it('lists the units of the run\'s window, and the unit on show outside it', async () => {
+    chooseFixtureRun()
+    // six scenarios from October to February: above a threshold of one, the run opens on its first month
+    useSettingsStore().setScenarioThreshold(1)
+    const chart = useRunChartStore()
+    chart.attach()
+    mounted = mount(RunChartQuickBar)
+    await flushPromises()
+    const listed = () => mounted!.findAll('select')[0]!.findAll('option').map(option => option.attributes('value')).filter(Boolean)
+    expect(chart.unit!.name).not.toBe('ETHUSD_spot_two_balances')
+    expect(listed()).toContain('EURGBP_refusals_02')
+    expect(listed()).not.toContain('ETHUSD_spot_two_balances')
+
+    chart.chooseUnit('ETHUSD_spot_two_balances')
+    await flushPromises()
+    expect(listed()).toContain('ETHUSD_spot_two_balances')
   })
 
   it('chooses the unit and the timeframe of the chart', async () => {

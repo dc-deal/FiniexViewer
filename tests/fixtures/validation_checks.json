@@ -184,6 +184,11 @@
       "description": "The signal data the scenario binds could not be loaded."
     },
     {
+      "check": "tick_data_unusable",
+      "title": "Tick data unusable",
+      "description": "The scenario's symbol reads a tick file whose prices no bar may be built from — a price that is not above zero, or a midpoint of a quote with a side at zero; every scenario of that symbol is refused, the others run."
+    },
+    {
       "check": "modelled_spread_unavailable",
       "title": "Spread of the ticks without a quote unavailable",
       "description": "The scenario reads ticks that recorded no quote and models their spread, but the day estimates it is priced from could not be built; the scenario is refused rather than run without a spread."
@@ -227,6 +232,26 @@
       "check": "composite_change_accepted",
       "title": "Open positions continued under a changed configuration",
       "description": "A start declared --accept-composite-change and continued what the venue still held under another composite than the one that opened it."
+    },
+    {
+      "check": "book_closed_externally",
+      "title": "Position notes booked as closed outside the bot",
+      "description": "A start declared --book-closed-externally and booked spot position notes whose holding the account no longer held, at their entry price, without a measured exit."
+    },
+    {
+      "check": "twin_pairing_different",
+      "title": "The named backtest tested another strategy",
+      "description": "The scenario set the profile names as the backtest that tested it runs another strategy part of the composite key than the session; every differing setting is named."
+    },
+    {
+      "check": "twin_pairing_not_checked",
+      "title": "The named backtest could not be compared",
+      "description": "The profile names a backtest, and the start could not hold its strategy against it — the file is missing, a sweep, beyond its venue, run on another market model or only under stress, or the session itself runs under a stress test."
+    },
+    {
+      "check": "twin_pairing_not_declared",
+      "title": "No backtest named",
+      "description": "A profile whose run purpose is regular — a dry run included — names no backtest that tested its strategy, so nothing ties the session to one."
     },
     {
       "check": "carried_configuration_not_compared",

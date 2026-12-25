@@ -133,6 +133,15 @@ blanket reading is invalid instead of computing a new figure.
 set carries `global.strategy_config` plus a `scenarios` list. That difference is contained in
 `config_shape.ts` rather than travelling through the components as a union.
 
+**A stress variant is served with its base** (contract 73). It is a small file that names a scenario
+set as its base and lays a stress test over every scenario of it; its `config` is that file, with the
+base's whole content under `base_scenario_set_content` — its `global` and its `scenarios` stand there,
+not at the top. `scenarioSetOf` reads through to the base once, so the strategy, the workers and the
+scenarios are found, and the panel says *Stress variant of …* under the file name, so the base's
+strategy is not read as the variant file's own. `run_kind` does not tell such a run apart; the keys
+`variant_kind` and `base_scenario_set` do. No such run existed on 2026-12-22, so this is built from
+their `config` document, not from a capture.
+
 **A scenario names itself under either of two spellings, and both are permanent.** Contract 12
 (2026-09-28) renamed the scenario's identity inside the configuration document from `name` to
 `scenario_name`, and the backend states that a run recorded before it *"keeps the snapshot it

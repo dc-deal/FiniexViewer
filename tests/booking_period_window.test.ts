@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  clampWindow, offeredPresets, openingPreset, presetIn, presetOf, presetWindow,
+  clampWindow, offeredPresets, openingPreset, presetIn, presetOf, presetWindow, windowName,
 } from '@/components/runs/booking_period_window'
 
 const at = (iso: string) => Date.parse(iso)
@@ -65,5 +65,21 @@ describe('booking_period_window', () => {
     // where not even a week fits, the shortest offered
     expect(openingPreset([daily], YEAR, 20, 8)).toBe('week')
     expect(openingPreset([daily], { from: 0, to: 5 * DAY }, 800, 8)).toBeNull()
+  })
+
+  it('names a preset by its unit, and a window dragged free only as finely as its length needs', () => {
+    const october = presetWindow('month', at('2025-10-17T13:00:00Z'))
+    expect(windowName(october, 'month')).toBe('Oct 2025')
+    expect(windowName(presetWindow('quarter', october.from), 'quarter')).toBe('Q4 2025')
+    // days: no clock, no seconds, the year once
+    expect(windowName({ from: at('2025-12-02T02:31:37Z'), to: at('2025-12-15T13:00:00Z') }, null))
+      .toBe('02 Dec → 15 Dec 2025')
+    expect(windowName({ from: at('2025-12-28T00:00:00Z'), to: at('2026-01-04T00:00:00Z') }, null))
+      .toBe('28 Dec 2025 → 04 Jan 2026')
+    // within two days: the clocks, to the minute, the day only where it changes
+    expect(windowName({ from: at('2025-10-17T13:00:00Z'), to: at('2025-10-17T18:44:34Z') }, null))
+      .toBe('17 Oct 13:00 → 18:44Z')
+    expect(windowName({ from: at('2025-10-17T13:00:00Z'), to: at('2025-10-18T02:44:34Z') }, null))
+      .toBe('17 Oct 13:00 → 18 Oct 02:44Z')
   })
 })

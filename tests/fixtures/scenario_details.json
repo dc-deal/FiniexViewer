@@ -1,5 +1,5 @@
 {
-  "run_id": "20261119_131838_dec84207",
+  "run_id": "20261126_103719_e17e2a2c",
   "units": [
     {
       "name": "EURGBP_refusals_01",
@@ -14,7 +14,7 @@
       "account_currency": "EUR",
       "account_currency_explicit": false,
       "status": "success",
-      "execution_time_ms": 818.6443749873433,
+      "execution_time_ms": 622.9131820000475,
       "ticks_processed": 1883,
       "algo_passes": 1882,
       "ghost_passes": 0,
@@ -45,7 +45,7 @@
       "account_currency": "EUR",
       "account_currency_explicit": false,
       "status": "success",
-      "execution_time_ms": 1017.9520769743249,
+      "execution_time_ms": 818.9057189993036,
       "ticks_processed": 2445,
       "algo_passes": 2442,
       "ghost_passes": 0,
@@ -83,7 +83,7 @@
       "account_currency": "USD",
       "account_currency_explicit": true,
       "status": "success",
-      "execution_time_ms": 4209.644365997519,
+      "execution_time_ms": 3146.1614330000884,
       "ticks_processed": 20000,
       "algo_passes": 13060,
       "ghost_passes": 0,
@@ -145,7 +145,7 @@
       "account_currency": "EUR",
       "account_currency_explicit": false,
       "status": "success",
-      "execution_time_ms": 966.787301003933,
+      "execution_time_ms": 769.058658999711,
       "ticks_processed": 2445,
       "algo_passes": 2442,
       "ghost_passes": 0,
@@ -176,7 +176,7 @@
       "account_currency": "EUR",
       "account_currency_explicit": false,
       "status": "success",
-      "execution_time_ms": 782.6567119918764,
+      "execution_time_ms": 600.3927279998607,
       "ticks_processed": 1883,
       "algo_passes": 1882,
       "ghost_passes": 0,
@@ -203,7 +203,8 @@
       "symbols": [
         "ETHUSD"
       ],
-      "price_bases": "order_driven"
+      "price_bases": "order_driven",
+      "origin_classes": "production"
     },
     {
       "data_broker_type": "mt5",
@@ -212,7 +213,8 @@
       "symbols": [
         "EURGBP"
       ],
-      "price_bases": "quote_driven"
+      "price_bases": "quote_driven",
+      "origin_classes": "production"
     }
   ],
   "keys": {

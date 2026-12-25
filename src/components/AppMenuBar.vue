@@ -5,6 +5,7 @@ import {
   DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot,
   DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from 'reka-ui'
+import AccountPicture from '@/components/AccountPicture.vue'
 import NarrowingStatement from '@/components/NarrowingStatement.vue'
 import AppIcon from '@/components/base/AppIcon.vue'
 import LayoutsMenu from '@/components/LayoutsMenu.vue'
@@ -208,6 +209,9 @@ useRankedBar(bar)
     <NarrowingStatement class="menu-bar-narrowing" />
     <div class="menu-bar-spacer" />
     <TopMenu />
+    <!-- the account's picture in the corner, where an account stands in most applications: no rank, it
+         has no shorter form than its 24 px, and nothing to choose — its card says whose it is -->
+    <AccountPicture />
   </header>
 </template>
 

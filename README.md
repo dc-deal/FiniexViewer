@@ -1,10 +1,10 @@
 # FiniexViewer
 
-> **Version:** v0.8.0 Pre-Alpha Showcase
-> **Status:** v0.8.0 — the run chart draws a strategy's worker series in their panes and the orders
-> that rested at a price, and a view is shared as a link to a moment; help where the pointer rests
-> instead of hint lines; icons for every glyph that means something; a year of booking periods read
-> as overview and detail. 1990 unit tests and a browser suite.
+> **Version:** v0.9.0 Pre-Alpha Showcase
+> **Status:** v0.9.0 — a run of many scenarios is read a window of its time at a time, and its
+> booking periods' overview packs the scenarios by time; the run report shows the signal sources a
+> run read and what its strategy read of them; FiniexTestingIDE's contracts 59 to 74 mirrored.
+> 2053 unit tests and a browser suite.
 
 A web-based viewer companion for **[FiniexTestingIDE](https://github.com/dc-deal/FiniexTestingIDE)**.
 
@@ -73,6 +73,11 @@ objective it declared, and one click makes a combination the run on show.
   stretch of time, and the layout by run switches as set.
 - **A year of booking periods** — where a long run's timeline cannot set two periods apart, a frame on
   it draws the stretch it holds period by period beneath.
+- **A run of many scenarios** — above the trade history's scenario threshold a run is read a window
+  of its time at a time, a month to start; the scenario list, the booking periods, the trades and the
+  orders follow it, and the booking periods' overview packs scenarios that do not overlap into one row.
+- **The signal sources a run read** — per source what its series could offer, and per scenario what
+  the strategy read of it: fresh, stale and blind ticks.
 - **A warning says where it came from** — headed by the title of the validation check that decided it.
 - **Help where the pointer rests** — an ⓘ shows a name and a sentence, a click the whole text, and an
   empty area says why it is empty; in a dark and a light theme.

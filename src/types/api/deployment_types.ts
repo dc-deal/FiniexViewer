@@ -1,4 +1,4 @@
-import type { BookingPeriodRow } from '@/types/api/report_types'
+import type { BookingPeriodRow, DrawdownPeriod } from '@/types/api/report_types'
 
 /**
  * One row of GET /api/v1/deployments — one entry per (deployment x account currency), which the
@@ -46,6 +46,15 @@ export interface DeploymentRow {
   // null where no drawdown was measured (contract 40)
   max_drawdown: number | null
   max_drawdown_pct: number | null
+  /**
+   * The deployment's five deepest drawdown periods in this currency (contract 67), those of its newest
+   * session that recorded them, and when their curve began. Rank 1 can be shallower than
+   * `max_drawdown` where a session began a curve of its own. Null where nothing recorded them; an
+   * empty list is a curve that never fell. Keyed by `account_drawdown_periods_key`, `["rank"]`.
+   */
+  account_drawdown_periods: DrawdownPeriod[] | null
+  account_drawdown_periods_key: string[]
+  drawdown_started_at: string | null
   // null where no idle stretch exists at all — a deployment of one session has nothing between
   // its sessions. An absence, and 0 would claim a measured stretch of no length.
   longest_gap_hours: number | null
@@ -135,6 +144,11 @@ export interface DeploymentSessionRow {
   // null where no drawdown was measured (contract 40)
   max_drawdown: number | null
   max_drawdown_pct: number | null
+  // this session's own five deepest drawdown periods at its last seal, keyed by `rank`, and when their
+  // curve began (contract 67); null where nothing recorded them, an empty list a curve that never fell
+  account_drawdown_periods: DrawdownPeriod[] | null
+  account_drawdown_periods_key: string[]
+  drawdown_started_at: string | null
   currency: string | null
   /**
    * Whether its figures exist (contract 50), their vocabulary: `booked`; `failed`, it failed before it
@@ -167,6 +181,13 @@ export interface DeploymentSessionRow {
   // marks above: a session can have one without the other. Empty when nothing moved, and on a session
   // recorded before this contract, which draws no change in either direction.
   code_changes: SessionCodeChange[]
+  /**
+   * The session's start, ISO-8601 UTC, where that start found the account's declared exclusivity
+   * false (contract 62): orders of another owner on its instrument, so it held its entries or an
+   * operator had accepted them at an earlier start. Its money figures stand, but their denominator is
+   * not provably the bot's own. Null where the start found nothing, and on a session recorded before.
+   */
+  exclusivity_violated_at: string | null
 }
 
 /**

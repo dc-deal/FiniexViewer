@@ -94,6 +94,11 @@ export interface RunOrigin {
    * Null where the flag was not given, on a backtest, and before.
    */
   accept_composite_change: string | null
+  /**
+   * Contract 63: the position notes a start was told were closed outside the bot, as typed; empty when
+   * none. Not proof that it booked anything — the trades with `close_reason: closed_externally` are.
+   */
+  book_closed_externally: string[]
 }
 
 /**
@@ -135,6 +140,57 @@ export interface RunHeader {
   data_windows: DataWindow[] | null
   run_purpose: string | null
   report_contract: number | null
+  /**
+   * The rules a run's results are grouped under, frozen at its start (contract 70): which settings two
+   * accounts must share before their results add up to one. `composite_definition_id` is the whole
+   * definition's content identity; `composite_definition_fingerprint` covers only the section for this
+   * kind of run, so two runs whose fingerprints agree group by the same rules even where the ids differ;
+   * `composite_key_version` versions the projection to a composite key, and keys of two versions are
+   * never compared. All three null on a run recorded before, and where the definition could not be
+   * loaded; one that could not be frozen names no id and keeps the other two. No route serves the
+   * definition's content or the keys yet.
+   */
+  composite_definition_id: string | null
+  composite_definition_fingerprint: string | null
+  composite_key_version: number | null
+  // the backtest an AutoTrader session's profile names, and what its start found (contract 71); null
+  // on every backtest and on a session recorded before
+  twin_pairing: TwinPairing | null
+}
+
+/**
+ * The backtest a session was held against (contract 71, their `run-header` document, *Twin pairing*):
+ * an AutoTrader profile can name the scenario set that tested its strategy, and every start compares
+ * the strategy part of the set's composite key with its own. Written once, as it stood at the start;
+ * it informs and never refuses a start.
+ */
+export interface TwinPairing {
+  // `same` · `different` · `not_checked` (a backtest is named and could not be compared) ·
+  // `not_declared` (the profile names none); their vocabulary, never null
+  state: string
+  // the named set's file name, never a path; null where none is named
+  tested_by: string | null
+  // the set file's content id at the start, the id its backtests record: the key to join them on
+  set_config_id: string | null
+  // the set's rendered document, frozen with the session machine's settings, so no join key
+  set_rendered_config_id: string | null
+  set_composite_strategy: string | null
+  session_composite_strategy: string | null
+  // for `not_checked`, a fixed sentence, never an error's text or a path
+  reason: string | null
+  // the set's scenarios that can be no twin, each with why; empty for none, null where the set was not read
+  left_out: string[] | null
+  // for `different`, one entry per differing strategy setting; empty in every other state
+  strategy_changes: TwinStrategyChange[]
+}
+
+/** One strategy setting a session differs in from the backtest it names (contract 71). */
+export interface TwinStrategyChange {
+  // a path in the rendered documents
+  setting: string
+  // any JSON value, null where that side does not hold the setting
+  set_value: unknown
+  session_value: unknown
 }
 
 export interface RunInfo {
@@ -462,6 +518,7 @@ export interface RunSummary {
    * what was turned away, which is why the Executive Summary shows them side by side.
    */
   orders_submitted: number
+  // taken over at a session's start: resting orders, and since contract 72 a market buy still working
   orders_adopted: number
   orders_executed: number
   orders_denied: number
@@ -636,6 +693,27 @@ export interface WarningsErrorsReport {
 }
 
 /**
+ * One drawdown period of an account (contracts 66 and 67): from the first value below the running
+ * peak until the account is back at or above it, so two rows never describe one fall. The peak is
+ * raised by every tick. Served on a portfolio unit, a deployment row and a deployment session.
+ */
+export interface DrawdownPeriod {
+  rank: number
+  peak: number
+  // a magnitude below the peak, and the same as a share of it — ALREADY a percentage
+  depth: number
+  depth_pct: number
+  started_at: string
+  trough_at: string
+  // null while the period was still open when the unit ended
+  recovered_at: string | null
+  // seconds from its start to its trough, and to its recovery; null where an instant is unknown, and
+  // `duration_s` while the period is open, since its end is on no record (contract 67)
+  to_trough_s: number | null
+  duration_s: number | null
+}
+
+/**
  * One unit inside a run — a scenario in a backtest, the single profile in a session. This is
  * the breakdown `run-summary` cannot show: its currency rows are already summed over all units.
  */
@@ -667,6 +745,14 @@ export interface PortfolioUnitRow {
   drawdown_started_at: string
   drawdown_carried_from: string
   drawdown_restarts: number
+  /**
+   * The five deepest drawdown periods of the unit's account (contract 66), deepest first by their
+   * share of the peak; rank 1 is the one `account_max_dd_pct` measures. Empty where the account never
+   * fell below its peak, and on a row with `logic_version` 23 or older. Keyed by
+   * `account_drawdown_periods_key`, `["rank"]`.
+   */
+  account_drawdown_periods: DrawdownPeriod[]
+  account_drawdown_periods_key: string[]
   /**
    * TWO fee figures, and they are different populations rather than a rounding apart.
    *
@@ -1095,6 +1181,12 @@ export interface TradeRow {
   duration_s: number
   // '' where the close was not attributed — an absence, never rendered as a state
   close_reason: string
+  /**
+   * Whether the bot saw the exit (contract 63). False only for `close_reason: closed_externally`, a
+   * holding an operator sold outside the bot: booked at the entry price, so its exit price, gross P&L
+   * and fees are not measurements. True on every other trade and on every older row.
+   */
+  exit_observed: boolean
   gross_pnl: number
   total_fees: number
   net_pnl: number
@@ -1217,6 +1309,9 @@ export interface TradeAnalytics {
   sl_closes: number
   tp_closes: number
   scenario_end_closes: number
+  // the `closed_externally` trades (contract 63); `manual_closes` is every trade the other four do
+  // not name, so since 63 it no longer counts them
+  external_closes: number
   manual_closes: number
   avg_gross_pnl: number
   avg_fees: number
@@ -1351,6 +1446,14 @@ export interface BrokerUnit {
   // whether the run's fills carry the venue's own fee — false in a backtest and in a dry run. Null
   // on an older record
   venue_fee_expected: boolean | null
+  /**
+   * How the venue decides a resting order (contract 68), which the backtest and a dry run simulate:
+   * which price fires a stop, `last` (Kraken) or `bid_ask` (MT5, a sell stop on the bid), and what
+   * proves a resting limit filled, `public_trade` (Kraken) or `quote` (MT5). MT5's two are provisional
+   * on their side until measured. Their vocabulary; null on a row recorded before.
+   */
+  stop_trigger_basis: string | null
+  limit_fill_evidence: string | null
 }
 
 /** Response type for GET /api/v1/reports/runs/{run_id}/broker */
@@ -1692,11 +1795,17 @@ export interface OrderHistoryRow {
   // who asked: `strategy` · `framework` · `venue`. A framework close is a guard or a session end,
   // not a decision the bot made, and reading the two alike credits the strategy with neither.
   initiator: string | null
-  // why the row ended as it did, beside the status that says WHAT it ended as
+  // why the row ended as it did, beside the status that says WHAT it ended as; contract 62 added
+  // `entries_held`, a resting entry the framework cancelled when a session began to hold its entries
   end_reason: string | null
   // a whole sentence of the backend's, on a refused row and nowhere else. Contract 23 added
   // `unaccounted_order` and `position_not_found`, and dropped `broker_unreachable` and
-  // `unresolved_write`.
+  // `unresolved_write`; contract 62 added `entries_held`, a new entry refused during such a hold,
+  // which since contract 65 also holds while the session cannot write its record of orders and trades,
+  // and since contract 69 where its start found a fill or a working market order of its own at the
+  // venue that its record does not hold, or could not finish reading them — until an operator lifts it.
+  // Since contract 72 a market buy still working is taken over instead, and that hold ends by itself
+  // once the order has ended with an outcome the venue reported.
   rejection_reason: string | null
   rejection_message: string | null
   // the order event this row was booked with — its `seq` in order-events (contract 44); null on a
@@ -1776,7 +1885,9 @@ export interface OrderEvent {
   /**
    * What happened. Sixteen values, and which of them a run can produce depends on its KIND: a
    * backtest reports no `cancel_deferred`, `partially_filled`, `undelivered`, `unaccounted`,
-   * `unresolved`/`resolved` or `adopted`, and no `triggered` comes from a live venue.
+   * `unresolved`/`resolved` or `adopted`, and no `triggered` comes from a live venue. `adopted` is an
+   * order a session took over at its start: a resting order, and since contract 72 also a market buy
+   * of its own still working at the venue, which has no price to rest at.
    */
   event_type: string
   /** The POSITION, as everywhere else in this API - it repeats across an order's open and closes. */

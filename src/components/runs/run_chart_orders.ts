@@ -17,7 +17,11 @@ import { t } from '@/translate'
  * to rest at, a `denied` one was never sent, and one the venue never took never rested: none is drawn.
  */
 
-/** The steps from which an order rests: taken by the venue, or found there at a session's start. */
+/**
+ * The steps from which an order rests: taken by the venue, or found there at a session's start. Since
+ * contract 72 an `adopted` order can also be a market buy in flight: it has no limit and no trigger,
+ * so `waitsAt` finds no price and it is not drawn, as no market order is.
+ */
 const RESTS = new Set(['accepted', 'adopted'])
 /** The steps after which it waits for nothing. `unaccounted` is none: the venue may still hold it. */
 const ENDS = new Set(['filled', 'cancelled', 'expired', 'rejected', 'undelivered'])

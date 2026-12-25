@@ -33,7 +33,7 @@ test('a section of the bundle carries its ⓘ in its header, and no line stands 
   await openWith(page, '/', { run: FIXTURE_RUN })
   const header = page.locator('[data-panel="scenario-roster"] .panel-header')
   await expect(header.locator('[data-help]')).toBeVisible()
-  await expect(header.locator('[data-help]')).toHaveAttribute('data-help-ids', 'scenario-pick')
+  await expect(header.locator('[data-help]')).toHaveAttribute('data-help-ids', 'scenario-pick run-window')
   await expect(page.locator('.hint-line')).toHaveCount(0)
 })
 
@@ -52,8 +52,10 @@ test('a layer explains itself on its name, its row keeps the width, and the whol
   // a mark in every row cut the names to four letters in a narrow panel (2026-11-19)
   await expect(levels.locator('.layer-row [data-help]')).toHaveCount(0)
 
+  // no position is looked at, so the levels draw nothing: the card on the name says why, under the
+  // layer's own name — the reasons stood in a box below the list until 2026-11-25
   await levels.locator('[data-action="open"]').hover()
-  const card = page.locator('[data-help-tip="layer-levels"]')
+  const card = page.locator('[data-help-tip="layer-empty-levels"]')
   await expect(card).toBeVisible()
   await expect(card.locator('.help-name')).toHaveText('Levels')
 

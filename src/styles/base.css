@@ -4,6 +4,16 @@
   padding: 0;
 }
 
+/*
+ * Every scroll container's bar is the thin one, in a muted ink on a free track: the browser's own,
+ * 15 px with an arrow at each end, stood out against panels this dense (the operator, 2026-12-24).
+ * `scrollbar-width` is not inherited, so it is set on every element.
+ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-text-secondary) 55%, transparent) transparent;
+}
+
 body {
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);

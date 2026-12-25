@@ -8,6 +8,10 @@
   "config_snapshot": "report_coverage_reference.json",
   "config_id": "76988fb0d45da74a48c37ae0ce3a72daa54f66aa6f2c75f6a9d22d9a4e2dc4fe",
   "rendered_config_id": "",
+  "composite_definition_id": null,
+  "composite_definition_fingerprint": null,
+  "composite_key_version": null,
+  "twin_pairing": null,
   "app_version": "1.4.0",
   "git_commit": "0b113caa",
   "reporting": "expected",
@@ -18,7 +22,8 @@
     "host": "h_x29og8",
     "allow_dirty": false,
     "first_start": false,
-    "accept_composite_change": null
+    "accept_composite_change": null,
+    "book_closed_externally": []
   },
   "code_identity": {
     "framework": {

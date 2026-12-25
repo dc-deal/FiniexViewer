@@ -4,6 +4,7 @@ import { ArtifactUnreadableError } from '@/api/artifact_unreadable_error'
 import { noConnectionFrom } from '@/api/no_connection_error'
 import { RunIdMismatchError } from '@/api/run_id_mismatch_error'
 import { RunNotFoundError } from '@/api/run_not_found_error'
+import { busyRepeatDelay, storeIndexBusyFrom } from '@/api/store_index_busy'
 import { SurfaceForbiddenError } from '@/api/surface_forbidden_error'
 import type { BrokerList, SymbolList } from '@/types/api/broker_types'
 import type { ServerHealth } from '@/types/api/health_types'
@@ -12,6 +13,7 @@ import type { CallerIdentity } from '@/types/api/caller_types'
 import type { ActivityList, MachineResources } from '@/types/api/machine_types'
 import type { SectionAbsence } from '@/types/api/absence_types'
 import type { ScenarioDetailsReport } from '@/types/api/scenario_types'
+import type { SignalReport } from '@/types/api/signal_types'
 import type { RecordedStreams, RecordedWindow, StateFramesLatest } from '@/types/api/state_frame_types'
 import type { ValidationCheckList } from '@/types/api/validation_check_types'
 import type { SweepDetail, SweepList } from '@/types/api/sweep_types'
@@ -74,9 +76,15 @@ http.interceptors.response.use(
     noteStamp(response.headers)
     return response
   },
-  (error: unknown) => {
+  async (error: unknown) => {
     if (axios.isAxiosError(error)) noteStamp(error.response?.headers)
-    return Promise.reject(noConnectionFrom(error) ?? error)
+    // contract 61: a store index another process is writing answers 503 with when to ask again
+    const wait = busyRepeatDelay(error)
+    if (wait !== null && axios.isAxiosError(error) && error.config) {
+      await new Promise(resolve => setTimeout(resolve, wait * 1000))
+      return http.request({ ...error.config, askedAgainWhenBusy: true })
+    }
+    return Promise.reject(noConnectionFrom(error) ?? storeIndexBusyFrom(error) ?? error)
   },
 )
 
@@ -381,6 +389,19 @@ export async function getRunHeader(runId: string): Promise<RunHeader | SectionAb
  * the portfolio panel was replaced by it — an AutoTrader session omits the section, so the absence
  * is as normal here as anywhere else.
  */
+/** The signal sources the run read, and what its strategy decided on (their `signal` document). */
+export async function getSignal(runId: string): Promise<SignalReport | SectionAbsence> {
+  try {
+    const response = await http.get<SignalReport>(`/reports/runs/${runId}/signal`)
+    return assertBelongsTo(runId, response.data)
+  } catch (error) {
+    const absence = absenceFrom(error)
+    if (absence) return absence
+    raiseIfUnreadable(error)
+    throw error
+  }
+}
+
 export async function getBroker(runId: string): Promise<BrokerReport | SectionAbsence> {
   try {
     const response = await http.get<BrokerReport>(`/reports/runs/${runId}/broker`)
@@ -643,6 +664,15 @@ export async function getScenarioDetails(runId: string): Promise<ScenarioDetails
 export async function getCaller(): Promise<CallerIdentity> {
   const response = await http.get<CallerIdentity>('/caller')
   return response.data
+}
+
+/**
+ * Where a picture of the server is drawn from (contract 74): the open `/pictures/file` route, which
+ * needs no token, so a plain `<img src>` reaches it and the browser keeps it by its ETag. Not a
+ * request of ours — an address — and on the server this window works with.
+ */
+export function pictureUrl(pictureId: string): string {
+  return `${apiBaseOf(activeServer().id)}/pictures/file?picture_id=${encodeURIComponent(pictureId)}`
 }
 
 /**

@@ -27,7 +27,7 @@ function summaryOf(run_id: string): RunSummary {
 /** The context as a reload leaves it: restored from storage before any view mounts. */
 function restoreRun(id: string, units: string[] = [], position: typeof MARK | null = null): void {
   const link = emptyLink()
-  link.run = { id, units, position }
+  link.run = { id, units, position, window: null }
   useContextStore().restore({ [MAIN_LINK]: link })
 }
 
@@ -56,7 +56,7 @@ describe('useRunBinding', () => {
 
     expect(apiClient.getRunSummary).toHaveBeenCalledWith('a')
     expect(useRunsStore().selectedRun?.run_id).toBe('a')
-    expect(useContextStore().main.run).toEqual({ id: 'a', units: ['EURGBP_partial_close'], position: MARK })
+    expect(useContextStore().main.run).toEqual({ id: 'a', units: ['EURGBP_partial_close'], position: MARK, window: null })
   })
 
   it('says which run is gone where the stored one is no longer in the index', async () => {

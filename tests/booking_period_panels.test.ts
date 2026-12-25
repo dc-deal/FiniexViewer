@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, reactive } from 'vue'
 import BookingPeriodsPanel from '@/components/runs/BookingPeriodsPanel.vue'
 import { provideFillsPanel } from '@/composables/use_fills_panel'
 import { provideTestSelection } from './scenario_selection_harness'
@@ -11,6 +11,7 @@ import BookingPeriodTable from '@/components/runs/BookingPeriodTable.vue'
 import BookingPeriodTimeline from '@/components/runs/BookingPeriodTimeline.vue'
 import TimelineChart from '@/components/base/TimelineChart.vue'
 import { providePanelView } from '@/composables/use_panel_view'
+import type { RunWindowChannel } from '@/composables/use_run_window'
 import { useArrangementStore } from '@/stores/arrangement_store'
 import type { BookingPeriodRow, BookingPeriodsReport } from '@/types/api/report_types'
 import type { DeploymentSessionRow } from '@/types/api/deployment_types'
@@ -33,11 +34,11 @@ function mountPanel(model: BookingPeriodsReport) {
   })
 }
 
-/** The panel narrowed to one scenario, the way RunsView narrows it. */
-function mountNarrowed(model: BookingPeriodsReport, unit: string[]) {
+/** The panel narrowed to one scenario, or to the run's window of time, the way RunsView narrows it. */
+function mountNarrowed(model: BookingPeriodsReport, unit: string[], inWindow: string[] | null = null) {
   const Host = defineComponent({
     setup() {
-      provideTestSelection(unit)
+      provideTestSelection(unit, inWindow)
       return () => h(BookingPeriodsPanel, { model })
     },
   })
@@ -129,6 +130,25 @@ describe('BookingPeriodsPanel — narrowed to one scenario', () => {
   it('says the chosen scenario booked nothing, rather than the run', () => {
     const wrapper = mountNarrowed(MIXED, ['unit_c'])
     expect(wrapper.find('.hint').text()).toContain('The scenario in focus booked no periods')
+  })
+
+  /**
+   * The run's window of time (viewer#64) narrows the TABLE; the timeline above keeps the whole run,
+   * because the window is its frame and has to be movable over all of it.
+   */
+  it('narrows the table to the window\'s scenarios, and keeps every lane in the timeline', () => {
+    const wrapper = mountNarrowed({ ...MIXED, reconciles: false }, [], ['unit_a'])
+    expect(wrapper.findAll('.lane-label').map(node => node.text()).sort()).toEqual(['unit_a', 'unit_b'])
+    const rows = wrapper.findComponent(BookingPeriodTable).props('periods') as BookingPeriodRow[]
+    expect(rows.map(row => row.unit_name)).toEqual(['unit_a', 'unit_a'])
+    expect(wrapper.find('.verdict-text .scope').attributes('title')).toContain('the periods below are those of the window')
+  })
+
+  it('says where the window holds no period, and still draws the timeline to move it by', () => {
+    const wrapper = mountNarrowed(MIXED, [], ['unit_c'])
+    expect(wrapper.find('.hint').text()).toBe('No booking period in the window')
+    expect(wrapper.findAll('.lane-label')).toHaveLength(2)
+    expect(wrapper.findComponent(BookingPeriodTable).exists()).toBe(false)
   })
 })
 
@@ -988,3 +1008,136 @@ describe('BookingPeriodTimeline — a long timeline drawn apart', { timeout: 20_
   })
 })
 
+/**
+ * The run's window of time as the timeline's frame (viewer#64): the frame IS the window the scenario
+ * list reads, named and stepped there, and shown however wide the plot is. Beneath it, only the lanes
+ * with a period in the frame — a run of ninety-four day-long scenarios drew ninety-odd empty lanes.
+ */
+describe('BookingPeriodTimeline — the run\'s window as its frame', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const START = Date.parse('2021-01-01T00:00:00Z')
+  const stamp = (at: number) => new Date(at).toISOString().replace('.000Z', '+00:00')
+  const FEBRUARY = { from: Date.parse('2021-02-01T00:00:00Z'), to: Date.parse('2021-03-01T00:00:00Z') }
+
+  /** One unit trading daily from New Year to 9 February, a second only in the first days of March. */
+  const PERIODS = [
+    ...Array.from({ length: 40 }, (_, day) => period({
+      unit_name: 'early', period_no: day + 1,
+      opened_at: stamp(START + day * DAY), closed_at: stamp(START + (day + 1) * DAY - 1000),
+    })),
+    ...Array.from({ length: 4 }, (_, day) => period({
+      unit_name: 'late', period_no: day + 1,
+      opened_at: stamp(Date.parse('2021-03-01T00:00:00Z') + day * DAY),
+      closed_at: stamp(Date.parse('2021-03-01T00:00:00Z') + (day + 1) * DAY - 1000),
+    })),
+  ]
+
+  function channel(fields: Partial<RunWindowChannel> = {}): RunWindowChannel {
+    return reactive({
+      applies: true,
+      window: FEBRUARY,
+      inWindow: ['early'],
+      scenarios: [{ name: 'early' }, { name: 'late' }],
+      presets: ['month', 'week'],
+      preset: 'month',
+      name: 'Feb 2021',
+      set: vi.fn(),
+      step: vi.fn(),
+      canStep: () => true,
+      choose: vi.fn(),
+      clear: vi.fn(),
+      ...fields,
+    }) as RunWindowChannel
+  }
+
+  function mountBound(runWindow: RunWindowChannel) {
+    return mount(BookingPeriodTimeline, {
+      props: { periods: PERIODS, keyFields: ['unit_name', 'period_no'], order: 'time', runWindow },
+    })
+  }
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('frames the run\'s window, by its name, without waiting for the overview to grow dense', () => {
+    const wrapper = mountBound(channel())
+    const charts = wrapper.findAllComponents(TimelineChart)
+    expect(charts).toHaveLength(2)
+    expect(charts[0]!.props('window')).toEqual(FEBRUARY)
+    expect(charts[1]!.props('scaleLabel')).toBe('Feb 2021')
+    expect(wrapper.find('.window-control .order-label').text()).toBe('Window')
+    expect(wrapper.find('[data-preset="month"]').classes()).toContain('active')
+  })
+
+  it('draws beneath only the lanes with a period in the frame', () => {
+    const detail = mountBound(channel()).findAllComponents(TimelineChart)[1]!
+    const lanes = detail.props('lanes') as { id: string, spans: unknown[] }[]
+    expect(lanes.map(lane => lane.id)).toEqual(['early'])
+    // 1 to 9 February
+    expect(lanes[0]!.spans).toHaveLength(9)
+  })
+
+  /** A frame moved on the overview becomes the run's window after a pause, not at every pixel. */
+  it('sets the run\'s window where the frame is moved, and a preset through the window', async () => {
+    vi.useFakeTimers()
+    const runWindow = channel()
+    const wrapper = mountBound(runWindow)
+    const moved = { from: Date.parse('2021-01-10T00:00:00Z'), to: Date.parse('2021-01-20T00:00:00Z') }
+    wrapper.findAllComponents(TimelineChart)[0]!.vm.$emit('update:window', moved)
+    await nextTick()
+    expect(wrapper.findAllComponents(TimelineChart)[0]!.props('window')).toEqual(moved)
+    expect(runWindow.set).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(400)
+    expect(runWindow.set).toHaveBeenCalledWith(moved)
+
+    await wrapper.find('[data-preset="week"]').trigger('click')
+    expect(runWindow.choose).toHaveBeenCalledWith('week')
+  })
+
+  /** The whole run, as the reader asked: no frame, and the presets stay to bring one back. */
+  it('frames nothing for the whole run and still offers the presets', () => {
+    const wrapper = mountBound(channel({ window: null, inWindow: null, preset: null, name: '' }))
+    expect(wrapper.findAllComponents(TimelineChart)).toHaveLength(1)
+    expect(wrapper.findAll('[data-preset]').length).toBeGreaterThan(0)
+  })
+
+  /** A run of few scenarios has no window: the timeline keeps a frame of its own, as before. */
+  it('keeps a frame of its own where the run\'s window does not apply', () => {
+    const wrapper = mountBound(channel({ applies: false }))
+    expect(wrapper.findAllComponents(TimelineChart)).toHaveLength(1)
+    expect(wrapper.find('[data-preset]').exists()).toBe(false)
+  })
+
+  type Lane = { id: string, label: string, spans: unknown[] }
+
+  /** viewer#67: the overview packed by time, a lane per scenario only beneath it. */
+  it('packs the overview by time: scenarios one after another share a row that says how many it holds', () => {
+    const [overview, detail] = mountBound(channel()).findAllComponents(TimelineChart)
+    const rows = overview!.props('lanes') as Lane[]
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.label).toBe('2 scenarios')
+    expect(rows[0]!.spans).toHaveLength(PERIODS.length)
+    expect((detail!.props('lanes') as Lane[]).map(lane => lane.id)).toEqual(['early'])
+  })
+
+  it('opens a second row only for a scenario that overlaps the first', () => {
+    // from 20 January into February, across `early`'s days
+    const middle = Array.from({ length: 30 }, (_, day) => period({
+      unit_name: 'middle', period_no: day + 1,
+      opened_at: stamp(START + (19 + day) * DAY), closed_at: stamp(START + (20 + day) * DAY - 1000),
+    }))
+    const wrapper = mount(BookingPeriodTimeline, {
+      props: { periods: [...PERIODS, ...middle], keyFields: ['unit_name', 'period_no'], order: 'time', runWindow: channel() },
+    })
+    const rows = wrapper.findAllComponents(TimelineChart)[0]!.props('lanes') as Lane[]
+    // `late` follows `early` in the first row; `middle` overlaps it and takes the second
+    expect(rows.map(row => row.label)).toEqual(['2 scenarios', '1 scenario'])
+    expect(rows[1]!.spans).toHaveLength(30)
+  })
+
+  it('keeps a labelled lane per scenario in the overview where the run\'s window does not apply', () => {
+    const overview = mountBound(channel({ applies: false })).findAllComponents(TimelineChart)[0]!
+    expect((overview.props('lanes') as Lane[]).map(lane => lane.label)).toEqual(['early', 'late'])
+  })
+})

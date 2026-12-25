@@ -30,6 +30,7 @@ export const SECTION_ARTIFACTS: Record<string, string> = {
   tradeHistory: 'trade_history.json',
   scenarios: 'scenario_details.json',
   venueAccount: 'venue_account.json',
+  signal: 'signal.json',
 }
 
 /**

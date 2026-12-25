@@ -9,7 +9,8 @@ The backend exposes two planes. The viewer consumes both, and treats them differ
 ```
 GET /api/v1/health                                    open, no token
 GET /api/v1/timeframes                                open, no token
-GET /api/v1/caller                                    token, no grant — who the server takes us to be
+GET /api/v1/caller                                    token, no grant — who the server takes us to be, and its picture
+GET /api/v1/pictures/file?picture_id=…                open, no token — the account's picture, a plain `<img src>` (contract 74)
 GET /api/v1/health                                    open — a server's own identity: host_id, host_name (contract 48)
 GET /api/v1/brokers                                   a `brokers` grant since contract 35, as the routes below
 GET /api/v1/brokers/{broker}/symbols                   each symbol with its `tick_size` (contract 35)
@@ -49,6 +50,7 @@ GET /api/v1/reports/runs/{run_id}/booking-periods     the bookkeeping stretches,
 GET /api/v1/reports/runs/{run_id}/config              what the run was commissioned with
 GET /api/v1/reports/runs/{run_id}/trade-history       every closed position, with its excursions
 GET /api/v1/reports/runs/{run_id}/broker              the venues, their symbols and their rules
+GET /api/v1/reports/runs/{run_id}/signal              per signal source the series and what the strategy read (viewer#66)
 GET /api/v1/reports/runs/{run_id}/aggregated-portfolio  the fold, per account currency
 GET /api/v1/reports/runs/{run_id}/pending-orders      what became of a scenario's orders
 GET /api/v1/reports/runs/{run_id}/order-history       the orders themselves, as records — and where each position opened
@@ -129,6 +131,14 @@ the suite. The contract number is asserted against captured fixtures, so re-capt
 a newer backend fails locally instead of a field quietly turning `null` in production.
 The header is READ as well: the menu bar marks a server stamped with another contract than the one
 the viewer mirrors ([Menu Bar Status](../interface/menu_bar_status.md)).
+
+**A busy store index is asked once more** (contract 61). A route that reads a store index — the run
+list, deployments, sweeps and the others — waits a few seconds for another process writing it, and
+answers `503 store_index_busy` with `Retry-After` when the index did not come free. The client waits
+the seconds named there, 5 s by their errors document and never more than 30, and asks once more;
+the server already waited before it answered, so a second refusal is not asked again. It reaches
+the page as the server's `detail`, which is written for a reader, never as a status code
+(`src/api/store_index_busy.ts`).
 
 The report plane is model-fed on the backend: one canonical model per section, derived once and rendered identically to console, CSV and API. The API is the same object serialized, not a separate projection that can drift.
 

@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import AppButton from '@/components/base/AppButton.vue'
 import AppIcon from '@/components/base/AppIcon.vue'
 import { useRunReportsStore } from '@/stores/run_reports_store'
+import { useRunWindowStore } from '@/stores/run_window_store'
 import { useRunsStore } from '@/stores/runs_store'
 import { t } from '@/translate'
 
@@ -40,6 +41,17 @@ const missing = computed(() => {
  */
 const statement = computed(() =>
   `${t('Only')} ${focused.value}${missing.value ? ` — ${t('not in this run')}` : ''}`)
+
+/**
+ * The run's window of time (viewer#64), said here where no scenario is in focus — the focus is the
+ * narrower of the two, and one statement at a time keeps the bar to one line. A run of many
+ * scenarios opens on a window, so this is what tells the reader the lists hold a part of the run.
+ */
+const runWindow = useRunWindowStore()
+const windowStatement = computed(() => {
+  const held = runWindow.inWindow
+  return held ? `${t('Window')} ${runWindow.name} · ${held.length} ${t('of')} ${runWindow.scenarios.length}` : ''
+})
 </script>
 
 <template>
@@ -47,6 +59,13 @@ const statement = computed(() =>
     <span class="mark" aria-hidden="true"><AppIcon name="status-focus" /></span>
     <span class="narrowed-text" :title="statement" data-shortens>{{ statement }}</span>
     <AppButton variant="quiet" @click="runsStore.clearUnits()">
+      {{ t('Show all') }}
+    </AppButton>
+  </p>
+  <p v-else-if="windowStatement" class="narrowed-head" data-narrowing="window">
+    <span class="mark" aria-hidden="true"><AppIcon name="status-window" /></span>
+    <span class="narrowed-text" :title="windowStatement" data-shortens>{{ windowStatement }}</span>
+    <AppButton variant="quiet" data-action="window-whole" @click="runWindow.clear()">
       {{ t('Show all') }}
     </AppButton>
   </p>

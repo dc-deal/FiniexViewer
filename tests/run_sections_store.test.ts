@@ -14,6 +14,7 @@ import type {
   WarningsErrorsReport,
 } from '@/types/api/report_types'
 import type { ScenarioDetailsReport } from '@/types/api/scenario_types'
+import type { SignalReport } from '@/types/api/signal_types'
 
 const ABSENT: SectionAbsence = { absent: true, cause: 'artifact_not_produced', detail: 'This run does not write that section' }
 
@@ -48,6 +49,16 @@ describe('useRunSectionsStore', () => {
     expect(sections.sources['orders']).toBe(before)
     reports.tradeHistory = { trades: [] } as unknown as TradeHistoryReport
     expect(sections.sources['orders']).not.toBe(before)
+  })
+
+  /** A run that read no signal source has nothing to say there: its section leaves, like Feed health. */
+  it('hands the signal sources on only where the run read one', () => {
+    const reports = useRunReportsStore()
+    reports.signal = { run_id: 'r', units: [] }
+    expect(useRunSectionsStore().sources['signal']).toBeNull()
+    const read = { run_id: 'r', units: [{ source: 's' }] } as unknown as SignalReport
+    reports.signal = read
+    expect(useRunSectionsStore().sources['signal']).toEqual(read)
   })
 
   it('says which sections are on their way, the summary standing for two', () => {

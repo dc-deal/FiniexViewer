@@ -49,6 +49,46 @@ time was withheld until contract 13: the field carried seconds under a milliseco
 for 13,584 ticks read as 6.9 million ticks a second. The backend migrated the stored runs, and the
 same row now reads 1980.67.
 
+## A window of time — a run of many scenarios
+
+A backtest of 94 trading days filled every list from top to bottom (viewer#64). Where a run has more
+scenarios than the trade history summarises at (Settings, default 6), it is read a WINDOW of its
+market time at a time — the way a long trace is read — and the window, not a page of N rows, is
+what moves, because the question a reader brings is *what happened in March*.
+
+```
+ Window  ◀ Feb 2026 ▶  Quarter Month Week   22 of 94 in the window  ×
+```
+
+- **What it is:** a stretch of the run's market clock, held in the run's link (`run.window`) and
+  stored with it. `null` is *nothing chosen*, so the run opens on its first month (or its shortest
+  preset); `'whole'` is the reader's *the whole run*, which the opening month does not override.
+  A new run clears it. A copied link does not carry it. A focus named before any window — a link's,
+  or one kept with the run — that the opening month would leave out opens the window on the stretch
+  that holds it instead, written as chosen, so letting the focus go afterwards moves nothing.
+- **What it holds:** the scenarios whose served first and last tick (`first_tick_time`,
+  `last_tick_time` on the roster's rows) reach into it, and every scenario without ticks, which no
+  window can place outside. Arrangement over served instants — never a figure
+  (`run_window_store.ts`).
+- **Who follows it:** the scenario list filters its ROWS (and picks none — a window is no choice),
+  and the filtering sections read `shown`: trade history, orders, warnings & errors, signal
+  sources, the booking periods' table. The run chart's unit menu lists the window's units and the
+  unit on show wherever it lies. The executive summary and Run totals keep their run-wide mark, the
+  bundle is framed, and the menu bar says it once — `▣ Window Feb 2026 · 22 of 94 · Show all` —
+  where no scenario is in focus; a focus is the narrower of the two and is said instead.
+- **The booking period timeline draws it as its frame.** Its overview stays the whole run (or the
+  focus), so the frame can be dragged over all of it; a drag sets the window after a pause, and the
+  bar's presets and the timeline's are the same. The overview packs the scenarios by time, so a run
+  of trading days a scenario each is one row (viewer#67); the stretch drawn apart beneath shows a lane
+  per scenario, only those with a period in the frame.
+- **A new window lets go of a focus outside it** — a choice nobody could see or undo there. One
+  inside it stays.
+- **◀ ▶ step** a calendar window to its neighbour and a dragged one by its own length, kept inside
+  the run; at the run's edge the arrow is disabled.
+- **A narrow bar stays one line as long as it can.** Below 36rem the count gives up its words
+  (`22 of 94`), and where even that does not fit, the count and its × wrap together — a × alone on
+  a second line would belong to nothing, and a bar that wraps on a step moves the list beneath it.
+
 ## Choosing scenarios — `run.units`, and what must not be narrowed with them
 
 A run holds up to forty scenarios, and the facet bar only narrows the ROSTER. The selection is the
@@ -75,8 +115,9 @@ draws ONE unit, so a narrowing of several left the lists and the chart showing d
 Units are compared where they stand side by side already — the scenario roster's columns, the
 groups of an un-narrowed list — and runs in a second browser window. The names stay a LIST in the
 run's context, so several can come back as a modifier click without a new shape; a stored list of
-several is reconciled to its first. An EMPTY list means the whole run, never "nothing" —
-`showsUnit` encodes exactly that, so no call site branches on it.
+several is reconciled to its first. An EMPTY list means the whole run, never "nothing". What a
+filtering section shows is the channel's `shown` — the focus, else the window's scenarios (below),
+else `null` for the whole run — and `isShown` reads it, so no call site branches on the cases.
 
 **The narrowed column is framed, not merely announced.** A sentence above a list cannot say how far
 a manipulation reaches; an edge can. The frame wears the annotation role — a marked division — and

@@ -85,7 +85,16 @@ BASE = 'http://localhost:5173/api/v1'
 #
 # Re-pinned 2026-11-19 to the catalog produced again under contract 58, the session's timeline, the id
 # FiniexTestingIDE named; a backtest, so no figure moved.
-RUN = '20261119_131838_dec84207'
+#
+# Re-pinned 2026-11-20 to the catalog produced again under contract 59, how a run's data was converted
+# and stamped, the id FiniexTestingIDE named; no figure moved.
+#
+# Re-pinned the same day to the catalog produced again under contract 60, whose data the archive holds,
+# the id FiniexTestingIDE named; no figure moved.
+#
+# Re-pinned 2026-11-26 to the catalog produced again under contract 68, the id FiniexTestingIDE named:
+# no figure moved, and every unit now carries its five drawdown periods, one of them still open.
+RUN = '20261126_103719_e17e2a2c'
 
 # The AutoTrader configuration fixture, and nothing else. Chosen for the RICHEST shape of the two
 # served under `config`: a real-venue profile carries `dry_run`, `execution` and `safety` beside
@@ -121,7 +130,12 @@ LIVE_RUN = '20261007_152959_0275a107'
 #
 # Re-pinned 2026-11-19 to the production under contract 58, the session's timeline: the main history,
 # as before; 23.04 -> 22.30 USD net over the same 4 trades, as FiniexTestingIDE named.
-DEPLOY = 'deploy_20261119_131940_8c8d9001'
+#
+# Re-pinned 2026-11-20 to the production under contract 59: the main history, as before; no figure moved.
+# Re-pinned the same day to the production under contract 60: the main history, as before; no figure moved.
+# Re-pinned 2026-11-26 to the production under contract 68: the main history, as before; no figure moved,
+# and every session with figures recorded its five drawdown periods.
+DEPLOY = 'deploy_20261126_103825_c40a57d3'
 
 # The sweep the ranking fixtures come from: a stored search of several combinations, every one of
 # them usable, ranked by an objective the sweep DECLARED — the case the Sweeps panel has to get
@@ -146,7 +160,16 @@ DEPLOY = 'deploy_20261119_131940_8c8d9001'
 #
 # Re-pinned 2026-11-19 to the production under contract 58, the id FiniexTestingIDE named; backtests,
 # so no figure moved.
-SWEEP = 'sweep_20261119_132759_34cd7344'
+#
+# Re-pinned 2026-11-20 to the production under contract 59, the id FiniexTestingIDE named; no figure
+# moved, and its combinations name the server clock rules their tick files were converted with.
+#
+# Re-pinned the same day to the production under contract 60, the id FiniexTestingIDE named; no figure
+# moved.
+#
+# Re-pinned 2026-11-26 to the production under contract 68, the id FiniexTestingIDE named; no figure
+# moved.
+SWEEP = 'sweep_20261126_104659_beca7250'
 
 # The run header written from a tree with uncommitted changes, whose `changes` is a SAMPLE shorter
 # than its `uncommitted_count` - the case a panel gets wrong by counting the list. The catalog runs
@@ -167,7 +190,11 @@ DIRTY_RUN = '20261012_205715_c3b41fff'
 # FiniexTestingIDE named; a session, so no figure moved.
 # Re-pinned 2026-11-19 to its production under contract 58, the session's timeline, the id
 # FiniexTestingIDE named; its figures unchanged, as they said.
-STATE_ENDED_RUN = '20261119_132436_2141b7ed'
+# Re-pinned 2026-11-20 to its production under contract 59, the id FiniexTestingIDE named, and the same
+# day under 60.
+# Re-pinned 2026-11-26 to its production under contract 68, the id FiniexTestingIDE named: its frames
+# carry the account's drawdown, all but the first, which comes before the first valuation.
+STATE_ENDED_RUN = '20261126_104414_8d45141a'
 STATE_STOPPED_RUN = '20261022_123713_e059d354'
 
 # What a drawing worker records over time (contract 55): the fixture catalog's
@@ -176,7 +203,17 @@ STATE_STOPPED_RUN = '20261022_123713_e059d354'
 # Re-pinned 2026-11-16 to its production under contract 56, and the same day under 57, the id
 # FiniexTestingIDE named.
 # Re-pinned 2026-11-19 to its production under contract 58, the id FiniexTestingIDE named.
-SERIES_RUN = '20261119_132524_da5ce071'
+# Re-pinned 2026-11-20 to its production under contract 59, the id FiniexTestingIDE named, and the same
+# day under 60.
+# Re-pinned 2026-11-26 to its production under contract 68, the id FiniexTestingIDE named.
+SERIES_RUN = '20261126_104454_3fa284ed'
+
+# The signal sources a run read (viewer#66): the fixture catalog's `signal_feed`, a backtest with a
+# signal worker whose sources and tick feeds are disturbed by planned outages — two sources, gaps,
+# stale ticks and a producer configuration that changed within the series, the cases the section has
+# to get right. The pinned run above reads no source, so it serves an empty list. Pinned 2026-12-22
+# to its production under contract 68, the id FiniexTestingIDE named as a golden sample.
+SIGNAL_RUN = '20261126_104627_549c9ec2'
 
 TARGETS = [
     ('runs_list.json', 'reports/runs'),
@@ -193,6 +230,7 @@ TARGETS = [
     ('scenario_details.json', f'reports/runs/{RUN}/scenario-details'),
     ('warnings_errors.json', f'reports/runs/{RUN}/warnings-errors'),
     ('broker.json', f'reports/runs/{RUN}/broker'),
+    ('signal.json', f'reports/runs/{SIGNAL_RUN}/signal'),
     ('aggregated_portfolio.json', f'reports/runs/{RUN}/aggregated-portfolio'),
     ('pending_orders.json', f'reports/runs/{RUN}/pending-orders'),
     ('order_history.json', f'reports/runs/{RUN}/order-history'),

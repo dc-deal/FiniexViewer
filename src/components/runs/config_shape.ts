@@ -38,12 +38,12 @@ function isFilled(value: unknown): boolean {
 
 /**
  * The strategy at the top of the document: the profile's own on an AutoTrader session, the set's
- * `global` on a simulation. Null where neither is present — an older document, or a shape we do
- * not know, and then only the tree can speak for it.
+ * `global` on a simulation — of its base, for a stress variant. Null where neither is present — an
+ * older document, or a shape we do not know, and then only the tree can speak for it.
  */
 export function strategyOf(config: Record<string, unknown>): StrategyConfig | null {
   const direct = asRecord(config['strategy_config'])
-  const global = asRecord(asRecord(config['global'])?.['strategy_config'])
+  const global = asRecord(asRecord(scenarioSetOf(config)['global'])?.['strategy_config'])
   const found = isFilled(direct) ? direct : (isFilled(global) ? global : null)
   if (!found) return null
   return {
@@ -118,7 +118,7 @@ function scenarioName(scenario: Record<string, unknown>): string | null {
  * not ours.
  */
 export function scenarioOverrides(config: Record<string, unknown>): ScenarioOverride[] {
-  const scenarios = config['scenarios']
+  const scenarios = scenarioSetOf(config)['scenarios']
   if (!Array.isArray(scenarios)) return []
   return scenarios.flatMap((entry) => {
     const scenario = asRecord(entry)
@@ -131,8 +131,28 @@ export function scenarioOverrides(config: Record<string, unknown>): ScenarioOver
 
 /** How many scenarios the set declares — the denominator the override count is read against. */
 export function scenarioCount(config: Record<string, unknown>): number {
-  const scenarios = config['scenarios']
+  const scenarios = scenarioSetOf(config)['scenarios']
   return Array.isArray(scenarios) ? scenarios.length : 0
+}
+
+/**
+ * The scenario set a configuration document holds (contract 73, their `config` document, *A stress
+ * variant is served with its base*): the document itself, or for a stress variant the base it names,
+ * served whole under `base_scenario_set_content` — its `global` and its `scenarios` stand there, not
+ * at the top. Read here once, so the strategy, the workers and the scenarios never miss it.
+ */
+export function scenarioSetOf(config: Record<string, unknown>): Record<string, unknown> {
+  return asRecord(config['base_scenario_set_content']) ?? config
+}
+
+/**
+ * The scenario set a stress variant names as its base — `base_scenario_set`, a file name — or null
+ * for every other document. Their keys tell a variant apart; `run_kind` does not.
+ */
+export function stressVariantBase(config: Record<string, unknown>): string | null {
+  if (config['variant_kind'] !== 'stress_variant') return null
+  const base = config['base_scenario_set']
+  return typeof base === 'string' && base !== '' ? base : null
 }
 
 /** One value that differs between two configurations, by its path — absent on the side that lacks it. */

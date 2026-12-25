@@ -5,7 +5,7 @@ import type { IconName } from '@/types/icon_types'
 import { utcInstant } from '@/components/runs/report_format'
 import { rowKey } from '@/api/list_key'
 import { useCheckTitles } from '@/composables/use_check_titles'
-import { useScenarioSelection, showsUnit } from '@/composables/use_scenario_selection'
+import { useScenarioSelection, isShown } from '@/composables/use_scenario_selection'
 import { plural, t } from '@/translate'
 import AppIcon from '@/components/base/AppIcon.vue'
 import ScopeMark from '@/components/base/ScopeMark.vue'
@@ -15,14 +15,14 @@ const props = defineProps<{
 }>()
 
 const narrowing = useScenarioSelection()
-const narrowed = computed(() => narrowing.units.value.length > 0)
+const narrowed = computed(() => narrowing.shown.value !== null)
 
 /** Read from the response rather than assumed — `name` alone, the symbol is not part of it. */
 const errorKey = computed(() => props.model.keys.errors)
 
 /** An error row IS a unit, so the narrowing reaches it directly. */
 const errors = computed(() =>
-  props.model.errors.filter(row => showsUnit(narrowing.units.value, row.name))
+  props.model.errors.filter(row => isShown(narrowing.shown.value, row.name))
 )
 
 /**
@@ -33,7 +33,7 @@ const errors = computed(() =>
  */
 const warnings = computed(() =>
   props.model.warnings.filter(row =>
-    row.scope === 'run' || showsUnit(narrowing.units.value, row.scope)
+    row.scope === 'run' || isShown(narrowing.shown.value, row.scope)
   )
 )
 

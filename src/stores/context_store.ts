@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { LinkContext, PositionRef } from '@/types/context_types'
+import type { TimeWindow } from '@/types/timeline_types'
 
 /** The link every panel belongs to while there is only one. */
 export const MAIN_LINK = 'A'
@@ -17,7 +18,7 @@ export function toggledFocus(units: string[], unit: string): string[] {
 
 export function emptyLink(): LinkContext {
   return {
-    run: { id: null, units: [], position: null },
+    run: { id: null, units: [], position: null, window: null },
     deployment: { id: null },
     sweep: { id: null },
     market: { broker: null, symbol: null },
@@ -46,7 +47,7 @@ export const useContextStore = defineStore('context', () => {
    * mounted, so a context changed here alone leaves the run's summary behind.
    */
   function selectRun(id: string | null): void {
-    main.value.run = { id, units: [], position: null }
+    main.value.run = { id, units: [], position: null, window: null }
   }
 
   /** The narrowing as a whole. Duplicates are not a selection, and the mark stays where it is. */
@@ -66,6 +67,14 @@ export const useContextStore = defineStore('context', () => {
 
   function mark(position: PositionRef | null): void {
     main.value.run.position = position
+  }
+
+  /**
+   * The window the run's scenarios are read in. Only writes it: the cascade onto the focus is the run
+   * window store's, which knows the scenarios' stretches.
+   */
+  function setWindow(window: TimeWindow | 'whole' | null): void {
+    main.value.run.window = window
   }
 
   /** Only writes the context — a reader choosing one goes through `useDeploymentsStore().selectDeployment`. */
@@ -100,6 +109,7 @@ export const useContextStore = defineStore('context', () => {
     toggleUnit,
     clearUnits,
     mark,
+    setWindow,
     selectDeployment,
     selectSweep,
     setBroker,

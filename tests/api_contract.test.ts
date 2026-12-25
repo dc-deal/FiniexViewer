@@ -34,8 +34,10 @@ import recordedWindow from './fixtures/recorded_window.json'
 import recordedStreamsSeries from './fixtures/recorded_streams_series.json'
 import recordedWindowSeries from './fixtures/recorded_window_series.json'
 import venueAccount from './fixtures/venue_account.json'
+import signal from './fixtures/signal.json'
 import { EXPECTED_CONTRACT } from '@/api/expected_contract'
 import type { ValidationCheckList } from '@/types/api/validation_check_types'
+import type { SignalReport } from '@/types/api/signal_types'
 import type { RecordedStreams, RecordedWindow, StateFramesLatest } from '@/types/api/state_frame_types'
 
 import type {
@@ -94,6 +96,9 @@ const EXPECTED_KEYS = {
   // the portfolio's two lists — one row per scenario, one per account currency. `units` is what
   // the roster joins on, which is why it is a documented foreign key rather than a guess.
   portfolioUnits: ['name'],
+  // an account's five deepest drawdown periods, on a portfolio unit, a deployment row and a session
+  // (contracts 66 and 67): one fall is one row, ranked deepest first
+  drawdownPeriods: ['rank'],
   portfolioAggregates: ['currency'],
   // the run summary's two: its per-currency KPIs, and the units it declared and produced nothing for
   summaryCurrencies: ['currency'],
@@ -105,6 +110,8 @@ const EXPECTED_KEYS = {
   // one row per unit of the run; a session is one
   stateFrameUnits: ['unit_name'],
   validationChecks: ['check'],
+  // one row per filesystem under a session's stores (contract 64); several stores share one row
+  machineDisks: ['stores'],
   // a unit's timeline: one row per stream it records over time
   recordedStreams: ['stream_kind', 'stream_name'],
   // a frame's place in its stream — two frames can share an instant
@@ -245,6 +252,59 @@ describe('api contract', () => {
     const typed: DeploymentDetail = deploymentDetail
     expect(typed.sessions.length).toBeGreaterThan(0)
     expect(typed.key).toEqual(EXPECTED_KEYS.sessions)
+  })
+
+  /**
+   * The drawdown periods (contracts 66 and 67) declare their key on every row that can list them. The
+   * captures predate their recording, so the lists are empty or null here; the key is what holds.
+   */
+  it('every row that can list drawdown periods declares them keyed by rank', () => {
+    const units: PortfolioReport = portfolio
+    const list: DeploymentListResponse = deploymentsList
+    const detail: DeploymentDetail = deploymentDetail
+    const declared = [
+      ...units.units.map(unit => unit.account_drawdown_periods_key),
+      ...list.deployments.map(row => row.account_drawdown_periods_key),
+      ...detail.sessions.map(session => session.account_drawdown_periods_key),
+    ]
+    expect(declared.length).toBeGreaterThan(0)
+    for (const key of declared) expect(key).toEqual(EXPECTED_KEYS.drawdownPeriods)
+  })
+
+  /**
+   * The capture holds the hard cases of the drawdown periods (contracts 66 and 67), so a re-capture of
+   * a run that never fell cannot leave the suite green and testing nothing: periods recovered and one
+   * still open, the open one with no duration, deepest first, and rank 1 the period the unit's
+   * `account_max_dd_pct` measures. A session with figures recorded its five as well.
+   */
+  it('the captured run holds drawdown periods recovered and open, deepest first', () => {
+    const units: PortfolioReport = portfolio
+    const periods = units.units.flatMap(unit => unit.account_drawdown_periods)
+    expect(periods.some(period => period.recovered_at !== null)).toBe(true)
+    const open = periods.filter(period => period.recovered_at === null)
+    expect(open.length).toBeGreaterThan(0)
+    for (const period of open) expect(period.duration_s).toBeNull()
+    for (const unit of units.units) {
+      const shares = unit.account_drawdown_periods.map(period => period.depth_pct)
+      expect(shares).toEqual([...shares].sort((a, b) => b - a))
+      expect(unit.account_drawdown_periods.map(period => period.rank)).toEqual(shares.map((_, index) => index + 1))
+      if (shares.length) expect(shares[0]).toBe(unit.account_max_dd_pct)
+    }
+    const detail: DeploymentDetail = deploymentDetail
+    expect(detail.sessions.some(session => (session.account_drawdown_periods ?? []).length > 0)).toBe(true)
+  })
+
+  /**
+   * The signal sources (viewer#66), captured from the catalog's `signal_feed` run. The capture keeps
+   * the hard cases, so a re-capture of a quiet run cannot leave the section's tests green and testing
+   * nothing: two sources, a usage that read stale ticks, and a producer configuration that changed.
+   */
+  it('the signal capture holds two sources, stale ticks and a mixed stamp', () => {
+    const typed: SignalReport = signal
+    expect(typed.units.length).toBeGreaterThan(1)
+    expect(typed.units.flatMap(source => source.usages).some(usage => usage.stale_ticks > 0)).toBe(true)
+    expect(typed.units.some(source => source.config_fingerprint === 'mixed')).toBe(true)
+    for (const source of typed.units) expect(source.usage_count).toBe(source.usages.length)
   })
 
   it('the sweep list is keyed by the sweep', () => {
@@ -798,5 +858,19 @@ describe('api contract', () => {
     expect(typed.memory.warn_at_pct).toBeLessThan(typed.memory.critical_at_pct)
     if (typed.pressure_level === 'ok') expect(typed.pressure_reasons).toEqual([])
     else expect(typed.pressure_reasons.length).toBeGreaterThan(0)
+  })
+
+  /**
+   * The room under a session's records (contract 64). A row is named by its stores and never by a
+   * path, so the stores are what make it unique, and no filesystem has more room left than it holds.
+   */
+  it('the disks under the stores are keyed by their stores, each with its room', () => {
+    const typed: MachineResources = machineResources
+    expect(typed.keys.disks).toEqual(EXPECTED_KEYS.machineDisks)
+    expect(typed.disks.length).toBeGreaterThan(0)
+    for (const disk of typed.disks) {
+      expect(disk.stores.length).toBeGreaterThan(0)
+      expect(disk.free_bytes).toBeLessThanOrEqual(disk.total_bytes)
+    }
   })
 })

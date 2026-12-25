@@ -35,7 +35,7 @@ describe('useArrangementStore', () => {
     })
     const arrangement = useArrangementStore()
     const context = useContextStore()
-    expect(context.main.run).toEqual({ id: RUN, units: ['EURGBP_partial_close'], position: MARK })
+    expect(context.main.run).toEqual({ id: RUN, units: ['EURGBP_partial_close'], position: MARK, window: null })
     expect(context.main.market).toEqual({ broker: 'mt5', symbol: 'EURUSD' })
     expect(arrangement.chart.timeframe).toBe('H1')
     expect(arrangement.runChart).toEqual({ run: RUN, unit: 'EURGBP_partial_close', timeframe: 'M5' })
@@ -52,6 +52,22 @@ describe('useArrangementStore', () => {
     store({ version: 1, links: { A: { run: { id: RUN, units: [], position: null } } } })
     useArrangementStore()
     expect(useContextStore().main.sweep).toEqual({ id: null })
+  })
+
+  /** The run's window of time (viewer#64): the whole run as asked, or two ends in order — nothing else. */
+  it('restores the run\'s window, and reads a damaged or absent one as none chosen', () => {
+    const withWindow = (window: unknown) => {
+      localStorage.clear()
+      setActivePinia(createPinia())
+      store({ version: 1, links: { A: { run: { id: RUN, units: [], position: null, window } } } })
+      useArrangementStore()
+      return useContextStore().main.run.window
+    }
+    expect(withWindow('whole')).toBe('whole')
+    expect(withWindow({ from: 1, to: 2 })).toEqual({ from: 1, to: 2 })
+    expect(withWindow({ from: 2, to: 1 })).toBeNull()
+    expect(withWindow({ from: 1 })).toBeNull()
+    expect(withWindow(undefined)).toBeNull()
   })
 
   it('writes every change of the selection back', async () => {
@@ -84,7 +100,7 @@ describe('useArrangementStore', () => {
       runChart: { run: 7, unit: 'EURGBP_refusals_01', timeframe: [] },
     })
     const arrangement = useArrangementStore()
-    expect(useContextStore().main.run).toEqual({ id: null, units: ['ok'], position: null })
+    expect(useContextStore().main.run).toEqual({ id: null, units: ['ok'], position: null, window: null })
     expect(arrangement.bars['run']).toEqual({ selection: { purpose: ['regular'] }, search: '', sort: 'oldest', scope: null })
     expect(arrangement.chart).toEqual({ timeframe: null })
     expect(arrangement.runChart).toEqual({ run: null, unit: 'EURGBP_refusals_01', timeframe: null })

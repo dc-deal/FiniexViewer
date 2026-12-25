@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
+import AccountPicture from '@/components/AccountPicture.vue'
 import AccountStatus from '@/components/AccountStatus.vue'
 import HoverCard from '@/components/base/HoverCard.vue'
 import { useCallerStore, type CallerState } from '@/stores/caller_store'
@@ -15,6 +16,7 @@ const IDENTITY: CallerIdentity = {
   display_name: 'Viewer-Operator',
   grants: ['brokers:*', 'reports:*'],
   note: 'dev proxy holds it',
+  profile_picture: 'brand.signet-round',
 }
 
 function mountIn(state: CallerState, identity: CallerIdentity | null = null, readAt: Date | null = null) {
@@ -74,5 +76,45 @@ describe('AccountStatus', () => {
     const { title, details } = cardOf(mountIn('unenforced'))
     expect(title).toContain('verifies no token')
     expect(details).toEqual([])
+  })
+})
+
+/**
+ * The account's picture in the menu bar's corner (contract 74): the one the server names, from its
+ * open route, with the status bar's card. Nothing where none is named, where the server answered
+ * without an account, or where the picture does not arrive — the status bar keeps the name.
+ */
+describe('AccountPicture', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  function pictureIn(state: CallerState, identity: CallerIdentity | null) {
+    const caller = useCallerStore()
+    caller.state = state
+    caller.identity = identity
+    caller.readAt = new Date()
+    return mount(AccountPicture)
+  }
+
+  it('draws the picture the server names, from its open route, with the account card', () => {
+    const wrapper = pictureIn('ready', IDENTITY)
+    const picture = wrapper.find('[data-account-picture]')
+    expect(picture.attributes('src')).toBe('/api/v1/pictures/file?picture_id=brand.signet-round')
+    expect(picture.attributes('alt')).toBe('Viewer-Operator')
+    const card = wrapper.findComponent(HoverCard)
+    expect(card.props('title')).toBe('Viewer-Operator')
+    expect((card.props('details') as Figure[]).map(row => row.label)).toContain('Grants')
+  })
+
+  it('draws nothing where no picture is named, and nothing without an account', () => {
+    expect(pictureIn('ready', { ...IDENTITY, profile_picture: null }).find('[data-account-picture]').exists()).toBe(false)
+    expect(pictureIn('unenforced', IDENTITY).find('[data-account-picture]').exists()).toBe(false)
+  })
+
+  it('draws nothing where the picture does not arrive, a server not yet restarted on it', async () => {
+    const wrapper = pictureIn('ready', IDENTITY)
+    await wrapper.find('[data-account-picture]').trigger('error')
+    expect(wrapper.find('[data-account-picture]').exists()).toBe(false)
   })
 })

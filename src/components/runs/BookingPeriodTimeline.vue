@@ -3,11 +3,13 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import AppButton from '@/components/base/AppButton.vue'
 import TimelineChart from '@/components/base/TimelineChart.vue'
 import { useOpenInContext } from '@/composables/use_open_in_context'
+import type { RunWindowChannel } from '@/composables/use_run_window'
 import { useViewWindow } from '@/composables/use_panel_view'
 import { rowKey } from '@/api/list_key'
 import { periodFigures, periodTitle, type PeriodRow } from '@/components/runs/booking_period_card'
 import {
-  clampWindow, offeredPresets, openingPreset, presetIn, presetOf, type WindowPreset,
+  MONTHS, PRESET_WORDS, clampWindow, offeredPresets, openingPreset, presetIn, presetOf, rangeLabel, windowName,
+  type WindowPreset,
 } from '@/components/runs/booking_period_window'
 import { duration, polarity, utcInstant } from '@/components/runs/report_format'
 import type { DeploymentSessionRow } from '@/types/api/deployment_types'
@@ -54,6 +56,13 @@ const props = defineProps<{
   order: LaneOrder
   /** The run or deployment on show: the window a long timeline frames is kept for it alone; without one, for this mount. */
   scopeId?: string | null
+  /**
+   * The run's window of time (viewer#64), where one applies: the frame is then that window, named,
+   * stepped and set as the scenario list sets it, and shown however wide the plot is — a frame of
+   * the timeline's own would narrow nothing else. Without it the frame is the timeline's own, kept
+   * per scope, as a deployment's is.
+   */
+  runWindow?: RunWindowChannel | null
 }>()
 
 const emit = defineEmits<{ 'update:order': [LaneOrder] }>()
@@ -137,22 +146,27 @@ const unsorted = computed(() =>
   props.sessions?.length ? deploymentScope.value : runScope.value
 )
 
+/** Where a lane's first period opens. */
+function laneStart(lane: TimelineLane): number {
+  return Math.min(...lane.spans.map(span => span.from))
+}
+
+/**
+ * Lanes by start time. Two units CAN open at the same instant — measured 2026-09-29, one pair of a
+ * walk-forward set to the millisecond — and then the order came from whatever sequence the response
+ * happened to carry. The name settles it, so the same run draws the same chart twice. Only an exact
+ * tie: a millisecond apart is a real difference, and a tolerance would be a rule we invented.
+ */
+function byStart(lanes: TimelineLane[]): TimelineLane[] {
+  return [...lanes].sort((a, b) => laneStart(a) - laneStart(b) || a.label.localeCompare(b.label))
+}
+
 const scope = computed(() => {
   const current = unsorted.value
   if (props.order === 'name') {
     return { ...current, lanes: [...current.lanes].sort((a, b) => a.label.localeCompare(b.label)) }
   }
-  const earliest = (lane: typeof current.lanes[number]): number =>
-    Math.min(...lane.spans.map(span => span.from))
-  // Two units CAN open at the same instant — measured 2026-09-29, one pair of a walk-forward set
-  // to the millisecond — and then the order came from whatever sequence the response happened to
-  // carry. The name settles it, so the same run draws the same chart twice. Only an exact tie:
-  // a millisecond apart is a real difference, and a tolerance would be a rule we invented.
-  return {
-    ...current,
-    lanes: [...current.lanes].sort((a, b) =>
-      earliest(a) - earliest(b) || a.label.localeCompare(b.label)),
-  }
+  return { ...current, lanes: byStart(current.lanes) }
 })
 
 /** The calendar day of an instant, `2025-10-13`. */
@@ -211,10 +225,6 @@ function formatOn(bounds: TimeWindow, oneDay: boolean, spansYears: boolean): (va
 
 const axisFormat = computed(() => formatOn(scope.value, withinOneDay.value, years.value.length > 1))
 
-const MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-]
-
 /**
  * What the marks leave unsaid, said once beside the scale's name: the month and year where the
  * periods fall in one month, else the year, else the years from first to last — a scale that
@@ -267,26 +277,6 @@ function breaksLabel(count: number, total: number): string {
 }
 
 /**
- * A kept piece of the axis as ONE label. Two timestamps side by side are wider than a short piece
- * of the plot, so they overprint; a range says the same in the room that is there. The shared
- * leading part is dropped, because repeating it is what made the pair too wide to begin with.
- */
-function rangeLabel(from: number, to: number): string {
-  const start = utcInstant(new Date(from).toISOString())
-  const end = utcInstant(new Date(to).toISOString())
-  if (start === end) return start
-  const [startDay = '', startClock = ''] = start.split(' ')
-  const [endDay = '', endClock = ''] = end.split(' ')
-  // same day: name it once and let the two clocks carry the difference
-  if (startDay === endDay) return `${startDay} ${startClock} → ${endClock}`
-  // same year: the year is the same four characters on both sides and says nothing
-  if (startDay.slice(0, 4) === endDay.slice(0, 4)) {
-    return `${startDay.slice(5)} ${startClock} → ${endDay.slice(5)} ${endClock}`
-  }
-  return `${start} → ${end}`
-}
-
-/**
  * A LONG timeline frames a stretch and draws it again beneath, apart (viewer#48): overview and
  * detail, the way a long trace is read. Only where the overview cannot set two periods apart — a
  * timeline that fits keeps its one chart, as before. The chart says when it is too dense, and how
@@ -296,7 +286,13 @@ const overviewDense = ref(false)
 const plotWidth = ref(0)
 
 const scale = computed<TimeWindow>(() => ({ from: scope.value.from, to: scope.value.to }))
-const presets = computed(() => offeredPresets(scale.value))
+
+/** The run's window where it applies; otherwise the frame below is this timeline's own. */
+const bound = computed(() => (props.runWindow?.applies ? props.runWindow : null))
+
+// a bound frame takes the run's presets: they are measured on the scenarios' ticks, so the bar
+// above the scenario list and this control offer the same and mark the same
+const presets = computed(() => bound.value?.presets ?? offeredPresets(scale.value))
 
 /** The pixels a period needs beside its neighbour to stand apart: the chart's ring takes six. */
 const APART_PX = 8
@@ -317,8 +313,15 @@ watch(() => props.scopeId, () => {
   moving.value = null
 })
 
-/** What is framed: the window asked for, kept inside the scale — else the longest preset whose periods stand apart. */
+/**
+ * What is framed: the run's window where one applies — as it stands, since the run's store already
+ * keeps it inside the run, and sliding it onto the periods' own edges would move a `Feb 2026` off
+ * its month. Else the window asked for, kept inside the scale, else the longest preset whose periods
+ * stand apart.
+ */
 const framed = computed<TimeWindow | null>(() => {
+  const run = bound.value
+  if (run) return moving.value ?? run.window
   if (!overviewDense.value || !presets.value.length) return null
   const asked = moving.value ?? kept.value
   if (asked) return clampWindow(asked, scale.value)
@@ -329,32 +332,74 @@ const framed = computed<TimeWindow | null>(() => {
 function frameTo(next: TimeWindow): void {
   moving.value = next
   clearTimeout(keeping)
-  // what a drag moves stays what is framed: without a scope nothing is kept, and the frame must not jump back
-  keeping = setTimeout(() => { kept.value = next }, 400)
+  keeping = setTimeout(() => {
+    const run = bound.value
+    if (!run) {
+      // what a drag moves stays what is framed: without a scope nothing is kept, and the frame must not jump back
+      kept.value = next
+      return
+    }
+    run.set(next)
+    // the run's window now says it — unless the drag went on meanwhile, which a later pause sets
+    if (moving.value?.from === next.from && moving.value.to === next.to) moving.value = null
+  }, 400)
 }
 
 /** A preset around the middle of what is framed now. */
 function choose(preset: WindowPreset): void {
+  const run = bound.value
+  if (run) {
+    run.choose(preset)
+    return
+  }
   const now = framed.value
   if (now) frameTo(presetIn(preset, (now.from + now.to) / 2, scale.value))
 }
 
-const chosenPreset = computed(() => framed.value ? presetOf(framed.value, scale.value) : null)
+const chosenPreset = computed(() => {
+  const run = bound.value
+  if (run) return moving.value ? null : run.preset
+  return framed.value ? presetOf(framed.value, scale.value) : null
+})
 
-const PRESET_WORDS: Record<WindowPreset, string> = {
-  year: t('Year'),
-  quarter: t('Quarter'),
-  month: t('Month'),
-  week: t('Week'),
-}
-
-/** Each lane's periods inside the frame — a lane with none stays, empty, so the lanes read alike above and below. */
+/**
+ * Each lane's periods inside the frame, and only the lanes that have one (viewer#64): a run of
+ * ninety-four scenarios a day each would otherwise draw ninety-odd empty lanes beneath a month.
+ */
 const detailLanes = computed<TimelineLane[]>(() => {
   const at = framed.value
   if (!at) return []
-  return scope.value.lanes.map(lane => ({
-    ...lane,
-    spans: lane.spans.filter(span => span.to > at.from && span.from < at.to),
+  return scope.value.lanes
+    .map(lane => ({ ...lane, spans: lane.spans.filter(span => span.to > at.from && span.from < at.to) }))
+    .filter(lane => lane.spans.length > 0)
+})
+
+/**
+ * The overview's rows where the run's window applies (viewer#67): the scenarios packed by time, each
+ * into the first row whose last period closed before its first opens. A run of ninety-four trading
+ * days, a scenario each, is ONE row where it drew ninety-four lanes of a sliver each, and the frame
+ * stood thousands of pixels above the stretch it draws apart. Each row says how many scenarios it
+ * holds, and a period's card names its own. The detail beneath keeps a lane per scenario, in the
+ * order chosen; the overview is by time whatever the order. Arrangement over the served stamps.
+ */
+const overviewLanes = computed<TimelineLane[]>(() => {
+  if (!bound.value) return scope.value.lanes
+  const rows: { closes: number, lanes: TimelineLane[] }[] = []
+  for (const lane of byStart(scope.value.lanes)) {
+    const opens = laneStart(lane)
+    const closes = Math.max(...lane.spans.map(span => span.to))
+    const row = rows.find(candidate => candidate.closes <= opens)
+    if (row) {
+      row.lanes.push(lane)
+      row.closes = closes
+    } else {
+      rows.push({ closes, lanes: [lane] })
+    }
+  }
+  return rows.map((row, index) => ({
+    id: `scenarios-${index + 1}`,
+    label: plural(row.lanes.length, t('scenario'), t('scenarios')),
+    spans: row.lanes.flatMap(lane => lane.spans),
   }))
 })
 
@@ -368,23 +413,17 @@ const detailFormat = computed(() => {
   return formatOn(at, utcDay(at.from) === utcDay(at.to), yearsIn(at) > 1)
 })
 
-/** The frame's name above its marks: the preset it is, else its two ends. */
+/** The frame's name above its marks: the preset it is, else its two ends — a bound frame the run's window's own name. */
 const detailName = computed(() => {
-  const at = framed.value
-  if (!at) return ''
-  const first = new Date(at.from)
-  const year = first.getUTCFullYear()
-  const preset = chosenPreset.value
-  if (preset === 'year') return String(year)
-  if (preset === 'quarter') return `Q${Math.floor(first.getUTCMonth() / 3) + 1} ${year}`
-  if (preset === 'month') return `${MONTHS[first.getUTCMonth()]} ${year}`
-  return rangeLabel(at.from, at.to)
+  const run = bound.value
+  if (run && !moving.value) return run.name
+  return framed.value ? windowName(framed.value, chosenPreset.value) : ''
 })
 </script>
 
 <template>
   <div v-if="scope.lanes.length" class="booking-timeline">
-    <div v-if="scope.lanes.length > 1 || framed" class="timeline-controls">
+    <div v-if="scope.lanes.length > 1 || framed || bound" class="timeline-controls">
       <!-- only where there is more than one lane to order -->
       <div v-if="scope.lanes.length > 1" class="order-control">
         <span class="order-label">{{ t('Order lanes by') }}</span>
@@ -397,9 +436,10 @@ const detailName = computed(() => {
           @click="emit('update:order', 'name')"
         >{{ t('name') }}</AppButton>
       </div>
-      <!-- only where the overview frames a stretch: its length, by the calendar's own units -->
-      <div v-if="framed" class="order-control window-control">
-        <span class="order-label">{{ t('Drawn apart') }}</span>
+      <!-- only where the overview frames a stretch, or the run's window could: its length, by the
+           calendar's own units -->
+      <div v-if="framed || bound" class="order-control window-control">
+        <span class="order-label">{{ bound ? t('Window') : t('Drawn apart') }}</span>
         <AppButton
           v-for="preset in presets"
           :key="preset"
@@ -411,7 +451,7 @@ const detailName = computed(() => {
     </div>
 
     <TimelineChart
-      :lanes="scope.lanes"
+      :lanes="overviewLanes"
       :from="scope.from"
       :to="scope.to"
       :format="axisFormat"

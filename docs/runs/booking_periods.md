@@ -108,13 +108,30 @@ Q2 2021   ETHUSD_blocks_01 ▕▓▏▕▓▏▕░▏▕▓▏▕▓▏▕▓�
   each the unit around the frame's middle — a quarter from January, April, July or October, a week
   from Monday — cut at the run's edges, and offered only where shorter than the run: a frame as long
   as the whole would draw it twice. The detail's scale is named by its preset (`Q2 2021`, `Jun 2021`)
-  and by its two ends where it was dragged free.
+  and by its two ends where it was dragged free — by their days (`02 Dec → 15 Dec 2025`), and only
+  within two days by their clocks, to the minute (`17 Oct 13:00 → 18:44Z`). The exact ends stand on
+  the axis beneath.
 - **The first frame** is the longest preset whose busiest lane gives each period 8 px from the run's
   start — the 6 px a ring takes and two to spare: on the year-long run in the archive, at 800 px, the
   first quarter.
 - **Kept for the run or deployment on show** (`periodWindow` in the panel's view, through
   `useViewWindow`), after a pause in a drag rather than at every pixel; another scope starts from its
   own. A named layout carries no frame, as it carries no rows of a run.
+- **Beneath it, only the lanes with a period in the frame** (viewer#64): a run of ninety-four
+  day-long scenarios drew ninety-odd empty lanes under a month.
+- **In a run of many scenarios the frame IS the run's window of time** (viewer#64, the `runWindow`
+  prop): shown however wide the plot is, labelled *Window*, its presets the run's, its name the one
+  the bar above the scenario list says, and a drag sets the window after a pause. The overview then
+  keeps the whole run — or the scenario in focus — while the table below holds the window's periods,
+  and says so where the window holds none. A run of few scenarios, and a deployment, keep the frame
+  of their own. See [Scenario Roster and Focus](scenario_roster_and_focus.md#a-window-of-time--a-run-of-many-scenarios).
+- **There the overview packs its scenarios by time** (viewer#67): each goes into the first row whose
+  last period closed before its first opens, and a row says how many scenarios it holds
+  (`94 scenarios`); a period's card names its own. Ninety-four trading days, a scenario each, are ONE
+  row where they drew ninety-four lanes of a sliver each, and the frame stood thousands of pixels
+  above the stretch it draws apart. Scenarios that overlap open a second row. The detail beneath
+  keeps a lane per scenario in the order chosen; *Order lanes by* orders only that, as the overview
+  is by time whatever the order.
 
 The run's Booking Periods and a deployment's draw the same component, so both have it; nothing over
 several periods is figured for the frame — the *closing* stays FiniexTestingIDE's to serve (#46).

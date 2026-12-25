@@ -7,7 +7,7 @@ import JumpLink from '@/components/base/JumpLink.vue'
 import RecordList from '@/components/base/RecordList.vue'
 import ScopeMark from '@/components/base/ScopeMark.vue'
 import OrderStepList from '@/components/runs/OrderStepList.vue'
-import { useScenarioSelection, showsUnit } from '@/composables/use_scenario_selection'
+import { useScenarioSelection, isShown } from '@/composables/use_scenario_selection'
 import { useChartLink } from '@/composables/use_chart_link'
 import { useViewRows } from '@/composables/use_panel_view'
 import { marksPosition, usePositionLink } from '@/composables/use_position_link'
@@ -160,7 +160,7 @@ function positionKey(order: OrderHistoryRow): string {
 }
 
 const inScenario = computed(() => props.model.history.orders
-  .filter(order => showsUnit(narrowing.units.value, order.scenario_name)))
+  .filter(order => isShown(narrowing.shown.value, order.scenario_name)))
 
 /** The symbols picked narrow what the scenario selection left (viewer#36). */
 const symbols = useSymbolFacet('orders', () => inScenario.value, () => props.model.history.run_id)
@@ -176,7 +176,7 @@ const shown = computed(() => {
   return [...byPosition.values()].flat()
 })
 
-const narrowed = computed(() => narrowing.units.value.length > 0)
+const narrowed = computed(() => narrowing.shown.value !== null)
 
 /**
  * Eight columns, ranked 8 → 7 → 5 → 3. What a narrow panel keeps is WHICH order, what happened to

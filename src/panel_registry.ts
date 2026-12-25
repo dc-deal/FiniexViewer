@@ -9,6 +9,7 @@ import ScenarioRosterPanel from '@/components/runs/ScenarioRosterPanel.vue'
 import ConfigPanel from '@/components/runs/ConfigPanel.vue'
 import TradeHistoryPanel from '@/components/runs/TradeHistoryPanel.vue'
 import FeedHealthPanel from '@/components/runs/FeedHealthPanel.vue'
+import SignalSourcesPanel from '@/components/runs/SignalSourcesPanel.vue'
 import LatestStatePanel from '@/components/runs/LatestStatePanel.vue'
 import VenueAccountPanel from '@/components/runs/VenueAccountPanel.vue'
 import type { PanelDescriptor } from '@/types/panel_types'
@@ -119,9 +120,10 @@ const PANELS: PanelDescriptor[] = [
     source: 'scenarioRoster',
     defaultOpen: false,
     narrowing: 'marks',
-    // it MARKS the scenario in focus on a list that stays whole, so it does not follow it — it chooses it
-    follows: ['run'],
-    chooses: ['units'],
+    // it MARKS the scenario in focus on a list that stays whole, so it does not follow it — it chooses
+    // it; the run's window narrows its rows, and the bar above them chooses the window (viewer#64)
+    follows: ['run', 'window'],
+    chooses: ['units', 'window'],
   },
   {
     // The bookkeeping stretches the run was divided into, and the completeness check over them.
@@ -134,8 +136,9 @@ const PANELS: PanelDescriptor[] = [
     source: 'bookingPeriods',
     defaultOpen: true,
     narrowing: 'filters',
-    follows: ['run', 'units'],
-    chooses: [],
+    follows: ['run', 'units', 'window'],
+    // the frame on its timeline is the run's window (viewer#64)
+    chooses: ['window'],
   },
   {
     /*
@@ -168,7 +171,7 @@ const PANELS: PanelDescriptor[] = [
     defaultOpen: false,
     narrowing: 'filters',
     // the position it chooses only marks its rows, so it is not followed here; the run chart centres on it
-    follows: ['run', 'units'],
+    follows: ['run', 'units', 'window'],
     chooses: ['position'],
   },
   {
@@ -189,7 +192,7 @@ const PANELS: PanelDescriptor[] = [
     source: 'orders',
     defaultOpen: false,
     narrowing: 'filters',
-    follows: ['run', 'units'],
+    follows: ['run', 'units', 'window'],
     chooses: ['position'],
   },
   {
@@ -202,7 +205,7 @@ const PANELS: PanelDescriptor[] = [
     source: 'warningsErrors',
     defaultOpen: true,
     narrowing: 'filters',
-    follows: ['run', 'units'],
+    follows: ['run', 'units', 'window'],
     chooses: [],
   },
   {
@@ -216,6 +219,20 @@ const PANELS: PanelDescriptor[] = [
     defaultOpen: false,
     narrowing: null,
     follows: ['run'],
+    chooses: [],
+  },
+  {
+    // beside Feed health, which reads the signal side of the run summary (viewer#28 placed it here):
+    // per source what the series could offer, and per scenario what the strategy did read. Its own
+    // source answers null where the run read no signal source, and the column then drops it
+    id: 'signal-sources',
+    title: 'Signal sources',
+    icon: 'kind-signal-sources',
+    component: SignalSourcesPanel,
+    source: 'signal',
+    defaultOpen: false,
+    narrowing: 'filters',
+    follows: ['run', 'units', 'window'],
     chooses: [],
   },
   {

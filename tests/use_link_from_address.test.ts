@@ -59,7 +59,9 @@ describe('useLinkFromAddress', () => {
     useRunsStore().runs = [{ run_id: RUN, group: 'autotrader', stream_files: [] } as unknown as RunInfo]
     await nextTick()
     const context = useContextStore()
-    expect(context.main.run).toEqual({ id: RUN, units: ['unit_a'], position: { scenario: 'unit_a', position: 'pos_1' } })
+    expect(context.main.run).toEqual({
+      id: RUN, units: ['unit_a'], position: { scenario: 'unit_a', position: 'pos_1' }, window: null,
+    })
     expect(picks).toBe(1)
     await flushPromises()
     expect(timeframe).toHaveBeenCalledWith('M1')

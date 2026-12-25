@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import AppIcon from '@/components/base/AppIcon.vue'
 import HoverCard from '@/components/base/HoverCard.vue'
+import { accountDetails } from '@/components/account_card'
 import { useCallerStore } from '@/stores/caller_store'
 import type { Figure } from '@/types/figure_types'
 import type { IconName } from '@/types/icon_types'
@@ -59,24 +60,8 @@ const view = computed<StatusView>(() => {
   }
 })
 
-function readAtLabel(at: Date): string {
-  return new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' }).format(at)
-}
-
 /** What the Account tab used to list, now one hover away from the name. */
-const details = computed<Figure[]>(() => {
-  const rows: Figure[] = []
-  const who = identity.value
-  if (state.value === 'ready' && who) {
-    rows.push({ label: t('Account'), value: [who.account, who.account_kind].filter(Boolean).join(' · ') })
-    rows.push({ label: t('Client'), value: who.client ?? '' })
-    rows.push({ label: t('Grants'), value: who.grants?.join(' · ') || t('none') })
-    if (who.note) rows.push({ label: t('Token note'), value: who.note })
-  }
-  // when the server was last asked: the identity is only ever as of that moment
-  if (readAt.value) rows.push({ label: t('Last checked'), value: readAtLabel(readAt.value) })
-  return rows
-})
+const details = computed<Figure[]>(() => accountDetails(identity.value, state.value === 'ready', readAt.value))
 </script>
 
 <template>

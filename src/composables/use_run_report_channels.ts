@@ -8,6 +8,7 @@ import { provideFramePlayer } from '@/composables/use_frame_player'
 import { provideOrderSteps } from '@/composables/use_order_steps'
 import { usePanelJump, useSectionShow } from '@/composables/use_panel_jump'
 import { providePositionLink } from '@/composables/use_position_link'
+import { provideRunWindow } from '@/composables/use_run_window'
 import { provideScenarioSelection } from '@/composables/use_scenario_selection'
 import { provideTickSizes } from '@/composables/use_tick_sizes'
 import { unitTickSize } from '@/components/runs/run_chart'
@@ -18,6 +19,7 @@ import { useFramePlayerStore } from '@/stores/frame_player_store'
 import { useRunChartStore } from '@/stores/run_chart_store'
 import { useRunsStore } from '@/stores/runs_store'
 import { useRunReportsStore } from '@/stores/run_reports_store'
+import { useRunWindowStore } from '@/stores/run_window_store'
 import { useRunSectionsStore } from '@/stores/run_sections_store'
 import { useConfigCompareStore } from '@/stores/config_compare_store'
 import { useSettingsStore } from '@/stores/settings_store'
@@ -99,8 +101,13 @@ export function provideRunReportChannels(): void {
   })
 
   // The narrowing is ambient for the same reason the display preferences are — see the composable.
+  // the focus where there is one, else the window's scenarios (viewer#64); null for the whole run
+  const runWindow = useRunWindowStore()
+  provideRunWindow(runWindow)
   provideScenarioSelection({
     units: selectedUnits,
+    shown: computed(() => selectedUnits.value.length ? selectedUnits.value : runWindow.inWindow),
+    inWindow: computed(() => runWindow.inWindow),
     toggle: (unit: string) => runsStore.toggleUnit(unit),
   })
 
