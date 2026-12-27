@@ -74,7 +74,9 @@ One entry per spec in `e2e/`, saying what it proves that jsdom cannot. Look a sp
   below readable and over nothing — at 420 px — and no figure of the executive summary breaking onto
   a second line or cut short, at the width where they broke; both bars inside a window 600 px wide
   and the page never wider than the window; and the run list's facet bar on one line at 1400 and 700 px
-  and on two at most at 420 px, measured against the height of one chip. All of them were red
+  and on two at most at 420 px, measured against the height of one chip; and a Scenarios panel docked
+  about 290 px wide in the README's arrangement neither scrolling sideways nor cutting its sort off,
+  the facet bar's right-hand group wrapping within itself (viewer#64). All of them were red
   against the code before them.
 - `status_bar.spec.ts` holds the frame's two bars: the menu bar choosing and the status bar stating,
   every word on show at 1800 px and the status bar at the bottom of the window; at 760, 420 and

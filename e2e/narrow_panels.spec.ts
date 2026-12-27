@@ -1,6 +1,6 @@
 import { test, expect } from './cdp_fixture'
 import { mockApi, FIXTURE_RUN } from './api_mock'
-import { openWith } from './arrangement_seed'
+import { openWith, scaled, withColumns, README_ARRANGEMENT, SEEDED } from './arrangement_seed'
 
 /**
  * What a narrow panel does to the things beside it — measured, because only real geometry shows
@@ -114,3 +114,39 @@ for (const width of [1010, 640]) {
     expect(broken).toEqual([])
   })
 }
+
+/**
+ * The facet bar's right-hand group — `clear`, the count and the sort — keeps the room of its widest
+ * states, so a use moves nothing, and in a panel narrower than the group it wraps within itself.
+ * Before, the Scenarios panel docked about 290 px wide in the README's arrangement scrolled sideways
+ * under its list (viewer#64).
+ */
+test('a narrow docked Scenarios panel keeps its facet bar inside and does not scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 })
+  const grid = README_ARRANGEMENT.dock.grid
+  const [first, middle, last] = (grid.root.data as { size: number }[]).map(column => column.size)
+  // the middle column, which holds the Scenarios panel, 200 of the arrangement's units: about 290 px
+  const root = scaled(withColumns(grid.root, [first! + middle! - 200, 200, last!]), 1920 / grid.width)
+  const stored = {
+    ...README_ARRANGEMENT,
+    links: { A: { ...README_ARRANGEMENT.links.A, run: { id: FIXTURE_RUN, units: [], position: null } } },
+    bars: {},
+    dock: { ...README_ARRANGEMENT.dock, grid: { ...grid, root, width: 1920, height: Math.round(grid.height * 1920 / grid.width) } },
+  }
+  await page.addInitScript(([text, marker]) => {
+    if (sessionStorage.getItem(marker!)) return
+    localStorage.setItem('arrangement.v1', text!)
+    sessionStorage.setItem(marker!, '1')
+  }, [JSON.stringify(stored), SEEDED])
+  await page.goto('/')
+
+  const section = page.locator('[data-panel="scenario-roster"]')
+  await section.locator('.roster-name').first().waitFor()
+  const width = await section.evaluate(node => node.clientWidth)
+  expect(width).toBeLessThan(320)
+  await expect.poll(() => section.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0)
+  // the sort stands whole inside the panel, on a line of its own where the group wrapped
+  const box = (await section.boundingBox())!
+  const sort = (await section.locator('.facet-sort-trigger').boundingBox())!
+  expect(sort.x + sort.width).toBeLessThanOrEqual(box.x + width)
+})

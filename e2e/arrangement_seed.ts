@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 import type { Page } from '@playwright/test'
 
 /** The stored state of one facet bar — any part left out falls back to the bar's own default. */
@@ -58,6 +61,23 @@ export async function openWith(page: Page, path: string, seed: Seed = {}): Promi
     sessionStorage.setItem(marker!, '1')
   }, [JSON.stringify(arrangement), SEEDED])
   await page.goto(path)
+}
+
+/** The README's arrangement, stored with the size it was arranged at — the operator's own. */
+export const README_ARRANGEMENT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'readme_arrangement.json'), 'utf-8'))
+
+/** A node of the dock's stored grid: a size along its parent, and its children or its panels. */
+export interface GridNode { size?: number, data: GridNode[] | object }
+
+/** The grid with every size multiplied by `factor` — the dock gives a gain to its last panels alone. */
+export function scaled(node: GridNode, factor: number): GridNode {
+  const data = Array.isArray(node.data) ? node.data.map(child => scaled(child, factor)) : node.data
+  return node.size === undefined ? { ...node, data } : { ...node, data, size: node.size * factor }
+}
+
+/** The grid with its columns at `widths`, in the arrangement's own units. */
+export function withColumns(root: GridNode, widths: number[]): GridNode {
+  return { ...root, data: (root.data as GridNode[]).map((column, i) => ({ ...column, size: widths[i] })) }
 }
 
 /** The main link as the app stored it — what a reload would find. */

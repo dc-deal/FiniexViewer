@@ -340,11 +340,18 @@ function stayOpen(event: Event): void {
   flex: 1 1 auto;
 }
 
+/* At most the bar's width, and wrapping within itself where its widest states do not fit beside each
+   other: a panel narrower than the group scrolled sideways under its list (viewer#64, a docked
+   Scenarios panel of about 290 px). Where it wraps depends on the panel's width alone, so a use still
+   moves nothing. */
 .facet-tail {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-xs);
   flex: 0 0 auto;
+  max-width: 100%;
   margin-left: auto;
 }
 

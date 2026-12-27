@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
 import { test, expect } from './cdp_fixture'
 import type { Page } from '@playwright/test'
-import { showPanel, FIXTURES_SHOWN, SEEDED } from './arrangement_seed'
+import { scaled, showPanel, withColumns, FIXTURES_SHOWN, README_ARRANGEMENT as ARRANGEMENT, SEEDED } from './arrangement_seed'
 
 /**
  * The README's pictures, taken anew in one run so they stay current: at every release, and
@@ -32,8 +29,6 @@ const DEPLOYMENT = 'deploy_20261126_103825_c40a57d3'
 // a session of that deployment, so the panels beside it show the bot's run
 const DEPLOYMENT_SESSION = '20261126_104042_23207043'
 const SWEEP = 'sweep_20261126_104659_beca7250'
-// the arrangement the pictures are taken in, stored with the size it was arranged at
-const ARRANGEMENT = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'readme_arrangement.json'), 'utf-8'))
 const HIDDEN = (process.env['PICTURES_HIDE'] ?? '').split(',').map(word => word.trim().toLowerCase()).filter(Boolean)
 
 async function prepare(page: Page): Promise<void> {
@@ -43,19 +38,6 @@ async function prepare(page: Page): Promise<void> {
 /** The deployment list narrowed to the demo bot, the run list to what a search finds. */
 function narrowed(search: string): Record<string, { selection?: Record<string, string[]>, search?: string }> {
   return { 'deployment-picker': { selection: { bot: ['demo_btcusd_bot'] } }, runs: { search } }
-}
-
-interface GridNode { size?: number, data: GridNode[] | object }
-
-/** The grid with every size multiplied by `factor` — the dock gives a gain to its last panels alone. */
-function scaled(node: GridNode, factor: number): GridNode {
-  const data = Array.isArray(node.data) ? node.data.map(child => scaled(child, factor)) : node.data
-  return node.size === undefined ? { ...node, data } : { ...node, data, size: node.size * factor }
-}
-
-/** The grid with its columns at `widths`, in the arrangement's own units. */
-function withColumns(root: GridNode, widths: number[]): GridNode {
-  return { ...root, data: (root.data as GridNode[]).map((column, i) => ({ ...column, size: widths[i] })) }
 }
 
 /**
