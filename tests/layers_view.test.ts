@@ -200,6 +200,10 @@ describe('LayersView', () => {
     expect(row(wrapper, 'state-frame').find('.layer-summary').text()).toBe('no frame on show')
     // no frame read — a backtest's are not served — and the curve gives its pane up
     expect(row(wrapper, 'underwater').find('.layer-summary').text()).toBe('no frames')
+    // frames read, none carrying a drawdown — recorded before it, or by an older server: the same
+    useIndicatorSeriesStore().drawdowns = [{ at: 1_761_886_800, value: null }]
+    await wrapper.vm.$nextTick()
+    expect(row(wrapper, 'underwater').find('.layer-summary').text()).toBe('no frames')
     // never in a browser tooltip
     expect(summary.attributes('title')).toBeUndefined()
     // why, on the layer's own name — on a row that opens onto nothing as well

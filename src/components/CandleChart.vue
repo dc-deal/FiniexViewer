@@ -18,7 +18,7 @@ import { legendLines, legendTops, paneLegends } from '@/components/chart_legend'
 import { NEUTRAL_TOKENS, seriesLegend } from '@/components/indicator_drawing'
 import { PaneLookPrimitive } from '@/components/pane_look'
 import { percentFigure } from '@/components/runs/report_format'
-import { UnderwaterCurve, readingOf } from '@/components/underwater_curve'
+import { UnderwaterCurve, readingOf, readsAny } from '@/components/underwater_curve'
 import type { BarEdge } from '@/composables/use_bar_loader'
 import { useChartPanes } from '@/composables/use_chart_panes'
 import { useIndicatorSeries } from '@/composables/use_indicator_series'
@@ -801,7 +801,7 @@ function placeVolume(): void {
 
 /** Whether the underwater curve takes a pane: shown, with frames read — a pane with nothing in it is room taken for nothing. */
 function underwaterWanted(): boolean {
-  return Boolean(props.underwater?.shown && props.underwater.samples.length)
+  return Boolean(props.underwater?.shown && readsAny(props.underwater.samples))
 }
 
 /** The underwater pane's series taken down — its pane goes with it, the library removes a pane left empty. */

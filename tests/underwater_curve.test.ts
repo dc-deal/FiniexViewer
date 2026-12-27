@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  depthRange, inView, instantX, placeCurve, placeTroughs, readingOf, type UnderwaterScale,
+  depthRange, inView, instantX, placeCurve, placeTroughs, readingOf, readsAny, type UnderwaterScale,
 } from '@/components/underwater_curve'
 import type { UnderwaterSample, UnderwaterTrough } from '@/types/run_chart_types'
 
@@ -80,5 +80,12 @@ describe('underwater_curve', () => {
     // the period unknown: only a sample at the bar's open
     expect(readingOf(samples, T0 + M5, null)).toBe(0.05)
     expect(readingOf(samples, T0, null)).toBeNull()
+  })
+
+  /** Frames recorded before contract 67, or served by an older server, carry no drawdown: nothing to draw. */
+  it('says whether any sample carries a reading', () => {
+    expect(readsAny([sample(T0, null), sample(T0 + 60, 0)])).toBe(true)
+    expect(readsAny([sample(T0, null), sample(T0 + 60, null)])).toBe(false)
+    expect(readsAny([])).toBe(false)
   })
 })

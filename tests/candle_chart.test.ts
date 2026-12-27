@@ -1132,11 +1132,18 @@ describe('CandleChart', () => {
       expect(live().filter(made => made !== carrier()).map(made => made.pane)).toEqual([2])
     })
 
-    /** A pane with nothing in it is room taken for nothing: hidden, or with no frame read, it gives its pane up. */
-    it('gives its pane up while hidden or with no frame, and stands again once shown with frames', async () => {
+    /**
+     * A pane with nothing in it is room taken for nothing: hidden, with no frame read, or with frames
+     * that carry no drawdown — recorded before contract 67, or served by an older server — it gives
+     * its pane up.
+     */
+    it('gives its pane up while hidden or with no reading, and stands again once shown with one', async () => {
       size = { width: 800, height: 400 }
       const wrapper = mountWith({ ...UNDERWATER, samples: [] })
       await nextTick()
+      expect(carrier()).toBeUndefined()
+      expect(wrapper.attributes('data-underwater')).toBeUndefined()
+      await wrapper.setProps({ underwater: { ...UNDERWATER, samples: UNDERWATER.samples.map(entry => ({ ...entry, value: null })) } })
       expect(carrier()).toBeUndefined()
       expect(wrapper.attributes('data-underwater')).toBeUndefined()
       await wrapper.setProps({ underwater: UNDERWATER })

@@ -133,6 +133,15 @@ export function depthRange(
 }
 
 /**
+ * Whether any sample carries a reading. A frame recorded before contract 67, or served by a server
+ * older than it, has no `account_drawdown_pct`, so its sample reads null: frames of nulls draw no
+ * curve, and the pane gives its room up rather than stand empty.
+ */
+export function readsAny(samples: readonly UnderwaterSample[]): boolean {
+  return samples.some(sample => sample.value !== null)
+}
+
+/**
  * The reading a bar shows in its pane's legend: the last sample inside it — its close, the way a
  * candle's is. Null where no frame fell in the bar, or its value is null; a bar whose period is not
  * known takes only a sample at its open.

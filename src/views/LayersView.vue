@@ -10,6 +10,7 @@ import HelpTip from '@/components/base/HelpTip.vue'
 import AppIcon from '@/components/base/AppIcon.vue'
 import { holdsValues, plotSample, seriesTitle } from '@/components/indicator_drawing'
 import { strategyOf } from '@/components/runs/config_shape'
+import { readsAny } from '@/components/underwater_curve'
 import VisibilityEye from '@/components/VisibilityEye.vue'
 import type { PlotSample } from '@/components/indicator_drawing'
 import { useChartLayers } from '@/composables/use_chart_layers'
@@ -63,8 +64,8 @@ const empty = computed(() => {
   // with no bars the chart says so itself, for every layer at once
   if (lastChart.value !== 'run-chart' || !runChart.bars.length) return new Set<ChartLayerId>()
   const ids = new Set<ChartLayerId>(runChart.layers.filter(layer => !layer.hidden && !layer.drawings.length).map(layer => layer.id))
-  // the underwater curve draws in a pane of its own, and gives the pane up while it has no frame
-  if (runChart.underwater?.shown && !runChart.underwater.samples.length) ids.add('underwater')
+  // the underwater curve draws in a pane of its own, and gives the pane up while no frame carries a reading
+  if (runChart.underwater?.shown && !readsAny(runChart.underwater.samples)) ids.add('underwater')
   return ids
 })
 
