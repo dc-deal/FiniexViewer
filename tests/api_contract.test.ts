@@ -24,6 +24,8 @@ import manifest from './fixtures/capture_manifest.json'
 import machineResources from './fixtures/machine_resources.json'
 import health from './fixtures/health.json'
 import activities from './fixtures/activities.json'
+import docsIndex from './fixtures/docs_index.json'
+import docsSearch from './fixtures/docs_search.json'
 import sweepsList from './fixtures/sweeps_list.json'
 import sweepDetail from './fixtures/sweep_detail.json'
 import stateFramesEnded from './fixtures/state_frames_ended.json'
@@ -36,6 +38,7 @@ import recordedWindowSeries from './fixtures/recorded_window_series.json'
 import venueAccount from './fixtures/venue_account.json'
 import signal from './fixtures/signal.json'
 import { EXPECTED_CONTRACT } from '@/api/expected_contract'
+import type { DocsIndex, DocsSearch } from '@/types/api/docs_types'
 import type { ValidationCheckList } from '@/types/api/validation_check_types'
 import type { SignalReport } from '@/types/api/signal_types'
 import type { RecordedStreams, RecordedWindow, StateFramesLatest } from '@/types/api/state_frame_types'
@@ -110,6 +113,9 @@ const EXPECTED_KEYS = {
   // one row per unit of the run; a session is one
   stateFrameUnits: ['unit_name'],
   validationChecks: ['check'],
+  // the served documentation: a document by its name, a passage by where it stands
+  docs: ['name'],
+  docsSearch: ['document', 'heading', 'line'],
   // one row per filesystem under a session's stores (contract 64); several stores share one row
   machineDisks: ['stores'],
   // a unit's timeline: one row per stream it records over time
@@ -151,6 +157,20 @@ describe('api contract', () => {
     expect(major.length).toBeGreaterThan(0)
     for (const row of major) expect(known.has(row.check), row.check).toBe(true)
     for (const row of rows.filter(entry => entry.tier === 'minor')) expect(row.check).toBe('')
+  })
+
+  /** The documentation (contract 22): every passage stands in a document of the index, best first. */
+  it('the served documentation still satisfies its shape, and its search answers from its index', () => {
+    const index: DocsIndex = docsIndex
+    const answer: DocsSearch = docsSearch
+    expect(index.key).toEqual(EXPECTED_KEYS.docs)
+    expect(answer.key).toEqual(EXPECTED_KEYS.docsSearch)
+    const names = new Set(index.documents.map(entry => entry.name))
+    expect(answer.hits.length).toBeGreaterThan(0)
+    expect(answer.hits.filter(hit => !names.has(hit.document))).toEqual([])
+    const scores = answer.hits.map(hit => hit.score)
+    expect(scores).toEqual([...scores].sort((a, b) => b - a))
+    expect(answer.passages_searched).toBeGreaterThan(answer.hits.length)
   })
 
   it('the latest state frame still satisfies its shape, and the run list agrees with it', () => {

@@ -83,6 +83,26 @@ const HINTS: HintDefinition[] = [
     text: t("What runs on the machine right now, read every few seconds while this panel is on show. An activity that runs inside another stands beneath it, and its memory is that one's. Its label opens its run, or its sweep. Rest the pointer on a row for its command line, its code and who started it."),
   },
   {
+    id: 'documentation',
+    name: t('Documentation'),
+    text: t('What FiniexTestingIDE writes about its own figures and routes, as the server carries it. A link opens the document it names here, Back returns to where you were, and the document on show is still open after a reload.'),
+  },
+  {
+    id: 'documentation-search',
+    name: t('Search the documentation'),
+    text: t('Answers with passages, the text under one heading, best first. A rare word finds more than a common one, so a good answer often lacks some of your words. Words no document uses are named above the list: the documentation calls the thing something else.'),
+  },
+  {
+    id: 'documentation-back',
+    name: t('Back'),
+    text: t('Returns to where you stood before the last step: a document, an answer or the index, as far down as you had read.'),
+  },
+  {
+    id: 'documentation-index',
+    name: t('Index'),
+    text: t('Lists every document the server carries, and clears the search.'),
+  },
+  {
     id: 'venue-account',
     name: t('Venue account'),
     text: t('What the venue itself held, beside the books the session keeps, in the asset codes of the venue and never rounded. Not read means the venue could not be read; not listed means it did not name the asset. Every read opens what the venue answered, in the order it came.'),

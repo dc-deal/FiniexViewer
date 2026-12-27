@@ -269,8 +269,19 @@ TARGETS = [
     ('timeframes.json', 'timeframes'),
     # what every check id a warning names means, its title and its sentence
     ('validation_checks.json', 'validation-checks'),
+    # the documentation the server carries: its index, and an answer of its search
+    ('docs_index.json', 'docs'),
+    ('docs_search.json', 'docs/search?q=expectancy'),
     ('coverage_mt5_EURGBP.json', 'brokers/mt5/symbols/EURGBP/coverage'),
     ('coverage_kraken_spot_ETHUSD.json', 'brokers/kraken_spot/symbols/ETHUSD/coverage'),
+]
+
+# Documents of that index, which are served as markdown and not as JSON: the one the answer above
+# leads to, one whose links lead to headings of its own, and one that both of them link to.
+DOCUMENTS = [
+    ('doc_run_summary.md', 'docs/run-summary'),
+    ('doc_deployments.md', 'docs/deployments'),
+    ('doc_nulls.md', 'docs/nulls'),
 ]
 
 # The run chart's candles: M1 bars over exactly the span each unit of the fixture run processed
@@ -344,6 +355,11 @@ def fetch(path):
     """(body, contract). Raises, because every caller here treats a failure as fatal."""
     with urllib.request.urlopen(f'{BASE}/{path}', timeout=60) as response:
         return json.loads(response.read().decode('utf-8')), response.headers.get('X-Api-Contract', '?')
+
+
+def fetch_text(path):
+    with urllib.request.urlopen(f'{BASE}/{path}', timeout=60) as response:
+        return response.read().decode('utf-8')
 
 
 def try_fetch(path):
@@ -518,6 +534,13 @@ for name, path in TARGETS:
         continue
     bodies[name] = body
     served.add(contract)
+
+documents = {}
+for name, path in DOCUMENTS:
+    try:
+        documents[name] = fetch_text(path)
+    except Exception as error:                                   # noqa: BLE001 - report, never mask
+        failures.append((name, path, error))
 
 markets = {}
 for unit in bodies.get('scenario_details.json', {}).get('units', []):
@@ -714,6 +737,12 @@ for name, _ in TARGETS:
 
     contract = sorted(served)[0]
     print(f'{name:34} contract {contract:>3}  {added} {removed}'.rstrip())
+
+for name, text in documents.items():
+    if not dry:
+        with open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n') as handle:
+            handle.write(neutral_text(text))
+    print(f'{name:34} {len(text)} characters')
 
 # The manifest is what the contract test compares EXPECTED_CONTRACT against, so a capture that
 # leaves it behind produces fixtures from one contract asserted as another. It was written by hand

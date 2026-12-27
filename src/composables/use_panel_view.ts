@@ -115,6 +115,18 @@ export function useViewWindow(scope: () => string | null): WritableComputedRef<T
   })
 }
 
+/**
+ * The served document a panel shows, by its name, or null for none (viewer#26). Bound to no run: the
+ * documentation is the server's. A name the server no longer carries is kept, and the panel says so.
+ */
+export function useViewDocument(): WritableComputedRef<string | null> {
+  const channel = inject(PANEL_VIEW, null) ?? ownView()
+  return computed({
+    get: () => channel.read().document ?? null,
+    set: name => channel.write({ ...channel.read(), document: name ?? undefined }),
+  })
+}
+
 function ownView(): PanelViewChannel {
   const own = ref<StoredPanelView>({})
   return { read: () => own.value, write: view => { own.value = view } }

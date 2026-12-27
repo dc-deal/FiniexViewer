@@ -8,6 +8,7 @@ import {
 import AppButton from '@/components/base/AppButton.vue'
 import AppIcon from '@/components/base/AppIcon.vue'
 import OverflowRow from '@/components/base/OverflowRow.vue'
+import SearchField from '@/components/base/SearchField.vue'
 import { applyFacets, facetOptions, isNarrowed, toggleValue } from '@/components/base/facet_filter'
 import type { FacetDefinition, FacetOption, FacetSelection, SortDefinition } from '@/types/facet_types'
 import { t } from '@/translate'
@@ -112,7 +113,7 @@ const countWidth = computed(() => `${String(props.rows.length).length * 2 + 4}ch
 const sortWidth = computed(() => `${Math.max(0, ...props.sorts.map(option => t(option.label).length))}ch`)
 
 const searchOpen = ref(false)
-const searchField = ref<HTMLInputElement | null>(null)
+const searchField = ref<InstanceType<typeof SearchField> | null>(null)
 
 /** Open while asked for, and always while a search narrows the list — a narrowing is never folded away. */
 const searchShown = computed(() => searchOpen.value || (props.search ?? '') !== '')
@@ -156,17 +157,16 @@ function stayOpen(event: Event): void {
   <div class="facet-bar">
     <div class="facet-lead">
       <template v-if="searchOf">
-        <input
+        <SearchField
           v-if="searchShown"
           ref="searchField"
           class="facet-search"
-          type="search"
-          :value="search ?? ''"
+          :model-value="search ?? ''"
           :placeholder="searchPlaceholder ?? t('Search')"
-          @input="emit('update:search', ($event.target as HTMLInputElement).value)"
+          @update:model-value="text => emit('update:search', text)"
           @blur="leaveSearch()"
           @keydown.escape="dropSearch()"
-        >
+        />
         <AppButton
           v-else
           class="facet-search-toggle"
@@ -358,18 +358,6 @@ function stayOpen(event: Event): void {
 .facet-search {
   flex: 0 1 12rem;
   min-width: 6rem;
-  background-color: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  color: var(--color-text-primary);
-  padding: 2px var(--space-sm);
-  font-family: monospace;
-  font-size: var(--font-size-sm);
-  outline: none;
-}
-
-.facet-search:focus {
-  border-color: var(--color-accent);
 }
 
 .facet-search-toggle {

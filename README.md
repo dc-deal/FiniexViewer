@@ -69,6 +69,8 @@ objective it declared, and one click makes a combination the run on show.
   set or time; a sweep's combinations and a deployment's sessions fold under one heading.
 - **What runs on the machine** — the Activities panel lists what FiniexTestingIDE is running, each
   beneath the one it runs inside, with the memory it holds.
+- **The documentation at hand** — what the figures mean, in FiniexTestingIDE's own words: searched and
+  read whole in a panel, its links followed inside the viewer.
 - **A link to a moment** — copied from the run chart, it opens the same run, scenario, position and
   stretch of time, and the layout by run switches as set.
 - **A year of booking periods** — where a long run's timeline cannot set two periods apart, a frame on

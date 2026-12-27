@@ -256,6 +256,8 @@ export function readPanelViews(value: unknown): Record<string, StoredPanelView> 
     if (legends.length) view.closedLegends = legends
     const periodWindow = readWindow(record(stored)['periodWindow'])
     if (periodWindow) view.periodWindow = periodWindow
+    const document = text(record(stored)['document'])
+    if (document) view.document = document
     if (Object.keys(view).length) views[id] = view
   }
   return views
@@ -463,6 +465,7 @@ export const useArrangementStore = defineStore('arrangement', () => {
     if (view.looks && Object.keys(view.looks).length) kept.looks = view.looks
     if (view.closedLegends?.length) kept.closedLegends = view.closedLegends
     if (view.periodWindow) kept.periodWindow = view.periodWindow
+    if (view.document) kept.document = view.document
     const next = { ...panelViews.value }
     if (Object.keys(kept).length) next[panel] = kept
     else delete next[panel]

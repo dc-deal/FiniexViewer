@@ -130,7 +130,8 @@ export interface StoredRows {
 /**
  * What one panel keeps of HOW it shows its content, under its dock id: a section keeps one entry,
  * in the bundle's column and as a panel of its own alike. Never WHAT is shown — that is the link's,
- * and nothing here repeats it. Only what differs from a default is stored.
+ * and nothing here repeats it. The one exception is `document`: no link carries a document, so the
+ * panel that shows one keeps it itself. Only what differs from a default is stored.
  */
 export interface StoredPanelView {
   /** Bound to no run: true shown, false hidden, against the fold's default. */
@@ -149,6 +150,8 @@ export interface StoredPanelView {
   closedLegends?: string[]
   /** The stretch a long booking-period timeline shows in detail, bound to the run or deployment on show (viewer#48). */
   periodWindow?: StoredWindow
+  /** The served document the documentation panel shows, by name (viewer#26); never part of a named layout. */
+  document?: string
 }
 
 /** A stretch of a timeline in milliseconds, and the run or deployment it was set for. */

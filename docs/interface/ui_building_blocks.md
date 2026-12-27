@@ -69,6 +69,7 @@ Everything in `src/components/base/` unless the third column names another place
 | Building block | What it is for | Lives in | Described in |
 |---|---|---|---|
 | `HelpInfo` | an ⓘ beside what it explains: a help card with its name and first sentence while the pointer rests on it, the whole text at a click | base | [Figures and Words on Screen](figures_and_words_on_screen.md) |
+| `SearchField` | the field a list is searched with: the facet bar's and the documentation's; what the text means is the host's | base | [Facet Bar](../lists/facet_bar.md) |
 | `HelpTip` | the same help card on a control itself, adding no element — for rows of controls in a narrow panel | base | [Figures and Words on Screen](figures_and_words_on_screen.md) |
 | `LoadingLine` | a section on its way: a line that moves, and the word beside it | base | — |
 | `AppSpinner` | a wait where no line fits — a panel whose content is not there yet | base | — |

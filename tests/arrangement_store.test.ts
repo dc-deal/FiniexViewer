@@ -221,6 +221,19 @@ describe('useArrangementStore', () => {
       })
     })
 
+    /** The document a panel shows (viewer#26): a name, and anything else in its place is none. */
+    it('keeps a panel\'s served document across a reload, and drops what is no name', async () => {
+      const arrangement = useArrangementStore()
+      arrangement.setPanelView('documentation', { document: 'nulls' })
+      await nextTick()
+      const raw = stored()
+      raw['panelViews'] = { ...(raw['panelViews'] as object), deployments: { document: 7 }, runs: { document: '' } }
+      store(raw)
+
+      setActivePinia(createPinia())
+      expect(useArrangementStore().panelViews).toEqual({ documentation: { document: 'nulls' } })
+    })
+
     /** Only what differs from a default is kept, so a view set back to it leaves no entry behind. */
     it('removes an entry left with nothing in it', async () => {
       const arrangement = useArrangementStore()

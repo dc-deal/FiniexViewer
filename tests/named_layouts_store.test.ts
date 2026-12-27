@@ -58,6 +58,7 @@ describe('useNamedLayoutsStore', () => {
   it('saves this placement under a name, without the rows kept for a run, and loads it from then on', () => {
     placed()
     useArrangementStore().setPanelView('report-trade-history', { rows: { scope: 'run-1', keys: { 'fills-open': ['t1'] } } })
+    useArrangementStore().setPanelView('documentation', { document: 'nulls' })
     const store = useNamedLayoutsStore()
     expect(store.saveAs('  Morning review ')).toBe(true)
 

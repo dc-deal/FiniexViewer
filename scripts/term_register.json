@@ -156,6 +156,7 @@
   "No": {"field": null, "doc": null, "their": null, "ours": null, "note": "display-term  no backend label exists; their warning that it is not a list position is carried as the column hint  unresolved src/components/runs/BookingPeriodTable.vue"},
   "Not in a file": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved src/components/deployments/SessionsTable.vue"},
   "Note": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved src/components/MachineStatus.vue"},
+  "Nothing matched in": {"field": "passages_searched", "doc": "docs", "their": null, "ours": null, "note": "a sentence of the documentation panel, closed by the count of passages searched"},
   "Now": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved src/components/deployments/DeploymentPicker.vue"},
   "O": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved: the legend's letter for a bar's open, high, low and close - served as o, h, l, c (market-data), renamed in ChartBar (bar_types.ts)"},
   "OHLC bars": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved src/layer_registry.ts"},

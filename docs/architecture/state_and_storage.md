@@ -61,6 +61,8 @@ nothing kept, so no version had to change. A long booking-period timeline's fram
 since 2026-11-19 (viewer#48): `periodWindow` — `{ scope, from, to }`, bound like the rows to the run
 or deployment it was set for, read back only as a forward stretch of finite stamps, and left out of a
 named layout.
+The documentation panel keeps the document on show as `document` (viewer#26), the one entry that says
+WHAT is shown: no link carries a document. A named layout leaves it out, as it does the rows and the frame.
 
 **A chart's drawing layers are part of its view** (viewer#41): `layers` under the chart's dock id,
 written by the Layers panel through `use_chart_layers` and read by the chart's store — the order

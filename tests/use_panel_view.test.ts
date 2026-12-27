@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
 import { defineComponent, h, ref } from 'vue'
-import { providePanelView, useViewExpanded, useViewRows, useViewWindow } from '@/composables/use_panel_view'
+import { providePanelView, useViewDocument, useViewExpanded, useViewRows, useViewWindow } from '@/composables/use_panel_view'
 import { useArrangementStore } from '@/stores/arrangement_store'
 
 /** A panel that shows its period list or not, the way the booking periods do. */
@@ -129,5 +129,23 @@ describe('use_panel_view', () => {
     expect(framed.value).toBeNull()
     framed.value = null
     expect(useArrangementStore().panelViews).toEqual({})
+  })
+
+  /** Bound to no run, and null is nothing kept rather than a name kept empty. */
+  it('keeps the served document a panel shows, and lets it go', () => {
+    let shown: ReturnType<typeof useViewDocument> | null = null
+    const Panel = defineComponent({
+      setup() {
+        shown = useViewDocument()
+        return () => h('div')
+      },
+    })
+    mount(hosted('documentation', Panel))
+    expect(shown!.value).toBeNull()
+    shown!.value = 'nulls'
+    expect(shown!.value).toBe('nulls')
+    expect(useArrangementStore().panelViews['documentation']).toEqual({ document: 'nulls' })
+    shown!.value = null
+    expect(useArrangementStore().panelViews['documentation']).toBeUndefined()
   })
 })

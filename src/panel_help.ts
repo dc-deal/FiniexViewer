@@ -24,6 +24,7 @@ const PANEL_HELP: Record<string, string[]> = {
   chart: ['quick-bar'],
   layers: ['layers', 'layer-workers'],
   activities: ['activities'],
+  documentation: ['documentation', 'documentation-search'],
 }
 
 /**

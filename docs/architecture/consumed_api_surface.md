@@ -109,6 +109,15 @@ GET /api/v1/activities                                what runs on it — only w
                                                       show or the menu bar's card is open (viewer#49)
 ```
 
+**Documentation surface** — what FiniexTestingIDE writes about its own figures, as the server carries
+it (contract 22); read by the [Documentation Panel](../panels/documentation_panel.md) alone.
+
+```
+GET /api/v1/docs                                      the index, once, when the panel first opens
+GET /api/v1/docs/{name}                               one document as markdown, once each
+GET /api/v1/docs/search?q=…                           passages for a question, once the typing rests
+```
+
 A **deployment is not a run**: no header, no directory, no artifacts of its own. It is an identity
 that a series of runs name, and its rows live in the run-results ledger — so it cannot be opened
 through a report route. The hinge runs the other way: each session carries its `run_id`, which is

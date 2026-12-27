@@ -43,6 +43,9 @@ One entry per spec in `e2e/`, saying what it proves that jsdom cannot. Look a sp
 - `machine_status.spec.ts` holds the machine's state in the status bar — both shares from the captured
   reading, on one line, its card naming where the limit was read — and that a new reading moves
   nothing beside it: the account keeps its place while a share goes from 100 to 9.
+- `documentation.spec.ts` holds the documentation panel (viewer#26): a passage opened at its heading and
+  *Back* to the answer; a link to another document and *Back* to the place it was read at; the document
+  still open after a real reload; and at 420 px a wide table scrolling in its own box, never the panel.
 - `activities.spec.ts` holds what runs on the machine: the menu bar's card saying it in one line, the
   server left out and the panel named; and the Activities panel opened from the Panels menu, listing
   the captured server row marked as this server, and asking nothing more while another tab of its
@@ -275,4 +278,5 @@ frame after it: since the dock lays out in proportion, every panel on show is la
 And the underwater pane (viewer#65) on the series session made to fall below its peak
 (`drawdown_session.ts`, the mock's `drawdown` option: its frames spread over its timeline with five
 dips, its portfolio naming the five): the run chosen until the pane holds every frame, and a zoom
-step over it — at its own 344 frames and at 10,000.
+step over it — at its own 344 frames and at 10,000. And a served document at the length of the longest
+one (viewer#26), from the click on the index until it is drawn.

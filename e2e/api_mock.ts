@@ -125,6 +125,9 @@ const SHELL: Record<string, unknown> = {
   '/api/v1/timeframes': fixture('timeframes.json'),
   // what every check id a warning names means — read once by the warnings section
   '/api/v1/validation-checks': fixture('validation_checks.json'),
+  // the documentation's index, and one answer of its search whatever is asked
+  '/api/v1/docs': fixture('docs_index.json'),
+  '/api/v1/docs/search': fixture('docs_search.json'),
   '/api/v1/caller': {
     enforced: false, client: null, account: null, account_kind: null, display_name: null, grants: null, note: null,
   },
@@ -256,6 +259,13 @@ export async function mockApi(page: Page, options: ApiMockOptions = {}): Promise
 
     const shell = SHELL[path]
     if (shell) return route.fulfill({ json: shell, headers: CONTRACT })
+
+    const document = /^\/api\/v1\/docs\/([a-z-]+)$/.exec(path)
+    if (document) {
+      const file = join(FIXTURES, `doc_${document[1]!.replace(/-/g, '_')}.md`)
+      if (!existsSync(file)) return route.fulfill(absent('document_not_found', `No capture of document '${document[1]}'`))
+      return route.fulfill({ body: readFileSync(file, 'utf-8'), contentType: 'text/markdown; charset=utf-8', headers: CONTRACT })
+    }
 
     if (path === '/api/v1/reports/runs') {
       return route.fulfill({ json: fixture('runs_list.json'), headers: CONTRACT })

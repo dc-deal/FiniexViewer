@@ -21,6 +21,7 @@ Run chart         —           run · scenario · position · window scenario
 Free chart        —           market ¹                           market
 Layers            —           the chart in front ³               —
 Activities        —           —                                  run · sweep
+Documentation     —           —                                  —
 Scenarios         Run bundle  run · window                       scenario · window
 Trade history     Run bundle  run · scenario · window            position
 Orders            Run bundle  run · scenario · window            position
@@ -135,7 +136,8 @@ Panels ▾
 │          └   Scenarios                  struck: the run has none
 ├   Free chart
 ├   Layers
-└   Activities
+├   Activities
+└   Documentation
 
 [▤ Run bundle · 20261012_… ⋯ ✕]     the bundle's own commands, on its tab
                  └ Collapse all · Reset bundle

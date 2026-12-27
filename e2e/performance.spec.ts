@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test, expect } from './cdp_fixture'
 import type { Page } from '@playwright/test'
 import { fixture, mockApi, revealFixtureRun, FIXTURE_DEPLOYMENT, FIXTURE_RUN, LIVE_RUN, SERIES_RUN, STATE_FRAME_RUNS } from './api_mock'
@@ -621,4 +622,33 @@ test('a session steps through its frames quickly', async ({ page }) => {
 
 test('a step of the frames moves the line on the run chart beside it quickly', async ({ page }) => {
   await stepFrames(page, 1800, 'frames — a step, chart beside (mean of 20)')
+})
+
+/**
+ * A served document drawn whole (viewer#26), at the length of the longest one, the contract log at
+ * 30,600 characters: the three captured documents as one. Timed inside the page, from the click on
+ * the index until the frame after its last heading stands.
+ */
+test('the longest document is drawn at once', async ({ page }) => {
+  const names = ['doc_deployments.md', 'doc_run_summary.md', 'doc_nulls.md']
+  const body = names.map(name => readFileSync(new URL(`../tests/fixtures/${name}`, import.meta.url), 'utf-8')).join('\n\n')
+  expect(body.length).toBeGreaterThan(30_600)
+  await page.route('**/api/v1/docs/deployments', route => route.fulfill({ body, contentType: 'text/markdown; charset=utf-8' }))
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.goto('/')
+  await page.locator('.menu-bar-trigger', { hasText: 'Panels' }).click()
+  await page.locator('.menu-item[data-kind="documentation"]').click()
+  await page.keyboard.press('Escape')
+  await page.locator('.documentation-view [data-document="deployments"]').waitFor()
+  const ms = Math.round(await page.evaluate(() => new Promise<number>(done => {
+    const started = performance.now()
+    const look = (): void => {
+      if (document.querySelector('.documentation-view .doc-body h2')) requestAnimationFrame(() => done(performance.now() - started))
+      else requestAnimationFrame(look)
+    }
+    document.querySelector<HTMLElement>('.documentation-view [data-document="deployments"]')!.click()
+    look()
+  })))
+  timings.push({ label: 'documentation — the longest document', ms })
+  expect(ms).toBeLessThan(1500)
 })

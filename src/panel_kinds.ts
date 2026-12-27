@@ -199,6 +199,21 @@ export const PANEL_KINDS: PanelKind[] = [
     // an activity's label opens its run, or its sweep
     relations: { memberOf: null, follows: [], chooses: ['run', 'sweep'] },
   },
+  {
+    /*
+     * FiniexTestingIDE's documentation, to look things up in (viewer#26): the index of what the
+     * server carries, its search, and one document at a time. It follows no link and chooses none —
+     * the documentation is the server's, whatever run is on show.
+     */
+    id: 'documentation',
+    title: t('Documentation'),
+    description: t('What the figures and the words mean — the documentation the server carries, searched and read whole'),
+    icon: 'form-sheet',
+    order: 10,
+    opensByDefault: false,
+    component: defineAsyncComponent(() => import('@/views/DocumentationView.vue')),
+    relations: { memberOf: null, follows: [], chooses: [] },
+  },
 ]
 
 /**

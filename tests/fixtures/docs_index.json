@@ -1,0 +1,318 @@
+{
+  "key": [
+    "name"
+  ],
+  "documents": [
+    {
+      "name": "activities",
+      "title": "What runs on this machine",
+      "summary": "Several things run on one machine at once — backtests, a parameter sweep, an AutoTrader session, an import, the test suite, this server — started from different places, sometimes from different copies of the code. When memory runs out, the operating system ends one of them, and afterwards nobody can say which runs held what. This route says which activities run right now, who started them, from which code, and how much memory each one's processes hold.",
+      "routes": [
+        "/api/v1/activities"
+      ]
+    },
+    {
+      "name": "aggregated-portfolio",
+      "title": "Aggregated portfolio",
+      "summary": "The headline roll-up says what a currency's accounts earned. It does not say what that cost, how the orders fared, how long a resting order waited, or — in a spot account — what the account actually still holds. Derived per consumer from the unit rows, those answers come out slightly differently every time: one averages a rate that cannot be averaged, another pairs one account's decline with another's peak. This section is the rich per-currency view, derived once and served as figures rather than as ingredients.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/aggregated-portfolio"
+      ]
+    },
+    {
+      "name": "booking-periods",
+      "title": "Booking periods",
+      "summary": "A run's money is booked in periods — a trading day, or the single stretch the run actually covered. Without them, a thirty-day live session is one number at the end and there is no way to ask what any single day did, or whether the days add up to the whole. This section is the run's own ledger: one row per period, each unit's periods folded into its total, and a completeness check at the bottom.",
+      "routes": [
+        "/api/v1/deployments/{deployment_id}/booking-periods",
+        "/api/v1/reports/runs/{run_id}/booking-periods"
+      ]
+    },
+    {
+      "name": "broker",
+      "title": "The broker a run executed against",
+      "summary": "A run's figures were computed under rules that none of those figures contain: how many units of an asset one lot is, the smallest order the venue accepts, the price step an instrument quotes in, whether the account carried leverage and at what level it would have been closed out. Without them a P&L cannot be checked, and a second run that would reproduce it cannot be set up. This section is the broker configuration the run executed against, as the run itself recorded it — one row per broker, each with the symbols it traded.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/broker"
+      ]
+    },
+    {
+      "name": "config",
+      "title": "The configuration a run was commissioned with",
+      "summary": "A run's record can say that a configuration **moved** — a deployment's history marks the session where the strategy's parameters changed, or where the rest of the profile did. What it could not say was *what* moved, because the record carries two pointers, a file name and a content id, and nothing served what they point at. This route is what they point at: the configuration file, parsed, as it stood when the run started.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/config"
+      ]
+    },
+    {
+      "name": "contract-log",
+      "title": "API Contract Log",
+      "summary": "A consumer of this API records the contract number its fixtures were captured under and asserts it at start-up, so a stale mock fails locally instead of silently answering with an old shape. The server tells them only what moved into the CURRENT number: `GET /api/v1/contract` returns `changes` for this version and nothing older. A consumer whose fixtures are several versions behind needs every step in between, and this log is where they are kept — newest first.",
+      "routes": [
+        "/api/v1/contract"
+      ]
+    },
+    {
+      "name": "deployments",
+      "title": "Deployments",
+      "summary": "A live bot does not run once and stop. It restarts — for a deploy, after a crash, when the machine reboots — and every restart is its own run, with its own id and its own report. Ask the run routes about a bot that has been trading for a month and you get one session out of a dozen, with nothing to say the other eleven exist or in which order they ran. A deployment is that sequence, held together by one identity, and these two routes read it back as a single history.",
+      "routes": [
+        "/api/v1/deployments",
+        "/api/v1/deployments/{deployment_id}"
+      ]
+    },
+    {
+      "name": "directory",
+      "title": "The configuration directory",
+      "summary": "The run index tells you what ran. It cannot tell you what *can* run: a configuration nobody has used yet has no run to appear under, and the file somebody is editing at this moment does not even parse. This section is the other list — every scenario set and every AutoTrader profile a run can be started from, what each one declares, and what the newest run started from it did.",
+      "routes": [
+        "/api/v1/directory",
+        "/api/v1/directory/{file}"
+      ]
+    },
+    {
+      "name": "docs",
+      "title": "Reading the documentation from the API",
+      "summary": "You are holding a response and do not know what one of its fields means. The explanation exists and is written down — in a repository you may not have. Over three conversations on 2026-09-17 the meaning of a data origin, the gap categories and the difference between coverage and gaps were each explained by hand, in prose, to somebody who had no way to look them up. These routes replace that: the same documents, served by the same server that serves the data.",
+      "routes": [
+        "/api/v1/docs",
+        "/api/v1/docs/search",
+        "/api/v1/docs/{name}"
+      ]
+    },
+    {
+      "name": "errors",
+      "title": "What a refusal says",
+      "summary": "A status code alone tells you what you already have. One absence usually has several causes, and each needs a different thing from you — retry, re-authenticate, pick another run, or stop and report a defect. So every refusal names its **cause**, and there is no bare `not_found` anywhere in this API.",
+      "routes": []
+    },
+    {
+      "name": "execution-stats",
+      "title": "Execution stats",
+      "summary": "Trade history says what a run traded. It cannot say what it *tried* to trade: an order that was refused leaves no trade behind, so a run that sent ten orders and had six refused looks exactly like a run that sent four. This section counts the orders — one count for each way an order can start or end — one row per unit, and the run's summed total beside them.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/execution-stats"
+      ]
+    },
+    {
+      "name": "feed-stability",
+      "title": "Feed stability",
+      "summary": "A ratio cannot tell one long outage from forty short hiccups. Both produce the same share of stale ticks, and the two demand completely different reactions — one is a source that fell over for an hour, the other is a line that flickers. This section answers *when* and *how often*: every stretch in which a data source was observed to go stale, with its measured span, for the market data and for every signal source alike.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/feed-stability"
+      ]
+    },
+    {
+      "name": "gaps",
+      "title": "Gaps in the archive",
+      "summary": "Bars stop for several different reasons, and from a duration alone you cannot tell which. Two hours of nothing on a Sunday is a market that was shut; two hours of nothing on a Wednesday afternoon is collection that failed — or, in a venue's published history, an afternoon nobody traded. Present them alike and you will either raise an alarm every weekend or quietly miss real data loss. This route names every interruption in a symbol's archive, gives each one a **category**, and says **whose data** it lies in, so the difference is read off the answer instead of inferred from a number.",
+      "routes": [
+        "/api/v1/brokers/{broker}/symbols/{symbol}/gaps"
+      ]
+    },
+    {
+      "name": "indicator-series",
+      "title": "Indicator series — what a worker draws on a run's chart",
+      "summary": "A strategy decides on what its workers compute — an RSI, a set of Bollinger bands — and a chart that shows only the candles leaves a reader guessing what the strategy saw. An indicator series is one worker's outputs drawn the way every charting tool draws an indicator: one value per bar, on the candles or in a pane of its own under them, with its scale, its reference lines and a legend. The worker declares how its outputs are drawn; the run records the values; this document says what each field of a served series holds, so a client can draw it.",
+      "routes": [
+        "/api/v1/drawing-types"
+      ]
+    },
+    {
+      "name": "market-data",
+      "title": "Market data",
+      "summary": "A bar is a timestamp, four prices and two counts, and each can be read wrong. Is the stamp the period's open or its close? Is the price what actually traded, or the midpoint between two quotes nobody took? Does `v: 0.0` mean nothing traded, or that this feed carries no volume at all? Get one of those wrong and you have a plausible number that is wrong, and nothing in the rows will say so. These routes serve the archive this installation holds — which venues, which symbols, what span, the bars themselves and an indicator over them — and they put in their headers what the rows cannot carry.",
+      "routes": [
+        "/api/v1/brokers",
+        "/api/v1/brokers/{broker}/symbols",
+        "/api/v1/brokers/{broker}/symbols/{symbol}/bars",
+        "/api/v1/brokers/{broker}/symbols/{symbol}/coverage",
+        "/api/v1/brokers/{broker}/symbols/{symbol}/indicators/atr"
+      ]
+    },
+    {
+      "name": "nulls",
+      "title": "Why a field is null, and what to render instead",
+      "summary": "A null in this API has different causes, and they look identical in the response. Render them the same way and you will show \"0\" where the honest answer is \"we never measured this\", or show a gap where the figure genuinely does not exist. The causes:",
+      "routes": []
+    },
+    {
+      "name": "order-events",
+      "title": "Order events",
+      "summary": "[Order history](/api/v1/docs/order-history) keeps a row for each submission and one for every way an order ENDED. What happened in between is missing there: when the venue took the order, when a stop triggered, every cancel and modification that was asked for and how it was answered, an answer that never came and the asking that settled it. This stream keeps all of it — one line per step in an order's life, in the order the steps happened. A live session's stream also holds what the venue reported each time the session asked it, in a second list on the same counter.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/order-events"
+      ]
+    },
+    {
+      "name": "order-history",
+      "title": "Order history",
+      "summary": "[Trade history](/api/v1/docs/trade-history) shows what worked. It cannot show what was asked for and refused, what was asked for twice, or what the venue never answered — so a strategy that wanted twenty positions and was allowed three looks exactly like one that only ever wanted three. This section is the order log: a row when an order is placed and a row for the way it ended, including the endings that produced no trade.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/order-history"
+      ]
+    },
+    {
+      "name": "pending-orders",
+      "title": "Pending orders",
+      "summary": "An order does not become a position the moment the strategy sends it. It waits — in a backtest for a modelled delay, in a live session for the venue — and while it waits it can be refused, run out of time, or still be sitting there when the data ends. Trade history shows what came out of that queue, and nothing shows the queue itself. This section is the queue: how each order left it, how long the venue took to answer, and which orders were still resting at the end.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/pending-orders"
+      ]
+    },
+    {
+      "name": "portfolio",
+      "title": "Portfolio",
+      "summary": "A run ends and the question is what it did to the money. Rebuilding that from the trades means summing every fill and every fee yourself while keeping each account apart — and the mistake that cannot be undone further down is the easy one: two accounts added into a figure no account ever held. This section is the run's headline. One row per unit carrying that unit's whole projection, and one row per account currency folding those up without ever crossing a currency.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/portfolio"
+      ]
+    },
+    {
+      "name": "prices",
+      "title": "How a price is read",
+      "summary": "Two kinds of price reach you, and they need different handling. A price the venue quoted or traded is served as the decimal the venue wrote: `0.87957`. A price this server computed — a midpoint, a mark, a P&L, a quote it modelled — keeps every digit its arithmetic produced, such as `1.0800599999999999`, and is yours to round for display. Telling the two apart keeps a screen from showing digits that mean nothing, and keeps a renderer from rounding a figure that was exact.",
+      "routes": []
+    },
+    {
+      "name": "profiling",
+      "title": "Profiling",
+      "summary": "A slow run tells you only that it was slow. Without this section you know how long a backtest took and not which step of the event loop spent it, nor whether the market left enough time between ticks for the work to fit — so \"make it faster\" starts with a guess. This section is the event loop measured: where each unit's time went, how much time the market gave between ticks, and what a tick-processing budget dropped.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/profiling"
+      ]
+    },
+    {
+      "name": "recorded-streams",
+      "title": "A unit's recorded streams over time",
+      "summary": "A run's report shows how it ended; what it held and decided on the way there is recorded as it goes, one record at a time — a session's state frames, written once a minute and at every order, and, where its workers draw, each worker's indicator series, one value per closed bar. These two routes serve those records over time, per unit of a run: a timeline to draw the axis from, and a window to read the records of all its streams a page at a time. A finished run and a running session answer alike — the records the session is still writing are part of every answer.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/units/{unit_name}/recorded-streams",
+        "/api/v1/reports/runs/{run_id}/units/{unit_name}/recorded-streams/window"
+      ]
+    },
+    {
+      "name": "row-keys",
+      "title": "What makes one row unique",
+      "summary": "An unordered list of objects says nothing about its own identity. Key on the obvious field and two rows fold into one — silently, and in the direction that loses data. Both cases that prompted this are ones where the obvious field is wrong: a deployment row is one per deployment **and** account currency, and a booking period's running number restarts per bot, so two rows of one deployment can both be number 1.",
+      "routes": []
+    },
+    {
+      "name": "run-header",
+      "title": "The run header",
+      "summary": "Every run writes one record before it does anything else: what the run is, what it was started from, who started it and which code ran. It exists before the run has reported anything, so it answers for a run that is still going and for one that died before its first report. This document is the authoritative list of what a header holds — every key, what it means, and the label to show it under.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/header"
+      ]
+    },
+    {
+      "name": "run-kinds",
+      "title": "Which kind of run this is",
+      "summary": "Every record this API serves belongs to a run, and runs are not interchangeable. A backtest over archived ticks, a rehearsal against a live feed that places nothing, and a session trading real money all produce the same report sections — so a reader who treats them alike will present a rehearsal's figures as money that moved.",
+      "routes": []
+    },
+    {
+      "name": "run-summary",
+      "title": "Run summary",
+      "summary": "Every other report section answers its own question well, and none of them answers \"how did this run do\". Assembling that headline yourself means opening several sections and re-deriving the figures — and two consumers that re-derive the same KPI disagree about it, usually over a rate that cannot be averaged or a streak that spans two accounts. This section is the one object the run composes once from its own section aggregates: money-denominated figures per account currency, counts that have no currency run-wide.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/run-summary"
+      ]
+    },
+    {
+      "name": "runs",
+      "title": "The run index",
+      "summary": "Every report route is addressed by a run id, and a run id is a timestamp and a hash. Without an index you would be guessing at those, and you would have to open each run in turn to find out what it was, what it did and whether it even holds the section you want. This is that index: every recorded run, newest first, each row saying what the run was, which kind of run it was, what it produced — and, joined into the same request, what it did.",
+      "routes": [
+        "/api/v1/reports/runs"
+      ]
+    },
+    {
+      "name": "scenario-details",
+      "title": "Scenario details",
+      "summary": "A backtest is many scenarios, and the sections that report money only know the ones that produced some. A scenario refused before it ran has no portfolio row, no trades and no timings — read those sections alone and a scenario that was rejected looks exactly like one that was never configured. This section is the run's full scenario grid: one row per scenario the run attempted, failed ones included, saying what each one read, what it did, and why it stopped.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/scenario-details"
+      ]
+    },
+    {
+      "name": "server",
+      "title": "Asking the server about itself",
+      "summary": "Some questions are not about a run or a venue, and every one of them is expensive to guess at. Did this server restart since you last cached anything? Was your token accepted, or is nothing checking tokens at all — both of those answer `200`. Which timeframe names will the bar routes take? And a finding has just handed you a `check` id, which is a label nobody outside this API can read. Which picture goes beside the account you act for? And how full is the machine all of this runs on? These routes answer those, and the ones that only state the server's own declarations need no credentials to ask. What runs on that machine, and what each activity holds, is [activities](/api/v1/docs/activities).",
+      "routes": [
+        "/api/v1/caller",
+        "/api/v1/health",
+        "/api/v1/machine-resources",
+        "/api/v1/pictures",
+        "/api/v1/pictures/file",
+        "/api/v1/timeframes",
+        "/api/v1/validation-checks"
+      ]
+    },
+    {
+      "name": "signal",
+      "title": "Signal sources",
+      "summary": "Two runs can read the same external signal source over the same window and decide on completely different data. A hole in the series that one run never notices costs the other minutes of stale decisions, because the two ran with different staleness thresholds — and from the result alone that is invisible. This section says, per source, what the source *was* and what the strategy *actually decided on*.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/signal"
+      ]
+    },
+    {
+      "name": "state-frames",
+      "title": "How a running session stands",
+      "summary": "Every report section of a session is written when it ends, so while it runs, its equity, its open positions, its resting orders and what it last decided are on none of them — and a session that is running and one that died look the same from outside. A session records its state as it goes, a frame at a time. This route serves the latest frame of each unit of a run, how old it is, and whether the session is still recording: the check-in on a running session.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/state-frames/latest"
+      ]
+    },
+    {
+      "name": "sweeps",
+      "title": "Parameter sweeps",
+      "summary": "A sweep runs one strategy over many parameter combinations, and every combination is its own run. In the run index they are a crowd of sibling rows with nothing to say which search they belong to or which one won. These two routes answer exactly that: every sweep on record, and one sweep's combinations ranked by the objective the sweep itself declared.",
+      "routes": [
+        "/api/v1/sweeps",
+        "/api/v1/sweeps/{sweep_id}"
+      ]
+    },
+    {
+      "name": "trade-history",
+      "title": "Trade history",
+      "summary": "A run's result is one number, and one number cannot be questioned: it does not say which trade earned it, what the trade cost to hold, or how far the price ran against the position before it came back. This section is the run's blotter — one row per **closed** trade, with both ends of it, its costs itemised, its worst and best excursion while it was open, and the individual fills behind the entry and the exit.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/trade-history"
+      ]
+    },
+    {
+      "name": "venue-account",
+      "title": "Venue account",
+      "summary": "A live session keeps its own books — the orders it believes are resting, the balance it believes it holds — and the venue keeps the real ones. Each time the session asks the venue, the answer is one line on the [order events](/api/v1/docs/order-events) stream. This section reads those lines for you: what the venue held when the session began, what it held when the session ended, and whether the session's books and the venue's came apart in between.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/venue-account"
+      ]
+    },
+    {
+      "name": "venue-api-performance",
+      "title": "Venue API performance",
+      "summary": "A live session talks to its venue through the venue's REST API: it places and cancels orders, asks what they did, and reads its account. How fast and how reliably the venue answered decides how late a fill becomes known and whether a check reached the venue at all — and a slow venue looks, from the outside, like a quiet market. This section says how the venue's API answered one session, endpoint by endpoint.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/venue-api-performance"
+      ]
+    },
+    {
+      "name": "warnings-errors",
+      "title": "Warnings and errors",
+      "summary": "A run that ended is not the same as a run that went well. Without this section \"finished\" covers a clean backtest, one that logged forty errors and carried on, a session the operator stopped by hand and one that shut itself down in an emergency — and nothing else tells them apart. This section is the run's two notice channels, and the verdict the run was given.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/warnings-errors"
+      ]
+    },
+    {
+      "name": "worker-decision",
+      "title": "Workers and decisions",
+      "summary": "A run's results say what the strategy achieved and nothing about what it cost to get there: how many ticks reached the algorithm, how many decisions it made of them, and which of its workers spent the time. This section answers that, one row per unit, plus each worker's timings summed across the whole run.",
+      "routes": [
+        "/api/v1/reports/runs/{run_id}/worker-decision"
+      ]
+    }
+  ]
+}

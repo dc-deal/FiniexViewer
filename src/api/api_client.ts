@@ -10,6 +10,7 @@ import type { BrokerList, SymbolList } from '@/types/api/broker_types'
 import type { ServerHealth } from '@/types/api/health_types'
 import type { ApiBar, BarAnswer, CoverageResponse } from '@/types/api/bar_types'
 import type { CallerIdentity } from '@/types/api/caller_types'
+import type { DocsIndex, DocsSearch } from '@/types/api/docs_types'
 import type { ActivityList, MachineResources } from '@/types/api/machine_types'
 import type { SectionAbsence } from '@/types/api/absence_types'
 import type { ScenarioDetailsReport } from '@/types/api/scenario_types'
@@ -491,6 +492,12 @@ function raiseIfForbidden(error: unknown, surface: string): void {
   if (error.response?.status === 403) throw new SurfaceForbiddenError(surface)
 }
 
+/** A refusal said in the backend's own sentence, written for a person, rather than as a status code. */
+function raiseInTheirWords(error: unknown): void {
+  const sentence = axios.isAxiosError(error) ? (error.response?.data as { detail?: string } | undefined)?.detail : undefined
+  if (sentence) throw new Error(sentence)
+}
+
 /**
  * Booking periods of one run — the bookkeeping stretches it was divided into. Null when the run
  * carries no such artifact, which is every run from before the journal existed: nothing is
@@ -703,8 +710,39 @@ export async function getActivities(): Promise<ActivityList> {
     return response.data
   } catch (error) {
     raiseIfForbidden(error, 'machine')
-    const sentence = axios.isAxiosError(error) ? (error.response?.data as { detail?: string } | undefined)?.detail : undefined
-    if (sentence) throw new Error(sentence)
+    raiseInTheirWords(error)
+    throw error
+  }
+}
+
+/** Every document the server carries, with the routes each one describes (contract 22). */
+export async function getDocsIndex(): Promise<DocsIndex> {
+  const response = await http.get<DocsIndex>('/docs')
+  return response.data
+}
+
+/**
+ * One document in full, as markdown: the API's only answer that is not JSON. The response type stays
+ * unstated on purpose — stated as text, a refusal's body would arrive as text too and its sentence
+ * be lost, and markdown is handed over as the string it is either way.
+ */
+export async function getDocument(name: string): Promise<string> {
+  try {
+    const response = await http.get<string>(`/docs/${encodeURIComponent(name)}`)
+    return response.data
+  } catch (error) {
+    raiseInTheirWords(error)
+    throw error
+  }
+}
+
+/** The passages that best answer a question, best first. An empty question is refused, so never ask one. */
+export async function searchDocs(query: string): Promise<DocsSearch> {
+  try {
+    const response = await http.get<DocsSearch>('/docs/search', { params: { q: query } })
+    return response.data
+  } catch (error) {
+    raiseInTheirWords(error)
     throw error
   }
 }

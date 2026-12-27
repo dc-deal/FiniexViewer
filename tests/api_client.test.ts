@@ -56,6 +56,9 @@ import {
   onContractStamp,
   getRecordedStreams,
   getRecordedWindow,
+  getDocsIndex,
+  getDocument,
+  searchDocs,
 } from '@/api/api_client'
 import { ArtifactUnreadableError } from '@/api/artifact_unreadable_error'
 import { RunIdMismatchError } from '@/api/run_id_mismatch_error'
@@ -145,6 +148,28 @@ describe('api_client', () => {
       const result = await getTimeframes()
       expect(result).toEqual(['M1', 'M5', 'H1', 'D1'])
       expect(mockGet).toHaveBeenCalledWith('/timeframes')
+    })
+  })
+
+  /** The documentation (contract 22): the one answer that is markdown, and refusals said in its own words. */
+  describe('the served documentation', () => {
+    it('asks the index, one document by name, and a question', async () => {
+      mockGet.mockResolvedValue({ data: { key: ['name'], documents: [] } })
+      expect((await getDocsIndex()).key).toEqual(['name'])
+      expect(mockGet).toHaveBeenLastCalledWith('/docs')
+      mockGet.mockResolvedValue({ data: '# Nulls' })
+      expect(await getDocument('nulls')).toBe('# Nulls')
+      expect(mockGet).toHaveBeenLastCalledWith('/docs/nulls')
+      mockGet.mockResolvedValue({ data: { hits: [] } })
+      await searchDocs('expectancy')
+      expect(mockGet).toHaveBeenLastCalledWith('/docs/search', { params: { q: 'expectancy' } })
+    })
+
+    it('raises a refusal in the sentence the backend wrote', async () => {
+      mockGet.mockRejectedValue({ response: { status: 404, data: { error: 'document_not_found', detail: "No document 'nope' on this server" } } })
+      await expect(getDocument('nope')).rejects.toThrow("No document 'nope' on this server")
+      mockGet.mockRejectedValue({ response: { status: 400, data: { error: 'empty_query', detail: "'q' must not be empty" } } })
+      await expect(searchDocs('')).rejects.toThrow("'q' must not be empty")
     })
   })
 
