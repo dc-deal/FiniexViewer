@@ -136,7 +136,7 @@ One entry per spec in `e2e/`, saying what it proves that jsdom cannot. Look a sp
   for each pane, the group of the candles folded and still folded after a real reload.
 - `indicator_series.spec.ts` holds a worker's series on the run chart (contract 55), on the session
   FiniexTestingIDE produced to draw every kind of pane, its timeline, window, configuration and
-  bars captured: every series in the pane it names, below the volume's own in the order served, with
+  bars captured: every series in the pane it names, below the volume's and the underwater curve's own (its frames read 0 %, viewer#65) in the order served, with
   its line in that pane's legend; a worker's pane closed at its ✕ giving its room up, its group kept
   hidden above its series' switches across a real reload; a
   coarser timeframe drawing only its own series; a seam above a worker's pane kept by the pane's

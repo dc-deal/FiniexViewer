@@ -15,6 +15,12 @@ const SERIES = (fixture('recorded_window_series.json') as {
   indicator_series: { layer: string, pane: string, title: string, timeframe: string }[]
 }).indicator_series
 const OWN_PANES = [...new Set(SERIES.map(entry => entry.pane).filter(pane => pane !== 'price'))]
+// the framework's panes below the candles, in order: the volume's and the underwater curve's — the
+// session's frames read 0 %, an account at its peak throughout, so the curve stands at 0 (viewer#65)
+const FRAMEWORK = ['volume', 'underwater']
+// the first worker's pane among the panes top to bottom, and the seam above it among the seams
+const FIRST_OWN = 1 + FRAMEWORK.length
+const ABOVE_FIRST_OWN = FRAMEWORK.length
 
 function served(page: Page): Promise<{ hidden?: string[] } | undefined> {
   return page.evaluate(() => JSON.parse(localStorage.getItem('arrangement.v1') ?? '{}').panelViews?.['run-chart']?.layers?.served)
@@ -33,10 +39,10 @@ async function openSession(page: Page) {
 test('each worker’s series stands in the pane it names, with its line in that pane’s legend', async ({ page }) => {
   const chart = await openSession(page)
   // the candles, the volume's own pane, and one pane per name the series give, in the order served
-  await expect(chart).toHaveAttribute('data-panes', String(2 + OWN_PANES.length))
-  await expect(paneRows(chart)).toHaveCount(2 + OWN_PANES.length)
+  await expect(chart).toHaveAttribute('data-panes', String(1 + FRAMEWORK.length + OWN_PANES.length))
+  await expect(paneRows(chart)).toHaveCount(1 + FRAMEWORK.length + OWN_PANES.length)
   const legends = await chart.locator('[data-legend]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-legend')))
-  expect(legends).toEqual(['price', 'volume', ...OWN_PANES])
+  expect(legends).toEqual(['price', ...FRAMEWORK, ...OWN_PANES])
   for (const entry of SERIES) {
     const line = chart.locator(`[data-legend="${entry.pane}"] [data-series="${entry.layer}"]`)
     await expect(line).toContainText(`${entry.title} `)
@@ -52,7 +58,7 @@ test('a worker’s pane closed at its ✕ gives its room up, and is kept closed'
   const box = (await chart.locator(`[data-legend="${pane}"]`).boundingBox())!
   await page.mouse.move(box.x + 40, box.y + 30)
   await chart.locator(`.pane-controls[data-pane="${pane}"] [data-action="pane-close"]`).click()
-  await expect(chart).toHaveAttribute('data-panes', String(1 + OWN_PANES.length))
+  await expect(chart).toHaveAttribute('data-panes', String(FRAMEWORK.length + OWN_PANES.length))
   await expect(chart.locator(`[data-legend="${pane}"]`)).toHaveCount(0)
   const hidden = SERIES.filter(entry => entry.pane === pane).map(entry => entry.layer)
   // the pane's group, above its series' own switches: none of them is touched
@@ -71,7 +77,7 @@ test('a coarser timeframe draws only the series of its own timeframe', async ({ 
   const coarse = SERIES.filter(entry => entry.timeframe === 'M30')
   await expect(chart).toHaveAttribute('data-indicators', String(coarse.length))
   const panes = [...new Set(coarse.map(entry => entry.pane).filter(pane => pane !== 'price'))]
-  await expect(chart).toHaveAttribute('data-panes', String(2 + panes.length))
+  await expect(chart).toHaveAttribute('data-panes', String(1 + FRAMEWORK.length + panes.length))
 })
 
 /** A worker's pane is dragged and kept like the volume's, by the name the backend gave it. */
@@ -79,8 +85,8 @@ test('the seam above a worker’s pane dragged is kept by the pane’s name', as
   const chart = await openSession(page)
   const pane = OWN_PANES[0]!
   const before = await paneHeights(chart)
-  // the seams between the panes, top to bottom: the second stands above the first worker's pane
-  const seam = (await chart.locator('.candle-canvas table tr:has(> td[colspan="3"])').nth(1).boundingBox())!
+  // the seams between the panes, top to bottom: the one past the framework's stands above the first worker's pane
+  const seam = (await chart.locator('.candle-canvas table tr:has(> td[colspan="3"])').nth(ABOVE_FIRST_OWN).boundingBox())!
   const x = seam.x + seam.width / 2
   const y = seam.y + seam.height / 2
   await page.mouse.move(x, y)
@@ -90,10 +96,10 @@ test('the seam above a worker’s pane dragged is kept by the pane’s name', as
   await expect.poll(() => page.evaluate(() =>
     JSON.parse(localStorage.getItem('arrangement.v1') ?? '{}').panelViews?.['run-chart']?.panes)).toHaveProperty(pane)
   const after = await paneHeights(chart)
-  expect(after[2]!).toBeGreaterThan(before[2]! + 20)
+  expect(after[FIRST_OWN]!).toBeGreaterThan(before[FIRST_OWN]! + 20)
   await page.reload()
   await expect(chart).toHaveAttribute('data-indicators', String(SERIES.length))
-  await expect.poll(async () => (await paneHeights(chart))[2]!).toBeGreaterThan(before[2]! + 20)
+  await expect.poll(async () => (await paneHeights(chart))[FIRST_OWN]!).toBeGreaterThan(before[FIRST_OWN]! + 20)
 })
 
 /**
@@ -111,7 +117,7 @@ test('a worker’s pane given the whole height stacks the folded legends line by
     const rect = node.getBoundingClientRect()
     return { top: rect.top, bottom: rect.bottom }
   }))).sort((a, b) => a.top - b.top)
-  expect(boxes).toHaveLength(2 + OWN_PANES.length)
+  expect(boxes).toHaveLength(1 + FRAMEWORK.length + OWN_PANES.length)
   for (let index = 1; index < boxes.length; index++) expect(boxes[index]!.top).toBeGreaterThanOrEqual(boxes[index - 1]!.bottom - 1)
 })
 
@@ -135,7 +141,7 @@ test('the Layers panel lists each worker’s layer in its pane, and its switch h
   const layers = page.locator('[data-panel-kind="layers"]')
   await expect(layers.locator('[data-layer="worker:rsi_fast"]')).toBeVisible()
   const groups = await layers.locator('[data-pane-group]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-pane-group')))
-  expect(groups).toEqual(['price', 'volume', ...OWN_PANES])
+  expect(groups).toEqual(['price', ...FRAMEWORK, ...OWN_PANES])
   // the candles' pane holds the framework's layers and two workers': the two sources named, a worker
   // drawing one layer there standing as its row alone
   await expect(layers.locator('[data-pane-group="price"] .source-heading')).toHaveCount(2)
@@ -147,9 +153,9 @@ test('the Layers panel lists each worker’s layer in its pane, and its switch h
   await expect(chart).toHaveAttribute('data-indicators', String(SERIES.length))
   await layers.locator('[data-layer="worker:rsi_fast"] [data-action="show"]').click()
   await expect(chart).toHaveAttribute('data-indicators', String(SERIES.length - 1))
-  await expect(chart).toHaveAttribute('data-panes', String(1 + OWN_PANES.length))
+  await expect(chart).toHaveAttribute('data-panes', String(FRAMEWORK.length + OWN_PANES.length))
   await layers.locator('[data-layer="worker:rsi_fast"] [data-action="show"]').click()
-  await expect(chart).toHaveAttribute('data-panes', String(2 + OWN_PANES.length))
+  await expect(chart).toHaveAttribute('data-panes', String(1 + FRAMEWORK.length + OWN_PANES.length))
 })
 
 /**
@@ -190,11 +196,11 @@ test('the volume moved into the candles’ pane and back keeps the workers’ pa
   const volume = page.locator('[data-panel-kind="layers"] [data-layer="volume"]')
   await volume.locator('[data-action="open"]').click()
   await volume.locator('[data-action="option"]').click()
-  await expect(chart).toHaveAttribute('data-panes', String(1 + OWN_PANES.length))
-  await expect.poll(() => legendOrder(chart)).toEqual(['price', ...OWN_PANES])
+  await expect(chart).toHaveAttribute('data-panes', String(FRAMEWORK.length + OWN_PANES.length))
+  await expect.poll(() => legendOrder(chart)).toEqual(['price', ...FRAMEWORK.filter(pane => pane !== 'volume'), ...OWN_PANES])
   await volume.locator('[data-action="option"]').click()
-  await expect(chart).toHaveAttribute('data-panes', String(2 + OWN_PANES.length))
-  await expect.poll(() => legendOrder(chart)).toEqual(['price', 'volume', ...OWN_PANES])
+  await expect(chart).toHaveAttribute('data-panes', String(1 + FRAMEWORK.length + OWN_PANES.length))
+  await expect.poll(() => legendOrder(chart)).toEqual(['price', ...FRAMEWORK, ...OWN_PANES])
   await expect(chart).toHaveAttribute('data-indicators', String(SERIES.length))
 })
 
@@ -218,24 +224,24 @@ test('a worker’s pane dragged small and big, hidden and shown, comes back at t
   const lever = page.locator(`[data-panel-kind="layers"] [data-pane-group="${pane}"] [data-action="show-pane"]`)
   await expect(lever).toBeVisible()
   const frame = (await chart.boundingBox())!
-  const before = (await paneHeights(chart))[2]!
+  const before = (await paneHeights(chart))[FIRST_OWN]!
   // the seam above the first worker's pane, down as far as it goes: the pane at its least. A seam
-  // shares the height of the two panes beside it, so up as far as it goes takes the volume's too
-  await drag(1, 600)
-  const small = (await paneHeights(chart))[2]!
+  // shares the height of the two panes beside it, so up as far as it goes takes the curve's too
+  await drag(ABOVE_FIRST_OWN, 600)
+  const small = (await paneHeights(chart))[FIRST_OWN]!
   expect(small).toBeLessThan(before)
-  await drag(1, -600)
-  const large = (await paneHeights(chart))[2]!
+  await drag(ABOVE_FIRST_OWN, -600)
+  const large = (await paneHeights(chart))[FIRST_OWN]!
   expect(large).toBeGreaterThan(before)
   await expect.poll(() => page.evaluate(name =>
     JSON.parse(localStorage.getItem('arrangement.v1') ?? '{}').panelViews?.['run-chart']?.panes?.[name], pane)).toBeDefined()
   // closed at its ✕ on the chart and shown again from the Layers panel: back at the height dragged
   await paneControl(page, chart, pane, 'pane-close')
-  await expect(chart).toHaveAttribute('data-panes', String(1 + OWN_PANES.length))
+  await expect(chart).toHaveAttribute('data-panes', String(FRAMEWORK.length + OWN_PANES.length))
   await lever.click()
-  await expect(chart).toHaveAttribute('data-panes', String(2 + OWN_PANES.length))
+  await expect(chart).toHaveAttribute('data-panes', String(1 + FRAMEWORK.length + OWN_PANES.length))
   expect((await chart.boundingBox())!.height).toBeCloseTo(frame.height, 0)
-  await expect.poll(async () => Math.abs((await paneHeights(chart))[2]! - large)).toBeLessThanOrEqual(3)
+  await expect.poll(async () => Math.abs((await paneHeights(chart))[FIRST_OWN]! - large)).toBeLessThanOrEqual(3)
 })
 
 /**

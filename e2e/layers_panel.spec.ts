@@ -91,7 +91,7 @@ test('the layers stand in a group for each pane, folded and kept so across a rel
   await expect(again.locator('[data-layer="volume"]')).toBeVisible()
 })
 
-/** Dragged by its grip (operator, 2026-10-28), and never behind the candles and the volume. */
+/** Dragged by its grip (operator, 2026-10-28), and never behind the candles, the volume and the underwater curve. */
 test('a layer is dragged in front of another by its grip, and never past the fixed ones', async ({ page }) => {
   await page.setViewportSize({ width: 2400, height: 900 })
   await openWith(page, '/', { run: FIXTURE_RUN, units: ['EURGBP_refusals_01'] })
@@ -99,12 +99,13 @@ test('a layer is dragged in front of another by its grip, and never past the fix
   const layers = page.locator('[data-panel-kind="layers"]')
   const order = (): Promise<string> => layers.locator('[data-layer]')
     .evaluateAll(rows => rows.map(row => row.getAttribute('data-layer')).join(','))
-  // the front three and the two fixed at the back — what a drag moves, whatever stands between them
-  await expect.poll(order).toMatch(/^trades,entry-exit,levels,.*,candles,volume$/)
+  // the front three and the three fixed at the back — what a drag moves, whatever stands between them;
+  // the underwater curve is listed in its pane's group, after the volume's (viewer#65)
+  await expect.poll(order).toMatch(/^trades,entry-exit,levels,.*,candles,volume,underwater$/)
 
   await layers.locator('[data-layer="levels"] .layer-grip')
     .dragTo(layers.locator('[data-layer="trades"] .layer-row'), { targetPosition: { x: 20, y: 2 } })
-  await expect.poll(order).toMatch(/^levels,trades,entry-exit,.*,candles,volume$/)
+  await expect.poll(order).toMatch(/^levels,trades,entry-exit,.*,candles,volume,underwater$/)
   const dragged = await order()
 
   await layers.locator('[data-layer="trades"] .layer-grip')
