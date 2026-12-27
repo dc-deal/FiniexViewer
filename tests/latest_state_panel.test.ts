@@ -139,6 +139,24 @@ describe('LatestStatePanel', () => {
   })
 
   /**
+   * Two drawdowns, two questions: the account below its per-tick peak, the underwater pane's figure,
+   * beside the circuit breaker's own reading. A frame recorded before contract 67 has no such field.
+   */
+  it('says the account\'s drawdown below its peak beside the breaker\'s, where the frame carries it', () => {
+    const shown = mountPanel(answer(endedFixture, {}, { account_drawdown_pct: 0.0044, safety_drawdown_pct: 0.5 })).text()
+    // `Breaker drawdown` is lower case after its first word, so the capital names the account's row
+    expect(shown).toContain('Drawdown')
+    expect(shown).toContain('0.0044%')
+    expect(shown).toContain('Breaker drawdown')
+    expect(shown).toContain('0.50%')
+    const older = structuredClone(endedFixture) as unknown as StateFramesLatest
+    delete (older.units[0]!.frame as Partial<StateFrame>).account_drawdown_pct
+    const text = mountPanel(older).text()
+    expect(text).toContain('Breaker drawdown')
+    expect(text).not.toContain('Drawdown')
+  })
+
+  /**
    * An account that is not spot holds its one balance, and its frames say `"balances": null` —
    * measured 2026-11-13 on an MT5 session, whose Latest state then failed to draw at all.
    */

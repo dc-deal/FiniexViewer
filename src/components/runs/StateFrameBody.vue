@@ -72,6 +72,10 @@ function accountOf(frame: StateFrame): Figure[] {
     value: frame.last_price === null ? t('no price yet') : `${priceOf(frame.last_price)} ${frame.symbol}`,
     title: t('The mid the account is valued at'),
   })
+  // the account below its per-tick peak, the underwater pane's figure (contract 67): a frame recorded
+  // before it carries no such field, so absent reads as null and leaves the row out
+  const drawdown = frame.account_drawdown_pct ?? null
+  if (drawdown !== null) figures.push({ label: t('Drawdown'), value: percentFigure(drawdown) })
   if (frame.safety_drawdown_pct !== null) {
     figures.push({ label: t('Breaker drawdown'), value: percentFigure(frame.safety_drawdown_pct) })
   }

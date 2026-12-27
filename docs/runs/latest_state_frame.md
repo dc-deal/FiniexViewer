@@ -52,6 +52,10 @@ Resting orders none
   to eight decimals while a run still running has no broker report. Holdings go to eight decimals, dropping
   the float noise a computed figure carries. Worker and decision outputs appear under the
   strategy's own keys, to four decimals.
+- **Two drawdowns, two questions.** *Drawdown* is how far the account stands below its per-tick
+  peak (`account_drawdown_pct`, contract 67), the figure the run chart's underwater pane draws;
+  *Breaker drawdown* is the circuit breaker's reading against its own baseline
+  (`safety_drawdown_pct`). Never subtracted. A frame recorded before contract 67 has no *Drawdown*.
 - **Positions and resting orders** are the rows the portfolio and the pending orders serve. A
   resting order's `entry_price` is its limit or its trigger; a stop-limit's fill limit is said
   beside it.
