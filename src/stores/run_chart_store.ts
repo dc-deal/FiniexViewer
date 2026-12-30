@@ -14,7 +14,7 @@ import {
 import { BARS_PER_BATCH, useBarLoader } from '@/composables/use_bar_loader'
 import type { BarEdge } from '@/composables/use_bar_loader'
 import { drawsOn } from '@/components/indicator_drawing'
-import { framePaneOf, frameworkGroupsOf, hiddenByGroup, workerGroupsOf } from '@/layer_groups'
+import { frameworkGroupsOf, hiddenByGroup, workerGroupsOf } from '@/layer_groups'
 import { arrangeLayers } from '@/layer_registry'
 import { useArrangementStore } from '@/stores/arrangement_store'
 import { toChartBars } from '@/stores/bars_store'
@@ -315,7 +315,7 @@ export const useRunChartStore = defineStore('runChart', () => {
 
   /** A layer of ours drawn: its own switch on, and no group of it hidden — its pane, the framework's in it. */
   function visible(state: LayerState): boolean {
-    return state.shown && !hiddenByGroup(groupsHidden.value, frameworkGroupsOf(framePaneOf(state.id, state.option)))
+    return state.shown && !hiddenByGroup(groupsHidden.value, frameworkGroupsOf(state.id, state.option))
   }
 
   /**

@@ -12,10 +12,38 @@ import type { ChartLayerId } from '@/types/chart_drawing_types'
  *
  * - `pane:<pane>` — a pane and everything drawn in it;
  * - `framework:<pane>` — the layers the viewer draws from the record routes, in that pane;
+ * - `topic:<topic>` — one topic of the framework's layers on the candles (operator, 2026-12-30);
  * - `workers:<pane>` — the workers' series in that pane;
  * - `worker:<pane>|<instance>` — one worker's series in that pane, where it draws more than one.
  */
-export type LayerGroupKey = `pane:${string}` | `framework:${string}` | `workers:${string}` | `worker:${string}`
+export type LayerGroupKey = `pane:${string}` | `framework:${string}` | `topic:${LayerTopic}` | `workers:${string}` | `worker:${string}`
+
+/** What the framework's layers on the candles are about, in the order the Layers panel lists them. */
+export const LAYER_TOPICS = ['trading', 'account', 'price'] as const
+export type LayerTopic = typeof LAYER_TOPICS[number]
+
+/** The topic of each layer of ours: what was traded, how the account stood, and the market itself. */
+const TOPIC_OF: Record<ChartLayerId, LayerTopic> = {
+  'trades': 'trading',
+  'entry-exit': 'trading',
+  'levels': 'trading',
+  'resting-orders': 'trading',
+  'refusals': 'trading',
+  'state-frame': 'account',
+  'periods': 'account',
+  'drawdown-periods': 'account',
+  'underwater': 'account',
+  'candles': 'price',
+  'volume': 'price',
+}
+
+export function topicOf(id: ChartLayerId): LayerTopic {
+  return TOPIC_OF[id]
+}
+
+export function topicGroup(topic: LayerTopic): LayerGroupKey {
+  return `topic:${topic}`
+}
 
 export function paneGroup(pane: string): LayerGroupKey {
   return `pane:${pane}`
@@ -31,7 +59,8 @@ export function workerGroup(pane: string, instance: string): LayerGroupKey {
 
 /** Whether a stored key has a group's form — what is read back is checked by it. */
 export function isLayerGroupKey(value: unknown): value is LayerGroupKey {
-  return typeof value === 'string' && /^(pane|framework|workers|worker):\S{1,200}$/.test(value)
+  if (typeof value !== 'string') return false
+  return /^(pane|framework|workers|worker):\S{1,200}$/.test(value) || LAYER_TOPICS.some(topic => value === topicGroup(topic))
 }
 
 /**
@@ -51,9 +80,13 @@ export function instanceOf(layer: string): string {
   return layer.split(':')[1] ?? layer
 }
 
-/** The groups a layer of ours belongs to: its pane, and the framework's layers in it. */
-export function frameworkGroupsOf(pane: string): LayerGroupKey[] {
-  return [paneGroup(pane), sourceGroup(pane, 'framework')]
+/**
+ * The groups a layer of ours belongs to: its pane, the framework's layers in it, and on the candles
+ * its topic. A pane of its own holds one layer, so it needs no topic there.
+ */
+export function frameworkGroupsOf(id: ChartLayerId, option: boolean | null | undefined): LayerGroupKey[] {
+  const pane = framePaneOf(id, option)
+  return [paneGroup(pane), sourceGroup(pane, 'framework'), ...(pane === 'price' ? [topicGroup(topicOf(id))] : [])]
 }
 
 /** The groups a worker's series belongs to: its pane, the workers' in it, and its worker's own. */

@@ -30,7 +30,7 @@ Run chart · ETHUSD_aug_sep
   off, the volume stands in the group of the candles, behind them — and the underwater curve's
   (viewer#65), whose row opens onto its pane's look alone. A group's heading is an uppercase
   label that folds it away; the fold is kept with the panel's view (`layers-pane-price`,
-  `layers-pane-volume`, `layers-pane-underwater`). Each group is a list of its own, so a layer is dragged within its pane only.
+  `layers-pane-volume`, `layers-pane-underwater`). Each group is a list of its own, so a layer is dragged within its pane, and on the candles within its topic.
   Below the pane, a group for each source of a layer waits for testingide#379's layers. The tree is
   agreed with FiniexTestingIDE as a direction (2026-11-12, #379's section *Grouping the layers*):
   pane, then source — *framework* (ours, from the record routes), the algo, a worker instance — then
@@ -40,6 +40,14 @@ Run chart · ETHUSD_aug_sep
   order and opacity are kept by it; no `:` in a name, a `title` beside it for the words on screen. One
   level of names for now: a `/` is kept for a group level later (`entries/long`). An *Indicator series*
   entry is one layer, its plots switched together.
+- **The candles' pane by topic** (operator, 2026-12-30): *Trading* — trades, entry–exit line, levels,
+  resting orders, refused orders — open from the start; *Account* — state frame, booking periods,
+  drawdown periods — and *Price* — candles, volume — folded until a
+  reader opens them (`layers-topic-…`). Each has its eye (`topic:<topic>`), and a layer is dragged
+  within its topic only: its list deals out anew the places it holds among all layers. An option that
+  brings a layer onto the candles opens its topic, so the row just clicked stays in sight.
+- **A shown layer with nothing to draw is grey as a whole**, its lever included, and its name's card
+  says why: the word beside it does not fit a narrow panel.
 - **The workers apart from the framework, folded and hidden whole** (operator, 2026-11-13:
   *"kann ich gruppe ausblenden komplett?"*). Where a pane holds the framework's layers and workers'
   too, the workers stand under a heading of their own, *Workers*, and the framework's under theirs.

@@ -25,9 +25,21 @@ import runsList from './fixtures/runs_list.json'
  */
 let mounted: VueWrapper | null = null
 
+/** The panel under the dock's host, which is what keeps its folds. */
+const Hosted = defineComponent({
+  setup() {
+    providePanelView('layers')
+    return () => h(LayersView)
+  },
+})
+
+/** The topics folded from the start, opened: most cases are about the rows, not about their folds. */
+const TOPICS_OPEN = { 'layers-topic-account': true, 'layers-topic-price': true }
+
 function mountOn(chart: string | null): VueWrapper {
   useDockStore().lastChart = chart
-  mounted = mount(LayersView)
+  useArrangementStore().setPanelView('layers', { expanded: TOPICS_OPEN })
+  mounted = mount(Hosted)
   return mounted
 }
 
@@ -53,7 +65,7 @@ describe('LayersView', () => {
   it('lists the chart\'s layers front first, the candles behind the drawings and the volume behind them, under the chart\'s name', () => {
     const wrapper = mountOn('run-chart')
     expect(order(wrapper)).toEqual([
-      'trades', 'entry-exit', 'levels', 'resting-orders', 'state-frame', 'refusals', 'periods', 'drawdown-periods', 'candles', 'volume',
+      'trades', 'entry-exit', 'levels', 'resting-orders', 'refusals', 'state-frame', 'periods', 'drawdown-periods', 'candles', 'volume',
       'underwater',
     ])
     expect(wrapper.find('.fixed').text()).toContain('Candles')
@@ -77,25 +89,60 @@ describe('LayersView', () => {
     await row(wrapper, 'volume').find('[data-action="option"]').trigger('click')
     expect(groups()).toEqual(['price', 'underwater'])
     expect(order(wrapper).slice(-3)).toEqual(['candles', 'volume', 'underwater'])
+    // into a topic that was folded as well: it opens, or the row just clicked would vanish
+    await row(wrapper, 'volume').find('[data-action="option"]').trigger('click')
+    await wrapper.find('[data-topic="price"] [data-action="fold-topic"]').trigger('click')
+    await row(wrapper, 'volume').find('[data-action="option"]').trigger('click')
+    expect(row(wrapper, 'volume').exists()).toBe(true)
+  })
+
+  /**
+   * The candles' pane by topic (operator, 2026-12-30): what was traded open, the rest folded until a
+   * reader opens it, each with an eye of its own above its layers' switches.
+   */
+  it('sorts the layers on the candles by topic, the trading ones open and the others folded', async () => {
+    useDockStore().lastChart = 'run-chart'
+    const wrapper = mounted = mount(Hosted)
+    const topic = (name: string) => wrapper.find(`[data-topic="${name}"]`)
+    const fold = (name: string) => topic(name).find('[data-action="fold-topic"]')
+    expect(wrapper.findAll('[data-topic]').map(entry => entry.attributes('data-topic'))).toEqual(['trading', 'account', 'price'])
+    expect(['trading', 'account', 'price'].map(name => fold(name).attributes('aria-expanded'))).toEqual(['true', 'false', 'false'])
+    expect(row(wrapper, 'trades').exists()).toBe(true)
+    expect(row(wrapper, 'candles').exists()).toBe(false)
+    await fold('account').trigger('click')
+    expect(topic('account').findAll('[data-layer]').map(entry => entry.attributes('data-layer'))).toEqual(['state-frame', 'periods', 'drawdown-periods'])
+    expect(useArrangementStore().panelViews['layers']?.expanded).toEqual({ 'layers-topic-account': true })
+
+    await topic('account').find('[data-action="show-topic"]').trigger('click')
+    expect(row(wrapper, 'periods').attributes()).toMatchObject({ 'data-muted': 'true', 'data-shown': 'true' })
+    expect(row(wrapper, 'trades').attributes('data-muted')).toBe('false')
+    const drawn = useRunChartStore().layers
+    expect(drawn.filter(layer => layer.hidden).map(layer => layer.id).sort()).toEqual(['drawdown-periods', 'periods', 'state-frame'])
+  })
+
+  /** A drag deals out anew the places its own list holds; every layer of another topic keeps its own. */
+  it('moves a layer within its topic and leaves the others where they stand', async () => {
+    const wrapper = mountOn('run-chart')
+    const list = wrapper.findAllComponents({ name: 'VueDraggable' })
+      .find(entry => (entry.props('modelValue') as { id: string }[])[0]?.id === 'trades')!
+    const front = list.props('modelValue') as { id: string }[]
+    list.vm.$emit('update:modelValue', [front[4], ...front.slice(0, 4)])
+    await wrapper.vm.$nextTick()
+    // back to front, as the chart draws them: the state frame keeps its place among the refusals' old neighbours
+    const ids = useRunChartStore().layers.map(layer => layer.id)
+    expect(ids.slice(-6)).toEqual(['resting-orders', 'state-frame', 'levels', 'entry-exit', 'trades', 'refusals'])
   })
 
   /** A pane's layers fold away together, and the fold is kept with the panel's view, as a list's is. */
   it('folds the layers of a pane away, and keeps the fold with the view of the panel', async () => {
-    useDockStore().lastChart = 'run-chart'
-    const Host = defineComponent({
-      setup() {
-        providePanelView('layers')
-        return () => h(LayersView)
-      },
-    })
-    mounted = mount(Host)
+    mounted = mountOn('run-chart')
     const heading = mounted.find('[data-pane-group="price"] [data-action="fold-pane"]')
     expect(heading.attributes('aria-expanded')).toBe('true')
     await heading.trigger('click')
     expect(mounted.find('[data-layer="trades"]').exists()).toBe(false)
     expect(mounted.find('[data-pane-group="price"] [data-action="fold-pane"]').attributes('aria-expanded')).toBe('false')
     expect(mounted.find('[data-layer="volume"]').exists()).toBe(true)
-    expect(useArrangementStore().panelViews['layers']?.expanded).toEqual({ 'layers-pane-price': false })
+    expect(useArrangementStore().panelViews['layers']?.expanded).toEqual({ ...TOPICS_OPEN, 'layers-pane-price': false })
   })
 
   /**
@@ -196,6 +243,9 @@ describe('LayersView', () => {
     const wrapper = mountOn('run-chart')
     const summary = row(wrapper, 'levels').find('.layer-summary')
     expect(summary.text()).toBe('pick a position')
+    // and grey, its lever with it: the word does not fit a narrow panel (operator, 2026-12-30)
+    expect(row(wrapper, 'levels').attributes('data-empty')).toBe('true')
+    expect(row(wrapper, 'candles').attributes('data-empty')).toBe('false')
     expect(row(wrapper, 'trades').find('.layer-summary').text()).toBe('none in view')
     expect(row(wrapper, 'state-frame').find('.layer-summary').text()).toBe('no frame on show')
     // no frame read — a backtest's are not served — and the curve gives its pane up
@@ -276,15 +326,7 @@ describe('LayersView', () => {
       // the chart's store first: it lets go of the series while no chart is on show, as it should
       useRunChartStore()
       useIndicatorSeriesStore().series = series
-      useDockStore().lastChart = 'run-chart'
-      const Host = defineComponent({
-        setup() {
-          providePanelView('layers')
-          return () => h(LayersView)
-        },
-      })
-      mounted = mount(Host)
-      return mounted
+      return mountOn('run-chart')
     }
 
     /**
@@ -300,7 +342,7 @@ describe('LayersView', () => {
       // the candles' pane: the framework's layers and the workers', each worker drawing one layer
       // there and standing as its row alone
       const price = wrapper.find('[data-pane-group="price"]')
-      expect(price.findAll('.source-heading').map(heading => heading.attributes('data-source'))).toEqual(['framework', 'workers'])
+      expect(price.findAll('[data-source]').map(heading => heading.attributes('data-source'))).toEqual(['framework', 'workers'])
       // a pane of one worker's: no source named
       expect(wrapper.find(`[data-pane-group="${own[0]}"] .source-heading`).exists()).toBe(false)
       const rsi = SERIES.find(entry => entry.layer === 'worker:rsi_fast')!
@@ -308,7 +350,7 @@ describe('LayersView', () => {
       expect(row(wrapper, 'worker:rsi_fast').find('.layer-title').text()).toBe(`RSI ${rsi.inputs['period']}`)
       expect(row(wrapper, 'worker:rsi_fast').find('.layer-timeframe').text()).toBe(rsi.timeframe)
       // each level one step in, along its guide (operator, 2026-11-14): a row of the candles' framework
-      // and workers stands two groups deep, a row of a worker's own pane one
+      // stands three groups deep under its topic, one of its workers two, a row of a worker's own pane one
       const depth = (layer: string): number => {
         let count = 0
         for (let node = row(wrapper, layer).element.parentElement; node; node = node.parentElement) {
@@ -316,7 +358,7 @@ describe('LayersView', () => {
         }
         return count
       }
-      expect(depth('candles')).toBe(2)
+      expect(depth('candles')).toBe(3)
       expect(depth(SERIES.find(entry => entry.pane === 'price')!.layer)).toBe(2)
       expect(depth('worker:rsi_fast')).toBe(1)
       // never moved: no grip
@@ -380,7 +422,7 @@ describe('LayersView', () => {
       expect(row(wrapper, onCandles).exists()).toBe(false)
       expect(row(wrapper, 'candles').exists()).toBe(true)
       // the workers of the candles' pane are the same in every run: their fold is kept for all
-      expect(useArrangementStore().panelViews['layers']?.expanded).toEqual({ 'layers-workers-price': false })
+      expect(useArrangementStore().panelViews['layers']?.expanded).toEqual({ ...TOPICS_OPEN, 'layers-workers-price': false })
       await wrapper.find('[data-pane-group="price"] [data-action="fold-workers"]').trigger('click')
       expect(row(wrapper, onCandles).exists()).toBe(true)
     })

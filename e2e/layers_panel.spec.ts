@@ -1,6 +1,6 @@
 import { test, expect } from './cdp_fixture'
 import { mockApi, FIXTURE_RUN } from './api_mock'
-import { openWith } from './arrangement_seed'
+import { openTopics, openWith } from './arrangement_seed'
 import { paneRows } from './pane_rows'
 
 /**
@@ -81,6 +81,10 @@ test('the layers stand in a group for each pane, folded and kept so across a rel
   await openWith(page, '/', { run: FIXTURE_RUN, units: ['EURGBP_refusals_01'] })
   await page.locator('[data-quick-bar="run-chart"] [data-action="layers"]').click()
   const layers = page.locator('[data-panel-kind="layers"]')
+  // the topics of the candles' pane: trading open, the others folded until a reader opens them
+  await expect(layers.locator('[data-topic="trading"] [data-layer="trades"]')).toBeVisible()
+  await expect(layers.locator('[data-layer="candles"]')).toHaveCount(0)
+  await openTopics(page)
   await expect(layers.locator('[data-pane-group="price"] [data-layer="candles"]')).toBeVisible()
   await expect(layers.locator('[data-pane-group="volume"] [data-layer="volume"]')).toBeVisible()
   await layers.locator('[data-pane-group="price"] [data-action="fold-pane"]').click()
@@ -99,6 +103,7 @@ test('a layer is dragged in front of another by its grip, and never past the fix
   const layers = page.locator('[data-panel-kind="layers"]')
   const order = (): Promise<string> => layers.locator('[data-layer]')
     .evaluateAll(rows => rows.map(row => row.getAttribute('data-layer')).join(','))
+  await openTopics(page)
   // the front three and the three fixed at the back — what a drag moves, whatever stands between them;
   // the underwater curve is listed in its pane's group, after the volume's (viewer#65)
   await expect.poll(order).toMatch(/^trades,entry-exit,levels,.*,candles,volume,underwater$/)

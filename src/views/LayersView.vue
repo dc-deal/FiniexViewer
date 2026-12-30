@@ -15,8 +15,10 @@ import VisibilityEye from '@/components/VisibilityEye.vue'
 import type { PlotSample } from '@/components/indicator_drawing'
 import { useChartLayers } from '@/composables/use_chart_layers'
 import { useViewExpanded, useViewRows } from '@/composables/use_panel_view'
-import { framePaneOf, frameworkGroupsOf, hiddenByGroup, instanceOf, paneGroup, sourceGroup, workerGroup } from '@/layer_groups'
-import type { LayerGroupKey } from '@/layer_groups'
+import {
+  LAYER_TOPICS, framePaneOf, frameworkGroupsOf, hiddenByGroup, instanceOf, paneGroup, sourceGroup, topicGroup, topicOf, workerGroup,
+} from '@/layer_groups'
+import type { LayerGroupKey, LayerTopic } from '@/layer_groups'
 import { layerDefinition } from '@/layer_registry'
 import { panelKind } from '@/panel_kinds'
 import { useDockStore } from '@/stores/dock_store'
@@ -132,6 +134,33 @@ function paneOf(row: LayerState): ChartPaneId {
   return framePaneOf(row.id, row.option)
 }
 
+/** Each topic's name, as a heading above its layers on the candles. */
+const TOPIC_TITLES: Record<LayerTopic, string> = { trading: t('Trading'), account: t('Account'), price: t('Price') }
+
+/** The layers under one heading of a pane, or a pane's own few under none. */
+interface RowGroup {
+  topic: LayerTopic | null
+  rows: LayerState[]
+}
+
+/**
+ * The candles' pane holds most of our layers, so they stand by topic, what was traded first
+ * (operator, 2026-12-30); a pane of its own holds one, which needs no heading.
+ */
+function partsOf(pane: string, layers: LayerState[]): RowGroup[] {
+  if (pane !== 'price') return [{ topic: null, rows: layers }]
+  return LAYER_TOPICS
+    .map(topic => ({ topic, rows: layers.filter(row => topicOf(row.id) === topic) }))
+    .filter(part => part.rows.length > 0)
+}
+
+/** Whether each topic stands open: what is reached for most from the start, the others on a click. */
+const topicFolds: Record<LayerTopic, { value: boolean }> = {
+  trading: useViewExpanded('layers-topic-trading', true),
+  account: useViewExpanded('layers-topic-account', false),
+  price: useViewExpanded('layers-topic-price', false),
+}
+
 /**
  * The layers grouped by the pane they are drawn in, top to bottom (operator, 2026-11-12), the way
  * TradingView's object tree is: the list grows, and a pane's layers fold away together. A pane with
@@ -155,6 +184,7 @@ const groups = computed(() => {
     .filter(group => group.rows.length || group.workers.length)
     .map(group => ({
       ...group,
+      parts: partsOf(group.pane, group.rows),
       // the workers under a heading of their own where they stand beside the framework's layers, and
       // the framework's under theirs; a line of its own only for a group (operator, 2026-11-14)
       workersHeading: group.rows.length > 0 && group.workers.length > 0,
@@ -175,9 +205,9 @@ function toggleGroup(key: LayerGroupKey): void {
   showGroup(key, !groupShown(key))
 }
 
-/** A row of ours hidden by a group it belongs to — its pane, the framework's in it — whatever its switch says. */
+/** A row of ours hidden by a group it belongs to — its pane, the framework's in it, its topic — whatever its switch says. */
 function rowMuted(row: LayerState): boolean {
-  return hiddenByGroup(groupsHidden.value, frameworkGroupsOf(paneOf(row)))
+  return hiddenByGroup(groupsHidden.value, frameworkGroupsOf(row.id, row.option))
 }
 
 /**
@@ -248,15 +278,24 @@ function toggleFold(pane: string): void {
 }
 
 /**
- * What a drag leaves behind in one pane's group, written back as the movable layers' order — the one
- * way to move a layer (operator, 2026-10-28), through the package the run bundle's column already
- * sorts its sections with. Each group is a list of its own, so a layer is moved within its pane only.
+ * What a drag leaves behind in one list, written back as the movable layers' order — the one way to
+ * move a layer (operator, 2026-10-28), through the package the run bundle's column already sorts its
+ * sections with. Each topic and each pane is a list of its own, so a layer is moved within it only:
+ * the places its list holds among all layers are dealt out anew, every other layer keeps its own.
  * The fixed ones, the candles and the volume, are shown, hidden and fainter like the rest, and never
  * moved.
  */
-function reorderIn(pane: string, next: LayerState[]): void {
-  const all = groups.value.flatMap(group => group.pane === pane ? next : group.rows)
+function reorderIn(before: LayerState[], next: LayerState[]): void {
+  const moved = new Set(before.map(row => row.id))
+  const queue = [...next]
+  const all = rows.value.map(row => moved.has(row.id) ? queue.shift() ?? row : row)
   reorder(all.filter(row => !layerDefinition(row.id).fixed).map(row => row.id))
+}
+
+/** An option switched. One that brings the layer onto the candles opens its topic, or the row just clicked would vanish. */
+function switchOption(row: LayerState, on: boolean): void {
+  setOption(row.id, on)
+  if (paneOf(row) !== 'price' && framePaneOf(row.id, on) === 'price') topicFolds[topicOf(row.id)].value = true
 }
 
 /** A drag never passes a fixed layer: the candles and the volume keep their places at the back. */
@@ -411,26 +450,49 @@ function toggle(row: LayerState): void {
           v-if="group.rows.length && (!group.workersHeading || sourceOpen(group.pane, 'framework'))"
           :class="{ 'group-body': group.workersHeading }"
         >
+        <div v-for="part in group.parts" :key="part.topic ?? 'all'" :data-topic="part.topic">
+        <p v-if="part.topic" class="source-heading">
+          <button
+            type="button"
+            class="source-fold"
+            :aria-expanded="topicFolds[part.topic].value"
+            data-action="fold-topic"
+            @click="topicFolds[part.topic].value = !topicFolds[part.topic].value"
+          >
+            <span class="layer-marker" aria-hidden="true"><AppIcon :name="topicFolds[part.topic].value ? 'status-expanded' : 'status-collapsed'" /></span>
+            <span>{{ TOPIC_TITLES[part.topic] }}</span>
+          </button>
+          <VisibilityEye
+            :shown="groupShown(topicGroup(part.topic))"
+            :hide-label="t('Hide this group')"
+            :show-label="t('Show this group')"
+            data-action="show-topic"
+            @toggle="toggleGroup(topicGroup(part.topic))"
+          />
+        </p>
         <VueDraggable
-          :model-value="group.rows"
+          v-if="!part.topic || topicFolds[part.topic].value"
+          :model-value="part.rows"
           tag="ul"
           class="layer-list"
+          :class="{ 'group-body': part.topic }"
           handle=".layer-grip"
           :animation="120"
           :on-move="refuseFixed"
-          @update:model-value="(next: LayerState[]) => reorderIn(group.pane, next)"
+          @update:model-value="(next: LayerState[]) => reorderIn(part.rows, next)"
         >
         <!-- one row a layer, front first, the fixed ones last — the candles, then the volume behind
              them. What a control does is the hint's above; what a layer draws stands in its opened
              row: neither is a browser tooltip (operator, 2026-10-27) -->
         <li
-          v-for="row in group.rows"
+          v-for="row in part.rows"
           :key="row.id"
           class="layer"
-          :class="{ off: !row.shown, muted: rowMuted(row), fixed: layerDefinition(row.id).fixed }"
+          :class="{ off: !row.shown, muted: rowMuted(row), empty: empty.has(row.id), fixed: layerDefinition(row.id).fixed }"
           :data-layer="row.id"
           :data-shown="row.shown"
           :data-muted="rowMuted(row)"
+          :data-empty="empty.has(row.id)"
           :data-opacity="row.opacity"
         >
           <div class="layer-row">
@@ -478,7 +540,7 @@ function toggle(row: LayerState): void {
               :model-value="row.option === true"
               :label="layerDefinition(row.id).option!.label"
               data-action="option"
-              @update:model-value="on => setOption(row.id, on)"
+              @update:model-value="on => switchOption(row, on)"
             />
             <!-- the forms: one chosen, shown the way a toggle group shows its choice -->
             <div v-if="layerDefinition(row.id).forms" class="option-line" data-action="forms">
@@ -514,6 +576,7 @@ function toggle(row: LayerState): void {
           </div>
         </li>
         </VueDraggable>
+        </div>
         </div>
         <!-- a worker's layers: shown, hidden and fainter like ours, never moved — they stand where the
              run recorded them, in the order served (contract 55) -->
@@ -950,6 +1013,12 @@ function toggle(row: LayerState): void {
    the row changes its size (operator, on screen, 2026-10-19) */
 .layer.off .layer-title {
   color: var(--color-text-secondary);
+}
+
+/* a shown layer with nothing to draw is grey as a whole, its lever included: switched on it looked like
+   one that draws (operator, on screen, 2026-12-30). It stays a control, and its name says why */
+.layer.empty .layer-row {
+  opacity: 0.6;
 }
 
 /* the opened part is a boundary in the list, raised rather than coloured, as a group heading is */

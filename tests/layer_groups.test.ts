@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  framePaneOf, frameworkGroupsOf, hiddenByGroup, instanceOf, isLayerGroupKey, paneGroup, sourceGroup, workerGroup,
+  framePaneOf, frameworkGroupsOf, hiddenByGroup, instanceOf, isLayerGroupKey, paneGroup, sourceGroup, topicGroup, workerGroup,
   workerGroupsOf,
 } from '@/layer_groups'
 
@@ -16,8 +16,9 @@ describe('layer groups', () => {
     expect(sourceGroup('price', 'workers')).toBe('workers:price')
     expect(workerGroup('m15_bar:body', 'm15_bar')).toBe('worker:m15_bar:body|m15_bar')
     expect([paneGroup('rsi_fast'), workerGroup('price', 'tunnel')].every(isLayerGroupKey)).toBe(true)
-    // read back, a key of another form is none
-    expect(['levels', 'worker:', 'pane: x', 42, null].some(isLayerGroupKey)).toBe(false)
+    expect(isLayerGroupKey(topicGroup('account'))).toBe(true)
+    // read back, a key of another form is none, and so is a topic nobody declared
+    expect(['topic:weather', 'levels', 'worker:', 'pane: x', 42, null].some(isLayerGroupKey)).toBe(false)
   })
 
   /**
@@ -41,8 +42,16 @@ describe('layer groups', () => {
     expect(hiddenByGroup(new Set(['worker:price|tunnel']), series)).toBe(true)
     expect(hiddenByGroup(new Set(['worker:price|trend']), series)).toBe(false)
     expect(hiddenByGroup(new Set(['framework:price']), series)).toBe(false)
-    expect(hiddenByGroup(new Set(['framework:price']), frameworkGroupsOf('price'))).toBe(true)
-    expect(hiddenByGroup(new Set(['pane:price']), frameworkGroupsOf('price'))).toBe(true)
-    expect(hiddenByGroup(new Set(['pane:volume']), frameworkGroupsOf('price'))).toBe(false)
+    expect(hiddenByGroup(new Set(['framework:price']), frameworkGroupsOf('trades', null))).toBe(true)
+    expect(hiddenByGroup(new Set(['pane:price']), frameworkGroupsOf('trades', null))).toBe(true)
+    expect(hiddenByGroup(new Set(['pane:volume']), frameworkGroupsOf('trades', null))).toBe(false)
+  })
+
+  /** On the candles each layer of ours has a topic; in a pane of its own there is nothing to sort. */
+  it('puts a layer on the candles in its topic as well, and one in its own pane in none', () => {
+    expect(frameworkGroupsOf('periods', null)).toEqual(['pane:price', 'framework:price', 'topic:account'])
+    expect(frameworkGroupsOf('volume', false)).toEqual(['pane:price', 'framework:price', 'topic:price'])
+    expect(frameworkGroupsOf('volume', true)).toEqual(['pane:volume', 'framework:volume'])
+    expect(frameworkGroupsOf('underwater', null)).toEqual(['pane:underwater', 'framework:underwater'])
   })
 })

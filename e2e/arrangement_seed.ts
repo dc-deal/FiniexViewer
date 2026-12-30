@@ -98,6 +98,13 @@ export async function showPanel(page: Page, title: string): Promise<void> {
   await page.locator('.dv-tab', { hasText: title }).click()
 }
 
+/** Opens every topic of the candles' pane in the Layers panel: two of them stand folded from the start. */
+export async function openTopics(page: Page): Promise<void> {
+  const folded = page.locator('[data-panel-kind="layers"] [data-action="fold-topic"][aria-expanded="false"]')
+  await page.locator('[data-panel-kind="layers"] [data-action="fold-topic"]').first().waitFor()
+  while (await folded.count()) await folded.first().click()
+}
+
 /**
  * Opens the Panels menu's submenu of the run report — the panel its column stands in, its sections
  * each with where they are — the way a reader does: the menu, then the entry.

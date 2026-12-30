@@ -1,7 +1,7 @@
 import { test, expect } from './cdp_fixture'
 import type { Locator, Page } from '@playwright/test'
 import { SERIES_RUN, fixture, mockApi } from './api_mock'
-import { openWith } from './arrangement_seed'
+import { openTopics, openWith } from './arrangement_seed'
 import { paneHeights, paneRows } from './pane_rows'
 
 /**
@@ -144,7 +144,7 @@ test('the Layers panel lists each worker’s layer in its pane, and its switch h
   expect(groups).toEqual(['price', ...FRAMEWORK, ...OWN_PANES])
   // the candles' pane holds the framework's layers and two workers': the two sources named, a worker
   // drawing one layer there standing as its row alone
-  await expect(layers.locator('[data-pane-group="price"] .source-heading')).toHaveCount(2)
+  await expect(layers.locator('[data-pane-group="price"] [data-source]')).toHaveCount(2)
   // whose eye hides every worker of the candles' pane at once, and shows them again
   const onCandles = SERIES.filter(entry => entry.pane === 'price').length
   await layers.locator('[data-pane-group="price"] [data-action="show-workers"]').click()
@@ -253,6 +253,7 @@ test('a pane is set apart by a frame and a background from its first row, kept a
   const chart = await openSession(page)
   await page.locator('[data-quick-bar="run-chart"] [data-action="layers"]').click()
   const layers = page.locator('[data-panel-kind="layers"]')
+  await openTopics(page)
   async function look(layer: string, part: 'pane-frame' | 'pane-background'): Promise<void> {
     const row = layers.locator(`[data-layer="${layer}"]`)
     if (!(await row.locator(`[data-action="${part}"]`).isVisible())) await row.locator('[data-action="open"]').click()
