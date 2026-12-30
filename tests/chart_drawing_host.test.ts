@@ -285,6 +285,17 @@ describe('ChartDrawingHost', () => {
       expect(host.hitTest(15, lane.stripTop + 2)).toMatchObject({ externalId: 'period|u|1' })
     })
 
+    /** An empty row between the volume and the strip read as a fault (operator, 2026-12-30). */
+    it('gives the row of the marks up once no layer shown draws in it, and keeps the strip\'s', () => {
+      const host = new ChartDrawingHost()
+      attachTo(host)
+      const strip = laneBox(400, { strip: true, marks: false })!.height
+      host.setDrawings([PERIODS, { ...DRAWDOWNS, hidden: true }], BARS, COLOURS)
+      expect(host.autoscaleInfo()!.margins!.below).toBe(strip)
+      host.setDrawings([PERIODS, { ...DRAWDOWNS, hidden: true }, REFUSALS], BARS, COLOURS)
+      expect(host.autoscaleInfo()!.margins!.below).toBeGreaterThan(strip)
+    })
+
     /** The volume stands on a scale of its own, which the room asked of the candles' scale does not reach. */
     it('tells the share of the pane the lane takes each time it changes, and only then', () => {
       const host = new ChartDrawingHost()
@@ -309,12 +320,12 @@ describe('ChartDrawingHost', () => {
       host.onLaneShare(share => shares.push(share))
       attachTo(host)
       host.setDrawings([PERIODS, REFUSALS], BARS, COLOURS)
-      const room = host.autoscaleInfo()!.margins!.below
       host.setDrawings([{ ...PERIODS, hidden: true }, REFUSALS], BARS, COLOURS)
       expect(shares.at(-1)).toBeGreaterThan(0)
       host.setDrawings([{ ...PERIODS, hidden: true }, { ...REFUSALS, hidden: true }], BARS, COLOURS)
       expect(shares.at(-1)).toBe(0)
-      expect(host.autoscaleInfo()!.margins!.below).toBe(room)
+      // the row of the marks goes with its last layer (operator, 2026-12-30); the strip's room stays
+      expect(host.autoscaleInfo()!.margins!.below).toBe(laneBox(400, { strip: true, marks: false })!.height)
     })
 
     it('draws the bounds of a hovered period dashed through the candles, and asks for a new drawing when the pointer moves', () => {
@@ -350,7 +361,8 @@ describe('ChartDrawingHost', () => {
       expect(host.hitTest(20, 100)).toBeNull()
     })
 
-    it('fills a drawdown period barely over the candles down to the lane, its rank in its role, and its bounds dashed while hovered', () => {
+    /** Mostly below its peak, an account tinted the whole chart: the fill comes with the pointer (operator, 2026-12-30). */
+    it('draws a drawdown period\'s rank in its role, and its stretch barely filled and bounded only while hovered', () => {
       const host = new ChartDrawingHost()
       attachTo(host)
       host.setDrawings([DRAWDOWNS], BARS, COLOURS)
@@ -364,12 +376,13 @@ describe('ChartDrawingHost', () => {
       const calls = draw()
       // ten bars on 800 px: a bar is 80 px wide, so the period runs from x −30 to 60, its rank at 20
       expect(calls).toContain('fillStyle=#a00')
-      expect(calls).toContain('globalAlpha=0.1')
-      expect(calls).toContain(`fillRect(-30,0,90,${lane.top})`)
+      expect(calls.some(call => call.startsWith('fillRect('))).toBe(false)
       expect(calls).toContain(`fillText(1,20,${lane.markY})`)
       expect(calls).not.toContain('moveTo(60,0)')
       host.setHovered('drawdown|u|1')
       const hovered = draw()
+      expect(hovered).toContain('globalAlpha=0.1')
+      expect(hovered).toContain(`fillRect(-30,0,90,${lane.top})`)
       expect(hovered).toContain('moveTo(-30,0)')
       expect(hovered).toContain(`lineTo(60,${lane.top})`)
     })

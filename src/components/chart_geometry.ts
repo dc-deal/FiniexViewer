@@ -29,7 +29,10 @@ export const LANE_STRIP_PX = 12
 /** The largest an order's mark is drawn in the lane. */
 const LANE_MARK_PX = 9
 /** How far from a drawdown period's rank the pointer may rest and still be on it: half a mark and a little. */
-const TAG_REACH_PX = LANE_MARK_PX / 2 + 2
+const TAG_REACH_PX = LANE_MARK_PX / 2 + 6
+
+/** The room a rank keeps to the next one and to the pane's edge. */
+const TAG_ROOM_PX = 10
 
 /**
  * The time lane along the bottom of the pane, where TradingView puts its event marks (viewer#41,
@@ -235,7 +238,28 @@ export function placeLayer(layer: ChartLayer, bars: ReadonlyMap<number, BarRange
       placed.lines.push({ line: drawing, x1, y1, x2, y2 })
     }
   }
+  standApart(placed.bands, scale.width)
   return placed
+}
+
+/**
+ * Stands the ranks of one lane apart and inside the pane, in the order of their troughs: two troughs a
+ * few bars apart printed one numeral over the other, and one at the first or last bar was cut in half
+ * (operator, on screen 2026-12-30). A rank whose trough is out of view stays where it is, out of view.
+ */
+function standApart(bands: PlacedBand[], width: number): void {
+  const tags = bands.flatMap(band => band.tag && band.tag.x >= -TAG_ROOM_PX && band.tag.x <= width + TAG_ROOM_PX ? [band.tag] : [])
+    .sort((a, b) => a.x - b.x)
+  let least = TAG_ROOM_PX / 2
+  for (const tag of tags) {
+    tag.x = Math.max(tag.x, least)
+    least = tag.x + TAG_ROOM_PX
+  }
+  let most = width - TAG_ROOM_PX / 2
+  for (const tag of [...tags].reverse()) {
+    tag.x = Math.min(tag.x, most)
+    most = tag.x - TAG_ROOM_PX
+  }
 }
 
 /** The distance from a point to a stretch between two others. */

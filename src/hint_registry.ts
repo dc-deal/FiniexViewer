@@ -229,7 +229,7 @@ const HINTS: HintDefinition[] = [
   {
     id: 'layer-drawdown-periods',
     name: t('Drawdown periods'),
-    text: t('The deepest drawdown periods of the unit on show, faint over the candles from the bar each started in to the bar it recovered in, its rank in the strip along the bottom at the bar of its trough. Rest the pointer on a rank for its card; its bounds then run through the candles.'),
+    text: t('The deepest drawdown periods of the unit on show: stretches in which its account stood below an earlier peak, 1 the deepest. Each rank stands in the strip along the bottom at the bar of its trough. Rest the pointer on a rank for its card, and the stretch from the peak to the recovery is tinted over the candles.'),
   },
   {
     id: 'layer-empty-drawdown-periods',

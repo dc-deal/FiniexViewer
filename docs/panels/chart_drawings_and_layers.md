@@ -158,6 +158,8 @@ on show (`run_chart_lane.ts`).
 - **Only the rows something is drawn in** (`laneBox`): the strip, 12 px at the bottom, and the marks'
   row above it. The price scale leaves the lane free (`autoscaleInfo`), counted from every layer's
   drawings, hidden ones too, so a lever switches nothing in the candles' height.
+  The row of the marks is the exception since 2026-12-30 (operator): once no layer shown draws in it,
+  it goes and the candles take its room — an empty row above the booking periods read as a fault.
 - **The volume stands above the lane** where it shares the pane of the candles — in its own pane,
   the default since viewer#57, the two never meet ([Chart Panes](chart_panes.md)). Its scale is its
   own, which the room asked of the candles' does not reach, so the host tells the chart the lane's
@@ -226,20 +228,22 @@ The deepest drawdown periods of the unit on show, from its portfolio row (`accou
 the same five the run report's section lists ([Run Bundle](../runs/run_bundle.md)).
 
 ```
-│░░░░░░░░░░░░░░░░░░░░░│ candles …          │░░░░░░░│                  │
-│░░░░░░░░░░░░░░░░░░░░░│                    │░░░░░░░│                  │
-│            1        │                    │   3   │                  │  ← the rank at its trough
+┆░░░░░░░░░░░░░░░░░░░░░┆ candles …                                    │  ← the pointer on rank 1
+┆░░░░░░░░░░░░░░░░░░░░░┆                                              │
+│            1                                 3                      │  ← the rank at its trough
 │ ▐████ + ████▌  ▐█ − █▌     ▐██████████ + ██████████▌                │  ← booking periods
 ```
 
-- **Faint over the candles**, in the `negative` role at a tenth of its strength, from the left edge of
+- **Its stretch is tinted only under the pointer** (operator, 2026-12-30): an account mostly below its
+  peak tinted the whole chart, which said little and lay over everything. Then it is faint over the
+  candles, in the `negative` role at a tenth of its strength, its bounds dashed, from the left edge of
   the bar its `started_at` falls in to the right edge of the bar its `recovered_at` falls in — to the
   last bar loaded while it is open — and down to the time lane, never over it.
 - **Its rank stands in the lane's row of marks** at the bar of its `trough_at`, a numeral, so its colour
-  does not travel alone. It is found there and only there: its fill covers the candles, and a card
-  coming up wherever the pointer rests on them would bury them. Under the pointer its bounds run dashed
-  through the candles, as a booking period's do; its card is its row in the run report's table
-  (`drawdownCard`, `drawdown_period_format.ts`).
+  does not travel alone. It is found there and only there, or a card would come up wherever the pointer
+  rests on the candles. Ranks keep room to each other and to the pane's edge (`standApart`), so two
+  troughs a bar apart, or one at the first bar, stay whole. Its card is its row in the run report's
+  table (`drawdownCard`, `drawdown_period_format.ts`).
 - **An instant unknown** — a session's clock not running yet — leaves out what needs it: no start, no
   band; no trough, no rank. Before the first bar and past the bars loaded nothing is drawn; a period
   that started before the first bar starts at it.

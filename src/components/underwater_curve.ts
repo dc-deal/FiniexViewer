@@ -13,7 +13,7 @@ type CanvasTarget = Parameters<IPrimitivePaneRenderer['draw']>[0]
 const UNDERWATER_FILL = 0.15
 /** A trough's ring, and how far from its middle the pointer still finds it. */
 const TROUGH_RADIUS = 3
-const TROUGH_REACH = 6
+const TROUGH_REACH = 10
 /**
  * The least depth the pane's scale reaches, in percent: a stretch in view where the account stood at
  * its peak keeps a scale from 0 down, where the library would centre one on 0 and print a negative
@@ -262,7 +262,7 @@ export class UnderwaterCurve implements ISeriesPrimitive<Time> {
     const runs = placeCurve(inView(this._samples, visible.from as number, to), this._barTimes, this._barSeconds, scale)
     this._placed = placeTroughs(this._troughs, this._barTimes, this._barSeconds, scale)
     const { colour, surface, opacity } = this._inks
-    target.useMediaCoordinateSpace(({ context }) => {
+    target.useMediaCoordinateSpace(({ context, mediaSize }) => {
       context.save()
       context.fillStyle = colour
       context.strokeStyle = colour
@@ -283,10 +283,10 @@ export class UnderwaterCurve implements ISeriesPrimitive<Time> {
         context.stroke()
       }
       // a trough: a ring at its depth, its rank beside it in the same colour — a colour never travels
-      // alone. Beside, not beneath: the deepest stands at the foot of the pane
+      // alone. Beside, not beneath: the deepest stands at the foot of the pane; to its left where the
+      // pane ends, as a trough still open at the last bar does
       context.globalAlpha = opacity
       context.font = this._font
-      context.textAlign = 'left'
       context.textBaseline = 'middle'
       for (const placed of this._placed) {
         context.beginPath()
@@ -295,7 +295,10 @@ export class UnderwaterCurve implements ISeriesPrimitive<Time> {
         context.fill()
         context.stroke()
         context.fillStyle = colour
-        context.fillText(placed.trough.label, placed.x + TROUGH_RADIUS + 2, placed.y)
+        const aside = TROUGH_RADIUS + 2
+        const cut = placed.x + aside + context.measureText(placed.trough.label).width > mediaSize.width
+        context.textAlign = cut ? 'right' : 'left'
+        context.fillText(placed.trough.label, placed.x + (cut ? -aside : aside), placed.y)
       }
       context.restore()
     })

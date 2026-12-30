@@ -168,12 +168,14 @@ export class ChartDrawingHost implements ISeriesPrimitive<Time> {
     const range = timeScale.getVisibleLogicalRange()
     const width = timeScale.width()
     const bars = range ? range.to - range.from : 0
-    // the lane's rows from every layer's drawings, a hidden layer's too: switching one rescales nothing
+    // the strip is kept for a hidden layer too, so switching the booking periods rescales nothing; the
+    // row of marks goes once no layer shown draws in it, and the candles take its room — an empty row
+    // between the volume and the strip read as a fault (operator, 2026-12-30)
     const drawings = this._layers.flatMap(layer => layer.drawings)
     const height = chart.paneSize(0).height
     this._lane = laneBox(height, {
       strip: drawings.some(drawing => drawing.kind === 'span'),
-      marks: drawings.some(inMarksRow),
+      marks: this._layers.some(layer => !layer.hidden && layer.drawings.some(inMarksRow)),
     })
     // the volume stands above the lane while something of it is shown; with all of it switched off it
     // sinks into the lane's room, which the candles' scale keeps free, so nothing of the candles moves
@@ -222,7 +224,7 @@ export class ChartDrawingHost implements ISeriesPrimitive<Time> {
     const colours = this._colours
     if (!colours) return
     target.useMediaCoordinateSpace(({ context, mediaSize }) => {
-      for (const layer of this._shown()) paintLayer(context, layer, colours, this._font, mediaSize.height)
+      for (const layer of this._shown()) paintLayer(context, layer, colours, this._font, mediaSize.height, this._hovered)
       const hovered = this._shown().flatMap(layer => layer.spans).find(placed => placed.span.id === this._hovered)
       if (hovered) paintBounds(context, hovered.x1, hovered.x2, hovered.y, colours.roles.annotation)
       const band = this._shown().flatMap(layer => layer.bands).find(placed => placed.band.id === this._hovered)
@@ -259,18 +261,22 @@ export function paintBounds(context: CanvasRenderingContext2D, x1: number, x2: n
  */
 export function paintLayer(
   context: CanvasRenderingContext2D, layer: PlacedLayer, colours: DrawingColours, font: string, height: number,
+  hovered: string | null = null,
 ): void {
   context.save()
   if (layer.opacity < 1) context.globalAlpha = layer.opacity
   context.font = font
   context.lineWidth = 1
-  // a drawdown period: barely filled over the candles, above the lane; its rank in the lane at its
-  // trough, a numeral in its role, so its colour does not travel alone
+  // a drawdown period: its rank in the lane at its trough, a numeral in its role; its stretch filled
+  // over the candles only while the pointer rests on it — an account mostly below its peak tinted the
+  // whole chart, which said little and lay over everything (operator, on screen 2026-12-30)
   for (const placed of layer.bands) {
     context.fillStyle = colours.roles[placed.band.role]
-    context.globalAlpha = layer.opacity * BAND_FILL
-    context.fillRect(placed.x1, 0, Math.max(1, placed.x2 - placed.x1), placed.bottom ?? height)
-    context.globalAlpha = layer.opacity
+    if (placed.band.id === hovered) {
+      context.globalAlpha = layer.opacity * BAND_FILL
+      context.fillRect(placed.x1, 0, Math.max(1, placed.x2 - placed.x1), placed.bottom ?? height)
+      context.globalAlpha = layer.opacity
+    }
     if (!placed.tag) continue
     context.textAlign = 'center'
     context.textBaseline = 'middle'

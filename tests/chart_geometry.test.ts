@@ -194,6 +194,22 @@ describe('chart_geometry', () => {
       expect(placeLayer({ id: 'drawdown-periods', drawings: [{ ...BAND, trough: null }] }, BARS, scale).bands[0]!.tag).toBeNull()
     })
 
+    /** Two troughs a bar apart printed one rank over the other, and one at the edge was cut (on screen 2026-12-30). */
+    it('stands the ranks apart and inside the pane, one out of view left there', () => {
+      const wide = { ...SCALE, width: 400, lane: laneBox(400, { strip: true, marks: true }) }
+      const at = (trough: number, label: string): BandDrawing => ({ ...BAND, id: label, trough, label })
+      const xs = (scale: typeof wide): number[] =>
+        placeLayer({ id: 'drawdown-periods', drawings: [at(1, '4'), at(1, '2'), at(2, '3')] }, BARS, scale).bands.map(band => band.tag!.x)
+      const placed = xs(wide)
+      expect(placed[1]! - placed[0]!).toBeGreaterThanOrEqual(10)
+      expect(placed[2]! - placed[1]!).toBeGreaterThanOrEqual(10)
+      const shifted = (by: number) => xs({ ...wide, x: time => { const x = wide.x(time); return x === null ? null : x + by } })
+      // the first bar at the left edge, the last at the right one: whole numerals either way
+      expect(Math.min(...shifted(-10))).toBeGreaterThanOrEqual(5)
+      expect(Math.max(...shifted(375))).toBeLessThanOrEqual(395)
+      expect(shifted(-500).every(x => x < 0)).toBe(true)
+    })
+
     /** Its fill covers the candles: found there, its card would come up wherever the pointer rests on them. */
     it('finds a drawdown period at its rank alone, never in its fill', () => {
       const scale = { ...SCALE, lane: laneBox(400, { strip: true, marks: true }) }
