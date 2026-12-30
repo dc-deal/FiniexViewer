@@ -29,6 +29,9 @@ vi.mock('@/api/api_client', () => ({
   getBars: vi.fn(),
   getTimeframes: vi.fn(),
   getOrderEvents: vi.fn(),
+  // most backtests record nothing over time, which is an ordinary answer
+  getRecordedStreams: vi.fn(async () => ({ absent: true, cause: 'streams_not_recorded', detail: '' })),
+  getRecordedWindow: vi.fn(),
 }))
 
 const RUN = '20261012_205715_c3b41fff'

@@ -23,8 +23,9 @@ indicator_series_store.follow(target, span)
 series: one entry per layer, the pages merged, the frames left behind
 ```
 
-- **Only a session asks.** A backtest records its series too, but its streams over time are not
-  served yet, so `run_chart_store` follows only a run whose `group` is `autotrader`.
+- **A session and a backtest alike** (contract 76): a backtest's scenario is a unit with streams of
+  its own. It records them only where its scenario asks, and the run list does not say which did, so
+  the timeline is asked and `streams_not_recorded` is the ordinary answer of most backtests.
 - **Only what the timeline lists is read.** Their document: *"Draw only the series the run's
   timeline lists."* A unit whose timeline has no `indicator_series` row reads no window, and one
   whose streams are not recorded at all is an absence in the backend's words, never an error.

@@ -244,7 +244,7 @@ const HINTS: HintDefinition[] = [
   {
     id: 'layer-empty-underwater',
     name: t('Underwater'),
-    text: t('No state frame with a drawdown is read for the unit on show: a backtest records its frames only when asked, and they are not served yet; frames recorded before they carried the drawdown, or served by an older server, draw none either.'),
+    text: t('No state frame with a drawdown is read for the unit on show: a backtest records its frames only where its scenario asks for them; frames recorded before they carried the drawdown, or served by an older server, draw none either.'),
   },
   {
     id: 'layer-refusals',

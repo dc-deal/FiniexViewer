@@ -5,6 +5,7 @@ import { useChartLayers } from '@/composables/use_chart_layers'
 import { useArrangementStore } from '@/stores/arrangement_store'
 import { useContextStore } from '@/stores/context_store'
 import { useFramePlayerStore } from '@/stores/frame_player_store'
+import { useIndicatorSeriesStore } from '@/stores/indicator_series_store'
 import { useRunChartStore } from '@/stores/run_chart_store'
 import { useRunReportsStore } from '@/stores/run_reports_store'
 import { useRunsStore } from '@/stores/runs_store'
@@ -933,8 +934,7 @@ describe('useRunChartStore', () => {
 
   /**
    * A session's drawing workers (contract 55): each series the reader left shown, at its layer's
-   * opacity, where the timeframe on show can draw it — its own and every finer one. A backtest asks
-   * for none: its streams over time are not served yet.
+   * opacity, where the timeframe on show can draw it — its own and every finer one.
    */
   it('draws a session\'s series shown and drawable on the timeframe on show', async () => {
     vi.mocked(apiClient.getRecordedStreams).mockResolvedValue(seriesStreams as RecordedStreams)
@@ -1025,14 +1025,29 @@ describe('useRunChartStore', () => {
     expect(arrangement.panelViews['run-chart']!.panes).toEqual({ volume: 0.7, price: 1.5, rsi_fast: 1.1 })
   })
 
-  it('asks a backtest for no series', async () => {
+  /** A backtest's scenario is a unit with streams of its own (contract 76), asked for by its name. */
+  it('reads a backtest\'s recorded frames for the scenario on show, as a session\'s', async () => {
+    vi.mocked(apiClient.getRecordedStreams).mockResolvedValue(seriesStreams as RecordedStreams)
+    vi.mocked(apiClient.getRecordedWindow).mockResolvedValue({ ...(seriesWindow as RecordedWindow), truncated: false, next_from: null })
+    chooseFixtureRun()
+    const chart = useRunChartStore()
+    chart.attach()
+    await flushPromises()
+    expect(vi.mocked(apiClient.getRecordedStreams).mock.lastCall![1]).toBe(chart.unit!.name)
+    expect(chart.underwater!.samples.length).toBeGreaterThan(0)
+  })
+
+  /** Most record nothing, which is an ordinary answer: the bars stand, and no error is said. */
+  it('draws a backtest that recorded nothing without a word of failure', async () => {
+    vi.mocked(apiClient.getRecordedStreams).mockResolvedValue({ absent: true, cause: 'streams_not_recorded', detail: '' })
     chooseFixtureRun()
     const chart = useRunChartStore()
     chart.attach()
     await flushPromises()
     expect(chart.bars.length).toBeGreaterThan(0)
-    expect(apiClient.getRecordedStreams).not.toHaveBeenCalled()
+    expect(apiClient.getRecordedWindow).not.toHaveBeenCalled()
     expect(chart.indicators).toEqual([])
+    expect(useIndicatorSeriesStore().error).toBeNull()
   })
 
   it('asks nothing more once the last chart is gone', async () => {

@@ -351,8 +351,7 @@ export const useRunChartStore = defineStore('runChart', () => {
   /**
    * The underwater curve (viewer#65): the account drawdown of each state frame read with the bars, in
    * a pane of its own, and the troughs of the unit's deepest periods as marks there. The frames are
-   * a session's — a backtest's are not served yet — and the troughs come with the portfolio its end
-   * writes.
+   * there where the run recorded them, and the troughs come with the portfolio its end writes.
    */
   const underwater = computed<ChartUnderwater | null>(() => {
     const state = arranged.value.find(entry => entry.id === 'underwater')
@@ -500,14 +499,15 @@ export const useRunChartStore = defineStore('runChart', () => {
     return { from, to: Math.min(Date.parse(span.to), from + (BARS_PER_BATCH - 1) * period) + period }
   })
 
-  // A session's drawing workers and state frames, for the unit on show (contract 55). A backtest
-  // records them too, but its streams over time are not served yet, so only a session asks.
+  // The drawing workers and state frames of the unit on show, a session's (contract 55) and a
+  // backtest's alike (contract 76). A backtest records them only where its scenario asks, and the run
+  // list does not say which did, so its timeline is asked and an absence is the ordinary answer.
   watch(
-    [() => viewers.value > 0, () => runsStore.selectedRun?.run_id, () => runsStore.selectedRun?.group,
+    [() => viewers.value > 0, () => runsStore.selectedRun?.run_id,
       () => unit.value?.name, () => seriesSpan.value?.from, () => seriesSpan.value?.to],
-    ([shown, runId, group, name, from, to]) => {
-      const session = shown && runId && group === 'autotrader' && name ? { runId, unit: name } : null
-      void indicatorSeries.follow(session, session && from !== undefined && to !== undefined ? { from, to } : null)
+    ([shown, runId, name, from, to]) => {
+      const recorded = shown && runId && name ? { runId, unit: name } : null
+      void indicatorSeries.follow(recorded, recorded && from !== undefined && to !== undefined ? { from, to } : null)
     },
     { immediate: true },
   )

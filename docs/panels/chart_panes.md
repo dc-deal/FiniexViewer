@@ -73,8 +73,8 @@ panel, fixed like the volume, always in a pane of its own below the volume's and
   nothing and carries, at each bar's open, the reading of the last frame inside it: the library draws
   a pane only for a series, and its crosshair snaps to one — at 0 it pulled the crosshair to the top,
   at the reading it says the bar's drawdown on the scale, as the legend does.
-- **No frame, no pane** — hidden, or none read. A backtest's frames are not served yet (their
-  #579-B), so a backtest shows no curve; its row says *no frames*, and its help card why.
+- **No frame, no pane** — hidden, or none read. A backtest's are served since contract 76, but it
+  records them only where its scenario asks for them; else its row is grey, and its help card says why.
 - **Its legend** says the drawdown of the last frame inside the bar under the pointer — the last
   bar's otherwise — and nothing beside the word where no frame fell in that bar.
 
