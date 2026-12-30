@@ -5,6 +5,208 @@
   ],
   "deployments": [
     {
+      "deployment_id": "deploy_20261230_104552_6a568554",
+      "sessions": 1,
+      "sessions_without_figures": 0,
+      "sessions_failed": 0,
+      "first_started": "2026-12-30T10:45:52.709385Z",
+      "last_started": "2026-12-30T10:45:52.709385Z",
+      "net_pnl": -4.1683200000002785,
+      "max_drawdown": 106.36368000000039,
+      "max_drawdown_pct": 1.0636368000000038,
+      "currency": "USD",
+      "bot": "divergence_report_test",
+      "bot_id": "diverg01",
+      "longest_gap_hours": null,
+      "changed": false,
+      "configuration_changed": false,
+      "code_summary": null,
+      "orders_to": [
+        "simulated"
+      ],
+      "account_drawdown_periods": [
+        {
+          "rank": 1,
+          "peak": 10000.0,
+          "depth": 106.36368000000039,
+          "depth_pct": 1.0636368000000038,
+          "started_at": "2026-01-25T20:00:00.035000+00:00",
+          "trough_at": "2026-01-25T23:01:48.179000+00:00",
+          "recovered_at": "2026-01-26T00:16:09.435000+00:00",
+          "to_trough_s": 10908.144,
+          "duration_s": 15369.4
+        },
+        {
+          "rank": 2,
+          "peak": 10066.016319999999,
+          "depth": 70.18463999999949,
+          "depth_pct": 0.6972434552937372,
+          "started_at": "2026-01-26T02:23:34.785000+00:00",
+          "trough_at": "2026-01-26T02:23:34.785000+00:00",
+          "recovered_at": null,
+          "to_trough_s": 0.0,
+          "duration_s": null
+        },
+        {
+          "rank": 3,
+          "peak": 10000.80632,
+          "depth": 64.81999999999971,
+          "depth_pct": 0.6481477385515422,
+          "started_at": "2026-01-26T00:16:10.460000+00:00",
+          "trough_at": "2026-01-26T00:46:26.255000+00:00",
+          "recovered_at": "2026-01-26T01:05:13.034000+00:00",
+          "to_trough_s": 1815.795,
+          "duration_s": 2942.574
+        },
+        {
+          "rank": 4,
+          "peak": 10064.54632,
+          "depth": 37.51000000000022,
+          "depth_pct": 0.3726943948328932,
+          "started_at": "2026-01-26T01:53:29.754000+00:00",
+          "trough_at": "2026-01-26T02:04:03.091000+00:00",
+          "recovered_at": "2026-01-26T02:23:17.604000+00:00",
+          "to_trough_s": 633.337,
+          "duration_s": 1787.85
+        },
+        {
+          "rank": 5,
+          "peak": 10057.726319999998,
+          "depth": 30.679999999998472,
+          "depth_pct": 0.30503912140650175,
+          "started_at": "2026-01-26T01:22:13.824000+00:00",
+          "trough_at": "2026-01-26T01:26:38.261000+00:00",
+          "recovered_at": "2026-01-26T01:53:27.724000+00:00",
+          "to_trough_s": 264.437,
+          "duration_s": 1873.9
+        }
+      ],
+      "account_drawdown_periods_key": [
+        "rank"
+      ],
+      "drawdown_started_at": "2026-01-25T20:00:00.034000+00:00"
+    },
+    {
+      "deployment_id": "deploy_20261230_094934_80e4e3a3",
+      "sessions": 1,
+      "sessions_without_figures": 0,
+      "sessions_failed": 0,
+      "first_started": "2026-12-30T09:49:34.196383Z",
+      "last_started": "2026-12-30T09:49:34.196383Z",
+      "net_pnl": 0.0,
+      "max_drawdown": 334.1393599999992,
+      "max_drawdown_pct": 3.341393599999992,
+      "currency": "USD",
+      "bot": "demo_btcusd_bot",
+      "bot_id": "demo-btc",
+      "longest_gap_hours": null,
+      "changed": false,
+      "configuration_changed": false,
+      "code_summary": null,
+      "orders_to": [
+        "simulated"
+      ],
+      "account_drawdown_periods": [
+        {
+          "rank": 1,
+          "peak": 10000.0,
+          "depth": 334.1393599999992,
+          "depth_pct": 3.341393599999992,
+          "started_at": "2026-02-07T05:40:53.068000+00:00",
+          "trough_at": "2026-02-07T07:18:01.415000+00:00",
+          "recovered_at": null,
+          "to_trough_s": 5828.347,
+          "duration_s": null
+        }
+      ],
+      "account_drawdown_periods_key": [
+        "rank"
+      ],
+      "drawdown_started_at": "2026-02-06T18:00:00.119000+00:00"
+    },
+    {
+      "deployment_id": "deploy_20261230_094543_a847990d",
+      "sessions": 4,
+      "sessions_without_figures": 1,
+      "sessions_failed": 0,
+      "first_started": "2026-12-30T09:45:43.959337Z",
+      "last_started": "2026-12-30T09:48:04.239281Z",
+      "net_pnl": 22.29983999999851,
+      "max_drawdown": 541.61456,
+      "max_drawdown_pct": 5.382038802041566,
+      "currency": "USD",
+      "bot": "demo_btcusd_bot",
+      "bot_id": "demo-btc",
+      "longest_gap_hours": 0.005251013611111112,
+      "changed": true,
+      "configuration_changed": true,
+      "code_summary": null,
+      "orders_to": [
+        "simulated"
+      ],
+      "account_drawdown_periods": [
+        {
+          "rank": 1,
+          "peak": 10063.371519999997,
+          "depth": 541.61456,
+          "depth_pct": 5.382038802041566,
+          "started_at": "2026-02-02T08:10:48.415000+00:00",
+          "trough_at": "2026-02-03T18:17:50.461000+00:00",
+          "recovered_at": "2026-02-03T20:31:29.874000+00:00",
+          "to_trough_s": 122822.046,
+          "duration_s": 130841.459
+        },
+        {
+          "rank": 2,
+          "peak": 10142.55992,
+          "depth": 388.722560000002,
+          "depth_pct": 3.8325882525326214,
+          "started_at": "2026-02-03T21:10:10.515000+00:00",
+          "trough_at": "2026-02-04T16:17:39.226000+00:00",
+          "recovered_at": null,
+          "to_trough_s": 68848.711,
+          "duration_s": null
+        },
+        {
+          "rank": 3,
+          "peak": 10017.568800000001,
+          "depth": 201.40000000000146,
+          "depth_pct": 2.0104678492450327,
+          "started_at": "2026-02-01T22:13:30.620000+00:00",
+          "trough_at": "2026-02-01T23:11:28.325000+00:00",
+          "recovered_at": "2026-02-02T00:16:25.966000+00:00",
+          "to_trough_s": 3477.705,
+          "duration_s": 7375.346
+        },
+        {
+          "rank": 4,
+          "peak": 10058.2588,
+          "depth": 196.70728000000236,
+          "depth_pct": 1.955679247386261,
+          "started_at": "2026-02-02T00:38:44.787000+00:00",
+          "trough_at": "2026-02-02T05:37:03.320000+00:00",
+          "recovered_at": "2026-02-02T07:47:29.866000+00:00",
+          "to_trough_s": 17898.533,
+          "duration_s": 25725.079
+        },
+        {
+          "rank": 5,
+          "peak": 10013.7688,
+          "depth": 134.1800000000003,
+          "depth_pct": 1.339955042700809,
+          "started_at": "2026-02-01T20:40:25.259000+00:00",
+          "trough_at": "2026-02-01T21:56:28.840000+00:00",
+          "recovered_at": "2026-02-01T22:13:26.321000+00:00",
+          "to_trough_s": 4563.581,
+          "duration_s": 5581.062
+        }
+      ],
+      "account_drawdown_periods_key": [
+        "rank"
+      ],
+      "drawdown_started_at": "2026-02-01T18:00:00.055000+00:00"
+    },
+    {
       "deployment_id": "deploy_20261126_104312_7ebb6025",
       "sessions": 1,
       "sessions_without_figures": 0,
@@ -1140,30 +1342,30 @@
     },
     {
       "deployment_id": "deploy_20261007_150506",
-      "sessions": 1,
+      "sessions": 2,
       "sessions_without_figures": 0,
       "sessions_failed": 0,
       "first_started": "2026-10-07T15:05:06.877042Z",
-      "last_started": "2026-10-07T15:05:06.877042Z",
+      "last_started": "2026-12-30T10:45:34.904960Z",
       "net_pnl": 0.0,
       "max_drawdown": 0.0,
       "max_drawdown_pct": 0.0,
       "currency": "USD",
       "bot": "deployment_continuity_test",
       "bot_id": "deploy01",
-      "longest_gap_hours": null,
-      "changed": false,
-      "configuration_changed": false,
+      "longest_gap_hours": 2011.6684256558333,
+      "changed": true,
+      "configuration_changed": true,
       "code_summary": null,
       "orders_to": [
         "simulated"
       ],
-      "account_drawdown_periods": null,
+      "account_drawdown_periods": [],
       "account_drawdown_periods_key": [
         "rank"
       ],
-      "drawdown_started_at": null
+      "drawdown_started_at": "2026-01-25T02:19:57.550000+00:00"
     }
   ],
-  "count": 42
+  "count": 45
 }

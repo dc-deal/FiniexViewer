@@ -4,7 +4,7 @@
     "unit_name",
     "period_no"
   ],
-  "deployment_id": "deploy_20261126_103825_c40a57d3",
+  "deployment_id": "deploy_20261230_094543_a847990d",
   "periods": [
     {
       "unit_name": "demo_btcusd_bot",
@@ -27,12 +27,12 @@
       "final_equity": 9937.808799999999,
       "min_equity": 9816.1688,
       "max_equity": 10017.568800000001,
-      "max_drawdown": 201.40000000000146,
+      "period_max_drawdown": 201.40000000000146,
       "account_max_drawdown": 201.40000000000146,
       "account_max_dd_pct": 2.0104678492450327,
       "unrealized_pnl": -62.1912000000003,
       "open_position_count": 1,
-      "run_id": "20261126_103825_bc6c89b7"
+      "run_id": "20261230_094543_336d56b4"
     },
     {
       "unit_name": "demo_btcusd_bot",
@@ -55,12 +55,12 @@
       "final_equity": 10001.888959999997,
       "min_equity": 9861.551519999997,
       "max_equity": 10063.371519999997,
-      "max_drawdown": 196.70728000000236,
+      "period_max_drawdown": 196.70728000000236,
       "account_max_drawdown": 201.40000000000146,
       "account_max_dd_pct": 2.0104678492450327,
       "unrealized_pnl": 0.0,
       "open_position_count": 0,
-      "run_id": "20261126_103825_bc6c89b7"
+      "run_id": "20261230_094543_336d56b4"
     },
     {
       "unit_name": "demo_btcusd_bot",
@@ -83,12 +83,12 @@
       "final_equity": 10000.0,
       "min_equity": 10000.0,
       "max_equity": 10000.0,
-      "max_drawdown": 0.0,
+      "period_max_drawdown": 0.0,
       "account_max_drawdown": 201.40000000000146,
       "account_max_dd_pct": 2.0104678492450327,
       "unrealized_pnl": 0.0,
       "open_position_count": 0,
-      "run_id": "20261126_103937_285bd6df"
+      "run_id": "20261230_094625_7b806075"
     },
     {
       "unit_name": "demo_btcusd_bot",
@@ -111,12 +111,12 @@
       "final_equity": 9534.886959999996,
       "min_equity": 9521.756959999997,
       "max_equity": 10044.19272,
-      "max_drawdown": 522.4357600000021,
+      "period_max_drawdown": 522.4357600000021,
       "account_max_drawdown": 541.61456,
       "account_max_dd_pct": 5.382038802041566,
       "unrealized_pnl": -433.34024000000034,
       "open_position_count": 1,
-      "run_id": "20261126_103937_285bd6df"
+      "run_id": "20261230_094625_7b806075"
     },
     {
       "unit_name": "demo_btcusd_bot",
@@ -139,12 +139,12 @@
       "final_equity": 10025.089919999999,
       "min_equity": 9745.409919999998,
       "max_equity": 10142.55992,
-      "max_drawdown": 254.59008000000176,
+      "period_max_drawdown": 254.59008000000176,
       "account_max_drawdown": 541.61456,
       "account_max_dd_pct": 5.382038802041566,
       "unrealized_pnl": 25.08991999999941,
       "open_position_count": 1,
-      "run_id": "20261126_104042_23207043"
+      "run_id": "20261230_094714_0e89d1cc"
     },
     {
       "unit_name": "demo_btcusd_bot",
@@ -167,12 +167,12 @@
       "final_equity": 9770.707359999999,
       "min_equity": 9753.837359999998,
       "max_equity": 10124.80992,
-      "max_drawdown": 370.972560000002,
+      "period_max_drawdown": 370.972560000002,
       "account_max_drawdown": 541.61456,
       "account_max_dd_pct": 5.382038802041566,
       "unrealized_pnl": -281.47631999999913,
       "open_position_count": 1,
-      "run_id": "20261126_104042_23207043"
+      "run_id": "20261230_094714_0e89d1cc"
     },
     {
       "unit_name": "demo_btcusd_bot",
@@ -195,12 +195,12 @@
       "final_equity": 10000.0,
       "min_equity": 10000.0,
       "max_equity": 10000.0,
-      "max_drawdown": 0.0,
+      "period_max_drawdown": 0.0,
       "account_max_drawdown": 541.61456,
       "account_max_dd_pct": 5.382038802041566,
       "unrealized_pnl": 0.0,
       "open_position_count": 0,
-      "run_id": "20261126_104139_99912fd0"
+      "run_id": "20261230_094804_d4a6fb89"
     },
     {
       "unit_name": "demo_btcusd_bot",
@@ -223,12 +223,12 @@
       "final_equity": 9817.12304,
       "min_equity": 9817.12304,
       "max_equity": 10000.573040000001,
-      "max_drawdown": 183.45000000000073,
+      "period_max_drawdown": 183.45000000000073,
       "account_max_drawdown": 541.61456,
       "account_max_dd_pct": 5.382038802041566,
       "unrealized_pnl": -182.8769599999997,
       "open_position_count": 1,
-      "run_id": "20261126_104139_99912fd0"
+      "run_id": "20261230_094804_d4a6fb89"
     }
   ],
   "count": 8,

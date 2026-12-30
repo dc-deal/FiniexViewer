@@ -58,8 +58,8 @@ export interface ScenarioRow {
    * of them read `'production,unknown'`. Reported to the backend 2026-09-27; until they are arrays
    * these are rendered as they arrive and never split, because splitting invents a list.
    */
-  origin_classes: string
-  origin_evidence_grades: string
+  data_origin_classes: string
+  data_origin_evidence_grades: string
   price_bases: string
   data_format_versions: string
   // null where the scenario read no tick without a quote
@@ -110,7 +110,7 @@ export interface ScenarioDataBroker {
   symbols: string[]
   price_bases: string
   // whose data that broker's scenarios read, de-duplicated over them and comma-joined (contract 60)
-  origin_classes: string
+  data_origin_classes: string
 }
 
 /** What makes one row of each list unique, one entry per list — contract 9. */

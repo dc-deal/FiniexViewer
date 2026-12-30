@@ -45,6 +45,7 @@ const BASE: RunInfo = {
   start_time: '2026-09-25T09:52:27.000000+00:00',
   has_reports: true,
   reporting: 'expected',
+  configuration_name: null,
   config_snapshot: 'ETHUSD_blocks.json',
   config_id: 'abc',
   parent_kind: null,
@@ -938,6 +939,7 @@ describe('RunPicker', () => {
 
     it('names the configuration, the provenance and the weight of the run', () => {
       const rows = cardRows(mountPicker([run({
+        configuration_name: null,
         config_snapshot: 'ETHUSD_blocks.json',
         config_id: 'c'.repeat(64),
         app_version: '1.4.0',

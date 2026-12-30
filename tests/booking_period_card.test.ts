@@ -37,7 +37,7 @@ describe('booking_period_card', () => {
      * the run heard nothing from says so in its tick count.
      */
     it('says a band nobody could measure as a dash, and how many ticks the period applied', () => {
-      const unvalued = periodCard({ ...PERIOD, min_equity: null, max_equity: null, final_equity: null, max_drawdown: null })
+      const unvalued = periodCard({ ...PERIOD, min_equity: null, max_equity: null, final_equity: null, period_max_drawdown: null })
       expect(pair(unvalued.details, 'Equity band')?.value).toBe('—')
       expect(pair(unvalued.details, 'Final equity')?.value).toBe('—')
       expect(pair(unvalued.details, 'Max DD')?.value).toBe('—')

@@ -24,11 +24,11 @@ import { scaled, showPanel, withColumns, FIXTURES_SHOWN, README_ARRANGEMENT as A
 const OUT = '/app/docs/images'
 const RUN = '20261007_145935_5f9186f8'
 const UNIT = 'EURUSD_blocks_09'
-const SESSION = '20261126_104414_8d45141a'
-const DEPLOYMENT = 'deploy_20261126_103825_c40a57d3'
+const SESSION = '20261230_095128_2664f01e'
+const DEPLOYMENT = 'deploy_20261230_094543_a847990d'
 // a session of that deployment, so the panels beside it show the bot's run
-const DEPLOYMENT_SESSION = '20261126_104042_23207043'
-const SWEEP = 'sweep_20261126_104659_beca7250'
+const DEPLOYMENT_SESSION = '20261230_094714_0e89d1cc'
+const SWEEP = 'sweep_20261230_095458_a58013a7'
 const HIDDEN = (process.env['PICTURES_HIDE'] ?? '').split(',').map(word => word.trim().toLowerCase()).filter(Boolean)
 
 async function prepare(page: Page): Promise<void> {

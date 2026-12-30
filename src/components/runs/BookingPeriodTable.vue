@@ -280,7 +280,7 @@ const bands = computed<ListBand[]>(() => [
           <span :data-rank="3" class="figure-cell" :title="costs(row, row.currency)">
             {{ money(row.total_fees, row.currency) }}
           </span>
-          <span :data-rank="3" class="figure-cell">{{ drawdown(row.max_drawdown, row.currency) }}</span>
+          <span :data-rank="3" class="figure-cell">{{ drawdown(row.period_max_drawdown, row.currency) }}</span>
           <span :data-rank="5" class="figure-cell">{{ opening(row.opening_equity, row.currency) }}</span>
           <span :data-rank="5" class="figure-cell band-cell">
             {{ band(row.min_equity, row.max_equity, row.currency) }}

@@ -61,10 +61,10 @@ describe('SignalSourcesPanel', () => {
     expect(notice.find('[data-icon="status-warning"]').exists()).toBe(true)
     const figures = figuresOf(wrapper, SIGNAL.units[0]!.source)
     expect(figures.map(figure => figure.label)).not.toContain('Prompt version')
-    const stamped = figuresOf(mountWith(variant({ config_fingerprint: 'a1b2c3', data_origin: '' })), SIGNAL.units[0]!.source)
+    const stamped = figuresOf(mountWith(variant({ config_fingerprint: 'a1b2c3', data_nature: '' })), SIGNAL.units[0]!.source)
     expect(stamped.find(figure => figure.label === 'Config fingerprint')).toEqual({ label: 'Config fingerprint', value: 'a1b2c3' })
     expect(mountWith(variant({ config_fingerprint: 'a1b2c3' })).find('.notice.mixed').exists()).toBe(false)
-    expect(stamped.find(figure => figure.label === 'Data origin')?.value).toBe('not stamped')
+    expect(stamped.find(figure => figure.label === 'Data nature')?.value).toBe('not stamped')
   })
 
   /** `{}` is not measured — on a feed, not measurable — and a null coverage is no full one. */

@@ -350,8 +350,8 @@ describe('BookingPeriodTable', () => {
    * a row carries. A decline has only one direction, so it is always rendered as a magnitude.
    */
   it('renders a decline as a magnitude whichever sign arrived', () => {
-    const negative = mountTable([period({ max_drawdown: -22000.12 })]).text()
-    const positive = mountTable([period({ max_drawdown: 22000.12 })]).text()
+    const negative = mountTable([period({ period_max_drawdown: -22000.12 })]).text()
+    const positive = mountTable([period({ period_max_drawdown: 22000.12 })]).text()
     expect(negative).toContain('22,000.12')
     expect(negative).not.toContain('-22,000.12')
     expect(negative).toBe(positive)

@@ -54,6 +54,7 @@ function runRow(overrides: Partial<RunInfo> & Pick<RunInfo, 'run_id' | 'group' |
     ticks_from: null,
     orders_to: null,
     data_windows: null,
+    configuration_name: null,
     config_snapshot: 'config.json',
     ...overrides,
   }

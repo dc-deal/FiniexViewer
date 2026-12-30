@@ -2,14 +2,14 @@
   "key": [
     "unit_name"
   ],
-  "served_at": "2026-12-25T10:42:27.275957Z",
+  "served_at": "2026-12-30T19:03:41.345199Z",
   "units": [
     {
       "unit_name": "spot_venue_day_boundary",
       "cadence_timeframe": "M1",
       "cadence_s": 60.0,
       "written_at": "2026-10-22T12:37:25.711505Z",
-      "age_s": 5522701.564452,
+      "age_s": 5984775.633694,
       "recording": "stopped",
       "truncated_tail": false,
       "first_frame": {

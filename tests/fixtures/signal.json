@@ -1,25 +1,25 @@
 {
-  "run_id": "20261126_104627_549c9ec2",
+  "run_id": "20261230_095431_abe2ef0e",
   "units": [
     {
       "source": "crypto_sentiment",
       "series_kind": "archive",
-      "data_origin": "live",
+      "data_nature": "live",
       "config_fingerprint": "mixed",
       "prompt_version": "",
-      "cadence_seconds": 599.658,
-      "snapshot_count": 17261,
+      "cadence_seconds": 599.705,
+      "snapshot_count": 22543,
       "archive_start": "2026-07-16T11:49:22.794000+00:00",
-      "archive_end": "2026-11-21T23:50:15.902000+00:00",
+      "archive_end": "2026-12-26T23:50:20.676000+00:00",
       "gap_counts": {
         "short": 7,
         "large": 6
       },
-      "sequence": "contiguous  1→13,925  (0 holes)",
+      "sequence": "contiguous  1→19,207  (0 holes)",
       "trigger_reasons": {
-        "scheduled": 13900,
-        "breaking": 796,
-        "boot": 98
+        "scheduled": 18934,
+        "breaking": 1017,
+        "boot": 125
       },
       "trigger_unknown": 2467,
       "usages": [
@@ -42,22 +42,22 @@
     {
       "source": "forex_macro_sentiment",
       "series_kind": "archive",
-      "data_origin": "live",
+      "data_nature": "live",
       "config_fingerprint": "mixed",
       "prompt_version": "",
-      "cadence_seconds": 599.912,
-      "snapshot_count": 16505,
+      "cadence_seconds": 599.92,
+      "snapshot_count": 21601,
       "archive_start": "2026-07-16T11:51:44.951000+00:00",
-      "archive_end": "2026-11-21T23:50:16.136000+00:00",
+      "archive_end": "2026-12-26T23:50:05.429000+00:00",
       "gap_counts": {
         "short": 8,
         "large": 6
       },
-      "sequence": "contiguous  1→13,259  (0 holes)",
+      "sequence": "contiguous  1→18,355  (0 holes)",
       "trigger_reasons": {
-        "scheduled": 13927,
-        "boot": 98,
-        "breaking": 91
+        "scheduled": 18966,
+        "boot": 125,
+        "breaking": 121
       },
       "trigger_unknown": 2389,
       "usages": [

@@ -134,7 +134,7 @@ describe('sweep_rows', () => {
   /** Only where the ranking compares unlike things: failed combinations, unlike code, lost records. */
   it('says nothing where the combinations compare alike, and a word for each thing that is off', () => {
     expect(sweepNotices(SWEEP, DETAIL)).toEqual([])
-    const off = sweepNotices({ ...SWEEP, error_count: 2 }, {
+    const off = sweepNotices({ ...SWEEP, errored_run_count: 2 }, {
       ...DETAIL,
       combinations: [
         combination({ run_id: 'run_a', logic_version: 18 }),

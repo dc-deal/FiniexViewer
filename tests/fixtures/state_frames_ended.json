@@ -2,21 +2,21 @@
   "key": [
     "unit_name"
   ],
-  "served_at": "2026-12-25T10:42:24.995685Z",
+  "served_at": "2026-12-30T19:03:38.939875Z",
   "units": [
     {
       "unit_name": "state_frames_test",
       "cadence_timeframe": "M1",
       "cadence_s": 60.0,
-      "written_at": "2026-11-26T10:44:22.610530Z",
-      "age_s": 2505482.385155,
+      "written_at": "2026-12-30T09:51:44.293802Z",
+      "age_s": 33114.646073,
       "recording": "ended",
       "truncated_tail": false,
       "first_frame": {
-        "written_at": "2026-11-26T10:44:21.095596Z",
+        "written_at": "2026-12-30T09:51:40.637891Z",
         "process_memory": {
-          "rss_bytes": 558555136,
-          "private_bytes": 485003264
+          "rss_bytes": 411963392,
+          "private_bytes": 335712256
         }
       },
       "outcome": {
@@ -24,9 +24,9 @@
         "failed_count": 0,
         "total_units": 1,
         "failed_unit_names": [],
-        "first_failure_name": "",
-        "first_failure_error": "",
-        "emergency_reason": "",
+        "first_failure_name": null,
+        "first_failure_error": null,
+        "emergency_reason": null,
         "shutdown_mode": "normal",
         "operator_interrupted": false,
         "refused_at_first_tick": false,
@@ -43,7 +43,7 @@
       "frame": {
         "record_kind": "frame",
         "frame_time": "2026-01-25T08:00:00.320000Z",
-        "written_at": "2026-11-26T10:44:22.610530Z",
+        "written_at": "2026-12-30T09:51:44.293802Z",
         "written_for": "shutdown",
         "cadence_slot": null,
         "ticks_processed": 5980,
@@ -115,8 +115,8 @@
         "closed_bars": {},
         "order_id": null,
         "process_memory": {
-          "rss_bytes": 558555136,
-          "private_bytes": 484999168
+          "rss_bytes": 411963392,
+          "private_bytes": 335712256
         }
       }
     }

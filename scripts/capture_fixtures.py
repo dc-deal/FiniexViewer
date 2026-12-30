@@ -135,7 +135,9 @@ LIVE_RUN = '20261007_152959_0275a107'
 # Re-pinned the same day to the production under contract 60: the main history, as before; no figure moved.
 # Re-pinned 2026-11-26 to the production under contract 68: the main history, as before; no figure moved,
 # and every session with figures recorded its five drawdown periods.
-DEPLOY = 'deploy_20261126_103825_c40a57d3'
+# Re-pinned 2026-12-30 to the catalog produced again under contract 84, the id FiniexTestingIDE named;
+# no money figure and no count of a trade or an order moved.
+DEPLOY = 'deploy_20261230_094543_a847990d'
 
 # The sweep the ranking fixtures come from: a stored search of several combinations, every one of
 # them usable, ranked by an objective the sweep DECLARED — the case the Sweeps panel has to get
@@ -169,7 +171,9 @@ DEPLOY = 'deploy_20261126_103825_c40a57d3'
 #
 # Re-pinned 2026-11-26 to the production under contract 68, the id FiniexTestingIDE named; no figure
 # moved.
-SWEEP = 'sweep_20261126_104659_beca7250'
+# Re-pinned 2026-12-30 to the catalog produced again under contract 84, the id FiniexTestingIDE named;
+# no money figure and no count of a trade or an order moved.
+SWEEP = 'sweep_20261230_095458_a58013a7'
 
 # The run header written from a tree with uncommitted changes, whose `changes` is a SAMPLE shorter
 # than its `uncommitted_count` - the case a panel gets wrong by counting the list. The catalog runs
@@ -194,7 +198,8 @@ DIRTY_RUN = '20261012_205715_c3b41fff'
 # day under 60.
 # Re-pinned 2026-11-26 to its production under contract 68, the id FiniexTestingIDE named: its frames
 # carry the account's drawdown, all but the first, which comes before the first valuation.
-STATE_ENDED_RUN = '20261126_104414_8d45141a'
+# Re-pinned 2026-12-30 to the production under contract 84, the id FiniexTestingIDE named.
+STATE_ENDED_RUN = '20261230_095128_2664f01e'
 STATE_STOPPED_RUN = '20261022_123713_e059d354'
 
 # What a drawing worker records over time (contract 55): the fixture catalog's
@@ -206,14 +211,17 @@ STATE_STOPPED_RUN = '20261022_123713_e059d354'
 # Re-pinned 2026-11-20 to its production under contract 59, the id FiniexTestingIDE named, and the same
 # day under 60.
 # Re-pinned 2026-11-26 to its production under contract 68, the id FiniexTestingIDE named.
-SERIES_RUN = '20261126_104454_3fa284ed'
+# Re-pinned 2026-12-30 to the production under contract 84, the id FiniexTestingIDE named.
+SERIES_RUN = '20261230_095244_ad3fa8d0'
 
 # The signal sources a run read (viewer#66): the fixture catalog's `signal_feed`, a backtest with a
 # signal worker whose sources and tick feeds are disturbed by planned outages — two sources, gaps,
 # stale ticks and a producer configuration that changed within the series, the cases the section has
 # to get right. The pinned run above reads no source, so it serves an empty list. Pinned 2026-12-22
 # to its production under contract 68, the id FiniexTestingIDE named as a golden sample.
-SIGNAL_RUN = '20261126_104627_549c9ec2'
+# Re-pinned 2026-12-30 to the catalog produced again under contract 84, the id FiniexTestingIDE named;
+# no money figure and no count of a trade or an order moved.
+SIGNAL_RUN = '20261230_095431_abe2ef0e'
 
 TARGETS = [
     ('runs_list.json', 'reports/runs'),
@@ -517,9 +525,9 @@ pinned_sweep = next((row for row in sweeps.get('sweeps') or [] if row.get('sweep
 if pinned_sweep is None:
     sys.exit(f'pinned SWEEP {SWEEP} is ABSENT. It supplies the ranking fixtures; any sweep of several '
              'combinations, all of them ok, with a declared objective can replace it.')
-if pinned_sweep['run_count'] < 2 or pinned_sweep['error_count'] or not pinned_sweep['objective']:
+if pinned_sweep['run_count'] < 2 or pinned_sweep['errored_run_count'] or not pinned_sweep['objective']:
     sys.exit(f'pinned SWEEP {SWEEP} no longer QUALIFIES: run_count {pinned_sweep["run_count"]}, '
-             f'error_count {pinned_sweep["error_count"]}, objective {pinned_sweep["objective"]!r}.')
+             f'errored_run_count {pinned_sweep["errored_run_count"]}, objective {pinned_sweep["objective"]!r}.')
 
 # ---- fetch everything, THEN write. A target that fails stops the whole capture. ----
 

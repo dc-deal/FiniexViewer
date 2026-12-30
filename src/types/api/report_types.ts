@@ -123,13 +123,17 @@ export interface RunHeader {
   features_beyond_venue: string[] | null
   parent_id: string | null
   parent_kind: string | null
+  // the file the run was started from, named by its path in the project (contract 77): file names repeat,
+  // so `config_snapshot`, the file name alone, may be shared by two. Null on a run recorded before
+  // where the server's own records do not know it
+  configuration_name: string | null
   config_snapshot: string
   config_id: string
   // empty on a backtest, on a session that predates the field, and on one whose profile could not
   // be rendered
   rendered_config_id: string
   // the identity of a frozen document naming, at each value of the rendered configuration, the
-  // configuration layer that set it (contract 75); its content is not served yet. Null on a run
+  // configuration layer that set it (contract 75), served whole by `rendered-config` since contract 84. Null on a run
   // recorded before it, and where the configuration or its layers could not be rendered, traced or frozen
   rendered_config_layers_id: string | null
   app_version: string
@@ -346,6 +350,10 @@ export interface RunInfo {
   // Provenance, straight from the header
   app_version: string
   git_commit: string
+  // the file the run was started from, named by its path in the project (contract 77): file names repeat,
+  // so `config_snapshot`, the file name alone, may be shared by two. Null on a run recorded before
+  // where the server's own records do not know it
+  configuration_name: string | null
   config_snapshot: string
   /**
    * WHAT THE RUN DID, folded from its booking periods by the backend's own reductions — contract
@@ -625,13 +633,14 @@ export interface WarningsErrorsOutcome {
   failed_count: number
   total_units: number
   failed_unit_names: string[]
-  first_failure_name: string
-  first_failure_error: string
-  emergency_reason: string    // AutoTrader sessions only
+  // these three null where there is nothing to say (contract 83)
+  first_failure_name: string | null
+  first_failure_error: string | null
+  emergency_reason: string | null    // AutoTrader sessions only
   // AutoTrader sessions only. '' on a backtest means NOT APPLICABLE rather than unknown. DETAIL and
   // never a verdict: 'emergency' is alarming only when run_outcome is 'failed', because an
   // operator stopping a healthy session with Ctrl+C produces the same value.
-  shutdown_mode: string       // 'normal' | 'emergency'
+  shutdown_mode: string | null  // 'normal' | 'emergency'; null on a backtest
   // Resolves that ambiguity — but it is newer than most artifacts, which default it to false, so
   // it cannot be trusted on an older one. Mirrored, deliberately not rendered.
   operator_interrupted: boolean
@@ -992,12 +1001,12 @@ export interface BookingPeriodRow {
    * them. Rendered as a magnitude for that reason — a decline is a decline, so no information is
    * lost by dropping a sign that means nothing here. Null where the band is (contract 40).
    */
-  max_drawdown: number | null
+  period_max_drawdown: number | null
   /**
    * What the period CARRIES beside what it did (contract 35): the account's decline since its equity
    * curve began — a session continues the curve of the one before wherever its profile carries the
    * risk history over — with its share, ALREADY a percentage; and what was still open at the seal.
-   * `max_drawdown` above is the period's own amount, and no per-period share of it is served.
+   * `period_max_drawdown` above is the period's own amount, and no per-period share of it is served.
    * `null` on a run's own route where the run was recorded before contract 35; a deployment's route
    * serves what its ledger recorded.
    */
@@ -1143,6 +1152,10 @@ export interface StrategyConfig {
  */
 export interface RunConfigReport {
   run_id: string
+  // the file the run was started from, named by its path in the project (contract 77): file names repeat,
+  // so `config_snapshot`, the file name alone, may be shared by two. Null on a run recorded before
+  // where the server's own records do not know it
+  configuration_name: string | null
   config_snapshot: string
   config_id: string
   config: Record<string, unknown>

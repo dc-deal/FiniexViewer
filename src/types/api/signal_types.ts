@@ -20,7 +20,7 @@ export interface SignalSource {
   series_kind: string
   // three plain strings, empty where the producer did not stamp it — never "constant". `mixed` means
   // the series spans a change, and its scores are not comparable across it
-  data_origin: string
+  data_nature: string
   config_fingerprint: string
   // empty on an archive row: the archive's projection does not carry it, so it is unanswerable there
   prompt_version: string

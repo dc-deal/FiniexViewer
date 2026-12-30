@@ -59,7 +59,7 @@ export function periodFigures(period: PeriodRow): Figure[] {
     { label: t('PF'), value: numberOrNa(period.profit_factor, period.trade_count) },
     { label: t('Fees'), value: money(period.total_fees), title: feeSplit(period, money) },
     // a magnitude: the stored sign is not reliable across the archive
-    { label: t('Max DD'), value: orDash(period.max_drawdown, value => magnitude(value, period.currency)) },
+    { label: t('Max DD'), value: orDash(period.period_max_drawdown, value => magnitude(value, period.currency)) },
     // 0 on a trading day the run heard nothing from, which booked its row all the same (contract 40)
     { label: t('Ticks'), value: orDash(period.tick_count, count => count.toLocaleString('en-US')) },
     // stamped at the source since contract 17, null before — never `final_equity - net_pnl`

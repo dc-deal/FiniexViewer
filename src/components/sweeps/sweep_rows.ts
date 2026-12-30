@@ -210,10 +210,10 @@ function unledCurrencies(detail: SweepDetail): string[] {
 /** Only where the ranking compares unlike things — where everything is alike, nothing is said. */
 export function sweepNotices(sweep: SweepRow, detail: SweepDetail | undefined): SweepNotice[] {
   const notices: SweepNotice[] = []
-  if (sweep.error_count) {
+  if (sweep.errored_run_count) {
     notices.push({
-      word: `${sweep.error_count} ${t('with errors')}`,
-      sentence: `${plural(sweep.error_count, t('combination'), t('combinations'))} ${t('produced no usable data and are not ranked')}`,
+      word: `${sweep.errored_run_count} ${t('with errors')}`,
+      sentence: `${plural(sweep.errored_run_count, t('combination'), t('combinations'))} ${t('produced no usable data and are not ranked')}`,
     })
   }
   // a search allowed features its venue's API does not hold does not predict a session there
@@ -277,7 +277,7 @@ export function sweepCard(sweep: SweepRow, detail: SweepDetail | undefined): Fig
       { label: t('Started'), value: utcInstant(sweep.started) },
       // the spread of the starts, not how long the sweep took: the last run's duration falls outside it
       { label: t('Starts spread over'), value: duration(sweep.duration_s / 3600) },
-      { label: t('Combinations'), value: `${sweep.run_count} · ${sweep.ok_count} ${t('usable')}` },
+      { label: t('Combinations'), value: `${sweep.run_count} · ${sweep.ok_run_count} ${t('usable')}` },
       { label: t('Ranked by'), value: rankedBy(sweep, detail).sentence },
       ...best,
       ...sweepNotices(sweep, detail).map(notice => ({ label: notice.word, value: notice.sentence, tone: 'warning' })),

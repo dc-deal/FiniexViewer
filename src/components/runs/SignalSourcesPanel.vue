@@ -50,7 +50,7 @@ function sourceFigures(source: SignalSource): Figure[] {
   figures.push({ label: t('Gaps'), value: Object.keys(source.gap_counts).length ? counts(source.gap_counts) : t('not measured') })
   figures.push({ label: t('Triggers'), value: counts(source.trigger_reasons) })
   if (source.trigger_unknown > 0) figures.push({ label: t('Without a reason'), value: source.trigger_unknown.toLocaleString() })
-  figures.push(stamp(t('Data origin'), source.data_origin))
+  figures.push(stamp(t('Data nature'), source.data_nature))
   figures.push(stamp(t('Config fingerprint'), source.config_fingerprint))
   // empty on an archive row, where it is unanswerable rather than unchanged: said only where stamped
   if (source.prompt_version) figures.push(stamp(t('Prompt version'), source.prompt_version))
@@ -69,7 +69,7 @@ function stamp(label: string, value: string): Figure {
  */
 function mixedStamps(source: SignalSource): string[] {
   const stamps: Array<[string, string]> = [
-    [t('Data origin'), source.data_origin],
+    [t('Data nature'), source.data_nature],
     [t('Config fingerprint'), source.config_fingerprint],
     [t('Prompt version'), source.prompt_version],
   ]

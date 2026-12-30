@@ -759,6 +759,7 @@ function runInfo(overrides: Partial<RunInfo> = {}): RunInfo {
     ticks_from: null,
     orders_to: null,
     data_windows: null,
+    configuration_name: null,
     config_snapshot: 'autotrader_config.json',
     ...overrides,
   }
@@ -785,6 +786,7 @@ describe('RunHeaderPanel', () => {
       features_beyond_venue: null,
       parent_id: null,
       parent_kind: null,
+      configuration_name: null,
       config_snapshot: 'ETHUSD_blocks.json',
       config_id: 'abc',
       rendered_config_id: '',

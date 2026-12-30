@@ -41,7 +41,7 @@
   "Closed in parts": {"field": ["lots", "entry_lots"], "doc": "order-events", "their": null, "ours": null, "note": ""},
   "Code": {"field": ["code_summary", "git_commit", "git_branch", "git_dirty"], "doc": "deployments", "their": null, "ours": null, "note": ""},
   "Combination in sweep": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved src/components/runs/RunHeaderPanel.vue"},
-  "Combinations": {"field": ["run_count", "ok_count"], "doc": "directory", "their": null, "ours": null, "note": ""},
+  "Combinations": {"field": ["run_count", "ok_run_count"], "doc": "sweeps", "their": null, "ours": null, "note": ""},
   "Command line": {"field": "command_line", "doc": "activities", "their": null, "ours": null, "note": ""},
   "Commission": {"field": "total_commission", "doc": "portfolio", "their": "Commission", "ours": null, "note": ""},
   "Commit before": {"field": null, "doc": null, "their": null, "ours": null, "note": "unresolved src/components/deployments/SessionsTable.vue"},
@@ -326,7 +326,7 @@
   "submitted": {"field": "total_submitted", "doc": "pending-orders", "their": null, "ours": null, "note": ""},
   "swap": {"field": ["swap_cost", "total_swap"], "doc": "booking-periods", "their": null, "ours": null, "note": ""},
   "vol": {"field": "volume", "doc": "trade-history", "their": null, "ours": null, "note": ""},
-  "with errors": {"field": "error_count", "doc": "warnings-errors", "their": null, "ours": null, "note": ""},
+  "with errors": {"field": "errored_run_count", "doc": "warnings-errors", "their": null, "ours": null, "note": ""},
   "written": {"field": ["age_s", "written_at"], "doc": "state-frames", "their": null, "ours": null, "note": ""},
   "written for": {"field": "written_for", "doc": "state-frames", "their": null, "ours": null, "note": ""}
 }

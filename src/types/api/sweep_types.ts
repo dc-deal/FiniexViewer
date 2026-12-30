@@ -14,8 +14,8 @@ export interface SweepRow {
   duration_s: number
   // how many distinct combinations it holds; `count` on one sweep's response counts ROWS instead
   run_count: number
-  ok_count: number
-  error_count: number
+  ok_run_count: number
+  errored_run_count: number
   decision_logic_type: string
   decision_version: string
   // the scenario set that was swept, with the sweep's own tag stripped off
@@ -173,8 +173,8 @@ export interface SweepCombination {
   strategy_config_json: string
   input_plane: string
   data_format_versions: string
-  origin_classes: string
-  origin_evidence_grades: string
+  data_origin_classes: string
+  data_origin_evidence_grades: string
   price_bases: string
   input_files: number | null
   // since contract 59 the files whose origin no stamp attests, whatever their class; a row with

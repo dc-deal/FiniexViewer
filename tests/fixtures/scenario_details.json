@@ -7,8 +7,8 @@
       "data_broker_type": "mt5",
       "market_type": "forex",
       "data_format_versions": "1.0.5",
-      "origin_classes": "production",
-      "origin_evidence_grades": "attested",
+      "data_origin_classes": "production",
+      "data_origin_evidence_grades": "attested",
       "price_bases": "quote_driven",
       "modelled_spread": null,
       "account_currency": "EUR",
@@ -38,8 +38,8 @@
       "data_broker_type": "mt5",
       "market_type": "forex",
       "data_format_versions": "1.0.3",
-      "origin_classes": "production",
-      "origin_evidence_grades": "attested",
+      "data_origin_classes": "production",
+      "data_origin_evidence_grades": "attested",
       "price_bases": "quote_driven",
       "modelled_spread": null,
       "account_currency": "EUR",
@@ -69,8 +69,8 @@
       "data_broker_type": "kraken_spot",
       "market_type": "crypto",
       "data_format_versions": "1.2.0",
-      "origin_classes": "production",
-      "origin_evidence_grades": "attested",
+      "data_origin_classes": "production",
+      "data_origin_evidence_grades": "attested",
       "price_bases": "order_driven",
       "modelled_spread": {
         "factor": 1.0,
@@ -107,8 +107,8 @@
       "data_broker_type": "mt5",
       "market_type": "forex",
       "data_format_versions": "",
-      "origin_classes": "",
-      "origin_evidence_grades": "",
+      "data_origin_classes": "",
+      "data_origin_evidence_grades": "",
       "price_bases": "",
       "modelled_spread": null,
       "account_currency": "EUR",
@@ -138,8 +138,8 @@
       "data_broker_type": "mt5",
       "market_type": "forex",
       "data_format_versions": "1.0.3",
-      "origin_classes": "production",
-      "origin_evidence_grades": "attested",
+      "data_origin_classes": "production",
+      "data_origin_evidence_grades": "attested",
       "price_bases": "quote_driven",
       "modelled_spread": null,
       "account_currency": "EUR",
@@ -169,8 +169,8 @@
       "data_broker_type": "mt5",
       "market_type": "forex",
       "data_format_versions": "1.0.5",
-      "origin_classes": "production",
-      "origin_evidence_grades": "attested",
+      "data_origin_classes": "production",
+      "data_origin_evidence_grades": "attested",
       "price_bases": "quote_driven",
       "modelled_spread": null,
       "account_currency": "EUR",
@@ -204,7 +204,7 @@
         "ETHUSD"
       ],
       "price_bases": "order_driven",
-      "origin_classes": "production"
+      "data_origin_classes": "production"
     },
     {
       "data_broker_type": "mt5",
@@ -214,7 +214,7 @@
         "EURGBP"
       ],
       "price_bases": "quote_driven",
-      "origin_classes": "production"
+      "data_origin_classes": "production"
     }
   ],
   "keys": {

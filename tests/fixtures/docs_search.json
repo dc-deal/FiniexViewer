@@ -5,48 +5,48 @@
     "line"
   ],
   "query": "expectancy",
-  "passages_searched": 338,
+  "passages_searched": 356,
   "hits": [
     {
       "document": "run-summary",
       "heading": "The R figures, and when they are null",
       "line": 112,
-      "score": 6.328,
+      "score": 6.46,
       "snippet": "## The R figures, and when they are null `expectancy` is the mean R. It is **null when no trade of the run has an R**, as with a logic that keeps its own stop: the position carries none, so there is nothing to divide by."
     },
     {
       "document": "sweeps",
       "heading": "A combination without a value is counted, not ranked",
       "line": 91,
-      "score": 6.081,
+      "score": 6.214,
       "snippet": "ion whose days were all sealed before its first valuation, `expectancy` of a run none of whose trades has an R, or a column a row was written before. So a sweep that declares `expectancy` over a strategy keeping its own "
     },
     {
       "document": "sweeps",
       "heading": "The KPIs",
-      "line": 203,
-      "score": 4.542,
+      "line": 205,
+      "score": 4.17,
       "snippet": "### The KPIs `net_pnl`, `expectancy`, `win_rate`, `profit_factor`, `account_max_drawdown`, `total_fees` and the trade counts are what a combination is judged on. Several of them are null rather than zero, and the distinc"
     },
     {
       "document": "run-summary",
       "heading": "What one currency row says",
       "line": 40,
-      "score": 3.723,
+      "score": 3.832,
       "snippet": "ax_dd_pct` · `account_max_drawdown_unit` | the decline | | `expectancy` · `avg_win_r` · `avg_loss_r` · `r_trade_count` · `r_win_count` · `r_loss_count` | the R figures | | `avg_mae_winners` · `avg_mae_losers` · `avg_mfe_"
     },
     {
       "document": "trade-history",
       "heading": "The analytics, one entry per account currency",
       "line": 194,
-      "score": 2.553,
+      "score": 2.642,
       "snippet": "e `trade_count` it covers. | Field | Meaning | |---|---| | `expectancy` | mean R over the trades that have a defined R; null when none has | | `r_trade_count` | trades that had a stop loss, so R is defined | | `avg_win_r"
     },
     {
       "document": "contract-log",
-      "heading": "Versions 70 and earlier",
-      "line": 119,
-      "score": 0.79,
+      "heading": "Versions 79 and earlier",
+      "line": 127,
+      "score": 0.701,
       "snippet": "e` for a stored artifact that no longer matches its model, `expectancy` null where no trade has an R, and a sweep ranked by `expectancy` counts such runs in `unranked`. - **Version 45** — 2026-10-30 (#625): A venue's API"
     }
   ],
