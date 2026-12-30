@@ -838,6 +838,12 @@ function toggle(row: LayerState): void {
   border-left: 1px solid var(--color-border);
 }
 
+/* a topic's rows keep the guide and give up the gap beside it: a third level in a narrow panel broke
+   the labels of the options */
+.layer-list.group-body {
+  padding-left: 0;
+}
+
 /* a heading that folds what is under it: the heading's own words, a control by its marker */
 .source-fold {
   display: flex;
@@ -1028,7 +1034,7 @@ function toggle(row: LayerState): void {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: var(--space-xs) var(--space-sm) var(--space-xs) calc(var(--space-xs) + 1em + 22px + 3 * var(--space-xs) + 1em);
+  padding: var(--space-xs) 0 var(--space-xs) calc(var(--space-xs) + 1em + 22px + 3 * var(--space-xs) + 1em);
   border-top: 1px solid var(--color-border);
   background-color: var(--color-bg-elevated);
 }

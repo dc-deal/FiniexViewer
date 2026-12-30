@@ -121,11 +121,11 @@ test('a narrowed run list survives a reload', async ({ page }) => {
 
   const before = await page.locator('.run-list .record-row:not(.record-unseen)').count()
   // a term that narrows without emptying: the picker searches the run id and the SET name, and
-  // the capture holds several `tunnel_swing` runs that stand alone — the list's default leaves a
+  // the capture holds several `trend_channel_reference` runs that stand alone — the list's default leaves a
   // deployment's sessions to their own panel. The search stands folded into its button.
   await page.locator('.facet-search-toggle').first().click()
-  await page.locator('input.facet-search').first().fill('tunnel_swing')
-  await expect.poll(async () => (await storedBar(page, 'runs'))?.search).toBe('tunnel_swing')
+  await page.locator('input.facet-search').first().fill('trend_channel_reference')
+  await expect.poll(async () => (await storedBar(page, 'runs'))?.search).toBe('trend_channel_reference')
   const narrowed = await page.locator('.run-list .record-row:not(.record-unseen)').count()
   expect(narrowed).toBeGreaterThan(0)
   expect(narrowed).toBeLessThan(before)
