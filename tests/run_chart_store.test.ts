@@ -841,7 +841,37 @@ describe('useRunChartStore', () => {
     await flushPromises()
   })
 
-  /** A session declares only where its window starts: it is drawn to the end of what is covered. */
+  /**
+   * A session that ended is drawn to the close of its last booking period: to the end of the coverage,
+   * one of minutes was a single bar at the edge of months (on screen 2026-12-30). While the periods are
+   * on their way nothing is asked, or the long stretch would be loaded first.
+   */
+  it('ends a session where its last booking period closed, and waits for the periods', async () => {
+    const session: RunInfo = {
+      ...runInfo, run_id: 'session_1', group: 'autotrader',
+      data_windows: [{ unit_name: 'demo_btcusd_bot', start_date: '2026-10-01T00:00:00+00:00', end_date: null }],
+    }
+    useRunsStore().runs = [session]
+    useContextStore().selectRun('session_1')
+    const reports = useRunReportsStore()
+    reports.config = { run_id: 'session_1', config: { broker_type: 'kraken_spot', symbol: 'BTCUSD' } } as unknown as RunConfigReport
+    reports.tradeHistory = { trades: [] } as unknown as TradeHistoryReport
+    reports.loadingBookingPeriods = true
+    const chart = useRunChartStore()
+    chart.attach()
+    await flushPromises()
+    expect(apiClient.getBars).not.toHaveBeenCalled()
+    const period = (unit_name: string, closed_at: string) => ({ unit_name, opened_at: '2026-10-01T00:00:00+00:00', closed_at })
+    reports.bookingPeriods = { periods: [
+      period('demo_btcusd_bot', '2026-10-01T22:00:00+00:00'), period('demo_btcusd_bot', '2026-10-02T01:30:00+00:00'),
+      period('another_bot', '2026-10-05T00:00:00+00:00'),
+    ] } as unknown as typeof reports.bookingPeriods
+    reports.loadingBookingPeriods = false
+    await flushPromises()
+    expect(Date.parse(vi.mocked(apiClient.getBars).mock.lastCall![4])).toBe(Date.parse('2026-10-02T01:30:00+00:00'))
+  })
+
+  /** A session still running has no booking period closed: it is drawn to the end of what is covered. */
   it('draws a session in the market its configuration names, to the end of the coverage', async () => {
     const session: RunInfo = {
       ...runInfo, run_id: 'session_1', group: 'autotrader',

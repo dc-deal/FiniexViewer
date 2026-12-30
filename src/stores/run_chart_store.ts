@@ -121,11 +121,28 @@ export const useRunChartStore = defineStore('runChart', () => {
   const unitCoverage = computed<CoverageEntry | null>(() =>
     unit.value ? coverage.value[marketKey(unit.value)] ?? null : null)
 
-  /** The window drawn, as ISO-8601: the unit's span, an open one ending where the coverage ends. */
+  /**
+   * Where a unit that declares no end stopped: the close of its last booking period, which is its last
+   * frame's instant (measured 2026-12-30 on five sessions). 108 of 130 stored sessions declare none,
+   * and drawn to the end of the coverage a session of minutes was one bar at the edge of months.
+   */
+  const lastClosed = computed<string | null>(() => {
+    const closes = (reports.bookingPeriods?.periods ?? [])
+      .filter(period => period.unit_name === unit.value?.name)
+      .map(period => period.closed_at)
+      .filter(at => Number.isFinite(Date.parse(at)))
+    return closes.length ? closes.reduce((last, at) => Date.parse(at) > Date.parse(last) ? at : last) : null
+  })
+
+  /**
+   * The window drawn, as ISO-8601: the unit's span. One without a declared end waits for its booking
+   * periods, and ends where the coverage does only where it has none — a session still running.
+   */
   const window = computed<{ from: string, to: string } | null>(() => {
     const entry = unitCoverage.value
     if (!unit.value?.from || !entry || entry === 'none') return null
-    return { from: unit.value.from, to: unit.value.to ?? entry.end }
+    if (unit.value.to === null && lastClosed.value === null && reports.loadingBookingPeriods) return null
+    return { from: unit.value.from, to: unit.value.to ?? lastClosed.value ?? entry.end }
   })
 
   /** The timeframes the archive renders for the market, shortest first. */

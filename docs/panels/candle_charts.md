@@ -41,7 +41,10 @@ it says so and draws nothing.
   (`first_tick_time` … `last_tick_time`) — that span is drawn rather than the declared window, which
   a unit can run past. A session names one market for the run in its configuration
   (`broker_type`, `symbol`, an untyped record read at runtime) and only the start of its window
-  (`data_windows`): it is drawn to the end of the coverage. A unit that processed no tick, or
+  (`data_windows`): it is drawn to
+  the close of its last booking period, which is its last frame's instant, and to the end of the
+  coverage only while it has none — a session still running. Until 2026-12-30 every session ran to the
+  end of the coverage, and one of minutes was a single bar at the edge of months. A unit that processed no tick, or
   whose market nothing names, stays in the list, disabled, with the reason.
 - **The unit is the scenario in focus** (operator, 2026-10-16) — one focus for the lists and the
   chart. A unit chosen in the chart's quick bar puts it in focus for every panel, and the focus
