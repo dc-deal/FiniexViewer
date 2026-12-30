@@ -166,16 +166,20 @@ const occupied = computed(() => {
 const axis = computed(() => {
   const threshold = props.collapseGapsLongerThan
   const pieces = occupied.value
-  if (threshold <= 0 || pieces.length < 2 || length.value <= 0) {
+  if (threshold <= 0 || !pieces.length || length.value <= 0) {
     return {
       segments: [{ from: props.from, to: props.to, at: 0, width: 100 }] as Segment[],
       breaks: [] as Break[],
     }
   }
 
+  // an empty stretch before the first piece or after the last is removed by the same rule: a frame that
+  // ends in one drew it to scale, and every bar shrank to a sliver beside it (on screen 2026-12-30)
+  const lead = pieces[0]!.from - props.from
+  const trail = props.to - pieces[pieces.length - 1]!.to
   // group the kept stretches, absorbing any gap that is not worth removing
-  const kept: { from: number, to: number }[] = [{ from: props.from, to: pieces[0]!.to }]
-  const removed: number[] = []
+  const kept: { from: number, to: number }[] = [{ from: lead > threshold ? pieces[0]!.from : props.from, to: pieces[0]!.to }]
+  const removed: number[] = lead > threshold ? [lead] : []
   for (let i = 1; i < pieces.length; i += 1) {
     const gap = pieces[i]!.from - pieces[i - 1]!.to
     if (gap > threshold) {
@@ -185,7 +189,8 @@ const axis = computed(() => {
       kept[kept.length - 1]!.to = pieces[i]!.to
     }
   }
-  kept[kept.length - 1]!.to = Math.max(kept[kept.length - 1]!.to, props.to)
+  if (trail > threshold) removed.push(trail)
+  else kept[kept.length - 1]!.to = Math.max(kept[kept.length - 1]!.to, props.to)
 
   const breakWidth = Math.min(BREAK_WIDTH_MAX, BREAK_BUDGET / removed.length)
   const dataWidth = 100 - removed.length * breakWidth
@@ -193,15 +198,17 @@ const axis = computed(() => {
   const segments: Segment[] = []
   const breaks: Break[] = []
   let cursor = 0
+  function breakHere(): void {
+    breaks.push({ at: cursor, length: removed[breaks.length]!, width: breakWidth })
+    cursor += breakWidth
+  }
   kept.forEach((piece, index) => {
-    if (index > 0) {
-      breaks.push({ at: cursor, length: removed[index - 1]!, width: breakWidth })
-      cursor += breakWidth
-    }
+    if (index > 0 || lead > threshold) breakHere()
     const width = total > 0 ? ((piece.to - piece.from) / total) * dataWidth : dataWidth
     segments.push({ from: piece.from, to: piece.to, at: cursor, width })
     cursor += width
   })
+  if (trail > threshold) breakHere()
   return { segments, breaks }
 })
 
@@ -231,8 +238,22 @@ interface Tick {
   edge: string
 }
 
-/** True where there are so many removals that labelling each would produce a smear. */
-const crowded = computed(() => axis.value.breaks.length > MAX_LABELLED_BREAKS)
+/**
+ * True where labelling each removal would produce a smear: too many of them, or two so close together
+ * that their words would print over each other, once the browser has measured the plot.
+ */
+const crowded = computed(() => {
+  const breaks = axis.value.breaks
+  if (breaks.length > MAX_LABELLED_BREAKS) return true
+  if (!measured.value) return false
+  return breaks.some((gap, index) => {
+    const next = breaks[index + 1]
+    if (!next) return false
+    const apart = ((next.at + next.width / 2 - gap.at - gap.width / 2) / 100) * axisPx.value
+    const words = (props.formatGap(gap.length).length + props.formatGap(next.length).length) / 2
+    return apart < words * charPx.value + LABEL_GAP_PX
+  })
+})
 
 const axisTicks = computed<Tick[]>(() => {
   // too many pieces to label: the two ends of the whole scale, and nothing between them

@@ -169,6 +169,29 @@ describe('TimelineChart', () => {
       expect(widths[0]).toBeGreaterThan(20)
     })
 
+    /**
+     * A frame set to end in an idle stretch drew that stretch to scale, and every bar shrank to a
+     * sliver beside it (operator, on screen 2026-12-30): the ends of the scale are held to the same rule.
+     */
+    it('removes an empty stretch at either end of the scale by the same rule', () => {
+      const wrapper = mountChart(spaced, -500, 1500, { collapseGapsLongerThan: 100, formatGap: (length: number) => `${length} idle` })
+      expect(wrapper.findAll('.gap-label').map(node => node.text())).toEqual(['500 idle', '900 idle', '580 idle'])
+      const widths = wrapper.findAll('.span').map(node => widthOf(node.attributes('style')))
+      expect(widths[0]).toBeCloseTo(widths[1] as number, 5)
+      expect(widths[0]).toBeGreaterThan(20)
+      expect(wrapper.findAll('.tick').map(node => node.text())).toEqual(['0 → 10', '910 → 920'])
+      // a short one stays: the piece reaches the end of the scale
+      const near = mountChart(spaced, -50, 960, { collapseGapsLongerThan: 100 })
+      expect(near.findAll('.tick').map(node => node.text())).toEqual(['-50 → 10', '910 → 960'])
+    })
+
+    /** One period alone in a wide frame: its bar takes the plot, the rest is named. */
+    it('removes both ends around a single stretch', () => {
+      const wrapper = mountChart([spaced[0]!], -500, 1500, { collapseGapsLongerThan: 100 })
+      expect(wrapper.findAll('.gap-label')).toHaveLength(2)
+      expect(widthOf(wrapper.find('.span').attributes('style'))).toBeGreaterThan(80)
+    })
+
     it('leaves a gap shorter than the threshold in place', () => {
       const wrapper = mountChart(spaced, 0, 920, { collapseGapsLongerThan: 1000 })
       expect(wrapper.findAll('.gap')).toHaveLength(0)
