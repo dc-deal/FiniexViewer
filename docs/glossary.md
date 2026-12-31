@@ -5,6 +5,20 @@ FiniexTestingIDE's, defined in its `docs/glossary.md`, and every label on screen
 [The words](interface/figures_and_words_on_screen.md#the-words--the-backends-glossary-adopted-here)). This page holds only what
 that glossary has no word for: the words this viewer coins for its own display.
 
+A word a reader meets ON SCREEN is explained in an article of its own in `help/`, which is where its
+definition stands (see [Help Articles](interface/help_articles.md)); here is only what it must not be taken
+for:
+
+- **[bundle](../help/viewer-bundle.md)** — not *group*, a run's pipeline in FiniexTestingIDE and a stack of
+  tabs in the dock library; not *container*; not the JavaScript *bundle* a production build emits.
+- **[free chart](../help/viewer-free-chart.md)** — see *run-bound chart*.
+- **[in focus](../help/viewer-in-focus.md)** — what the *narrowing* below looks like to a reader.
+- **[window](../help/viewer-window.md)** of a run — not their *data window*, the stretch one unit was declared
+  to cover. In both projects a window is always a span of time, never a panel.
+
+*Pane* and *indicator series* are FiniexTestingIDE's own terms since its contract 81. A pane is never the
+docked *panel*, which holds the whole chart.
+
 Each was checked against FiniexTestingIDE's glossary and its documents before it was written here.
 Where the same word means something else there, the entry says so, because a reader who knows one
 project carries its meanings into the other.
@@ -16,28 +30,13 @@ each list is filtered and sorted, and where the panels are (the *placement*). St
 one versioned key and kept per browser tab: a new tab starts from the last one saved. Not *layout*,
 which is only a placement.
 
-**bundle** — A panel whose content is other panels, its *members*, stacked one below the other: the
-run report is one, its report sections the members. The word is on screen: the panel *Run bundle*,
-`Runs ▸ Run bundle` in the Panels menu, ⇲ *Back into the bundle* on a member's tab. Not *group* — in FiniexTestingIDE `group` is a
-run's pipeline, and in the dock library a group is a stack of tabs. Not *container*, which is their
-Docker container and the CSS size container a panel declares. Not the build's *bundle*, the
-JavaScript a production build emits, which the performance figures call the *start bundle*.
-
 **form** — What a panel does with its content, shown as its tab's symbol: a **list** (a reader
 picks; the pick is written into the link), a **sheet** (a reader reads) or a **chart** (a time
 axis). Not a venue's *balance sheet* (`venue_balances`).
 
-**free chart** — The chart of a market — a broker, a symbol and a timeframe — chosen with no run
-behind it: the panel *Free chart*, opened from the Panels menu. See *run-bound chart*.
-
 **Layers panel** — The panel that arranges what a chart draws beside its candles, one row per
 *drawing layer*: FiniexTestingIDE's word for one switchable set of drawings on a run's chart, and
 their own name for this panel. Their glossary never uses *layer* alone, and neither does this one.
-
-**indicator series** — FiniexTestingIDE's word, from its document `indicator-series` (contract 55):
-one worker's outputs drawn as one value per bar of its own timeframe, on the candles or in a pane of
-its own. A *worker* is theirs too: the unit of a strategy that computes such an output. See
-[Indicator Series](panels/indicator_series.md).
 
 **link** — The set of choices a group of panels shares: a run, its narrowing and its marked
 position, a deployment, a market. A list writes the choice it makes; every panel reads the choices
@@ -58,13 +57,6 @@ units show only it, or mark it, and the *run-bound chart* draws it. Stated once,
 *narrowing frame* — around the run report, and around a section opened as a panel where it filters
 that section's rows. Not the *subscription narrowing* of a worker in FiniexTestingIDE, and the
 frame is not their recorded state *frame*.
-
-**pane** — A band of a chart, stacked with the others on its one time axis and with a scale of its
-own: the run chart's pane of the candles on top, the volume's own pane below (viewer#57), a seam
-between two that the reader drags. FiniexTestingIDE's word from testingide#379, where a `pane` is a
-name and `price` the price chart (decided there 2026-10-16); not in its glossary or consumer
-documents, checked 2026-11-12. On screen as the volume's option *own pane*. Never the docked
-*panel*, which holds the whole chart. See [Chart Panes](panels/chart_panes.md).
 
 **panel** — Everything the reader keeps open beside the work: a list, a report section opened on its
 own, a chart. It has a form, a link and a tab, and it is docked — it never floats over another. The
@@ -97,12 +89,3 @@ the booking periods as a strip, the orders refused or expired as marks above it 
 FiniexTestingIDE's glossary or consumer documents, checked 2026-11-12, and not their *data window*:
 the lane holds marks, never a span of data. See [Chart Drawings and
 Layers](panels/chart_drawings_and_layers.md).
-
-**window** (of a run) — The stretch of a run's market time its scenarios are read in, where the run
-has more of them than the trade history summarises at (viewer#64): the scenario list, the booking
-periods, the trade history, the orders and the run chart's unit menu show the scenarios that reach
-into it, and the booking period timeline draws it as its frame. On screen as *Window*, named by its
-calendar unit (`Feb 2026`) or its two ends, as finely as its length needs (`02 Dec → 15 Dec 2025`). FiniexTestingIDE's word in its own sense — there a
-*window* is always a span of time — checked 2026-12-22; not their *data window*, which is the stretch
-ONE unit was declared to cover, and a choice of the reader's rather than anything a run declared.
-See [Scenario Roster and Focus](runs/scenario_roster_and_focus.md#a-window-of-time--a-run-of-many-scenarios).

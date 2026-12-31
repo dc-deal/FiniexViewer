@@ -62,3 +62,6 @@ markdown-it is loaded with the panel, not with the page.
 counts like any other, so *Back* returns to what was read before. A heading the document no longer has
 opens it at its start. See
 [What a word means](../interface/figures_and_words_on_screen.md#what-a-word-means--the-help-card-of-a-word).
+
+The viewer's own [help articles](../interface/help_articles.md) will stand in the same index and search once
+the server carries them.
