@@ -2,11 +2,11 @@
   "key": [
     "activity_id"
   ],
-  "measured_at": "2026-12-30T19:04:52.511573+00:00",
+  "measured_at": "2026-12-31T08:55:01.805338+00:00",
   "machine_memory": {
     "limit_bytes": 50514268160,
-    "used_bytes": 12301029376,
-    "used_pct": 24.4,
+    "used_bytes": 12255031296,
+    "used_pct": 24.3,
     "limit_source": "machine",
     "warn_at_pct": 80.0,
     "critical_at_pct": 90.0
@@ -27,7 +27,7 @@
       "pid": 85808,
       "command_line": "python/cli/api_server_cli.py",
       "started_at": "2026-12-30T15:45:03.173614+00:00",
-      "uptime_s": 11997.7,
+      "uptime_s": 61810.4,
       "working_tree": ".",
       "git_commit": "e0a23364",
       "origin_channel": "cli",
@@ -35,7 +35,7 @@
       "origin_principal": "operator",
       "origin_host": "h_x29og8",
       "console_session": null,
-      "rss_bytes": 688746496,
+      "rss_bytes": 753594368,
       "process_count": 1
     }
   ]

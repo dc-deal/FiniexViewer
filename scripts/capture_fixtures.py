@@ -94,7 +94,11 @@ BASE = 'http://localhost:5173/api/v1'
 #
 # Re-pinned 2026-11-26 to the catalog produced again under contract 68, the id FiniexTestingIDE named:
 # no figure moved, and every unit now carries its five drawdown periods, one of them still open.
-RUN = '20261126_103719_e17e2a2c'
+#
+# Re-pinned 2026-12-31 to the catalog produced again under contract 84, the id FiniexTestingIDE named: no
+# money figure and no count of a trade or an order moved; one warning more, "BROKER SPEC OLD", a fact
+# about the day of production.
+RUN = '20261230_094501_23540579'
 
 # The AutoTrader configuration fixture, and nothing else. Chosen for the RICHEST shape of the two
 # served under `config`: a real-venue profile carries `dry_run`, `execution` and `safety` beside

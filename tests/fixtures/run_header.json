@@ -1,21 +1,21 @@
 {
-  "run_id": "20261126_103719_e17e2a2c",
-  "start_time": "2026-11-26T10:37:19.390770Z",
+  "run_id": "20261230_094501_23540579",
+  "start_time": "2026-12-30T09:45:01.605205Z",
   "run_type": "simulation",
   "run_name": "report_coverage_reference",
   "parent_id": null,
   "parent_kind": null,
   "config_snapshot": "report_coverage_reference.json",
-  "configuration_name": null,
+  "configuration_name": "configs/scenario_sets/backtesting/report_coverage_reference.json",
   "config_id": "76988fb0d45da74a48c37ae0ce3a72daa54f66aa6f2c75f6a9d22d9a4e2dc4fe",
-  "rendered_config_id": "75010d575640b77af6bde00394c5761a0ef88d701ee26a0c4f19d09650419d7c",
-  "rendered_config_layers_id": null,
-  "composite_definition_id": null,
-  "composite_definition_fingerprint": null,
-  "composite_key_version": null,
+  "rendered_config_id": "02ccaa878399fedd64309909e484771c7ae5df7dfc0be71d8a137e9879bea5e9",
+  "rendered_config_layers_id": "cb220420aa480cbe6d4e098874e822e9d9bffd316dd443a3a3c2cb8ecf7e4356",
+  "composite_definition_id": "562b7925598ca35408a86f7bc08b6d8f8e2fc51b9682970103f6b26954f2f6db",
+  "composite_definition_fingerprint": "3b1ea893af67142b30a33517ffaf17e85a51f58867c4a8474b948bb497339e99",
+  "composite_key_version": 1,
   "twin_pairing": null,
   "app_version": "1.5.0",
-  "git_commit": "f0d6eea3",
+  "git_commit": "a6812909",
   "reporting": "expected",
   "origin": {
     "channel": "cli",
@@ -31,7 +31,7 @@
     "framework": {
       "root": ".",
       "in_repository": true,
-      "commit": "f0d6eea3",
+      "commit": "a6812909",
       "branch": "dev-1-6-0",
       "dirty": false,
       "uncommitted_count": 0,
@@ -128,5 +128,5 @@
   ],
   "run_purpose": "fixture",
   "features_beyond_venue": [],
-  "report_contract": 68
+  "report_contract": 84
 }
