@@ -83,6 +83,11 @@ const HINTS: HintDefinition[] = [
     text: t("What runs on the machine right now, read every few seconds while this panel is on show. An activity that runs inside another stands beneath it, and its memory is that one's. Its label opens its run, or its sweep. Rest the pointer on a row for its command line, its code and who started it."),
   },
   {
+    id: 'word-cards',
+    name: t('What a figure means'),
+    text: t('Rest the pointer on a name or its figure for what it means, in the words of the documentation. More opens the Documentation panel at the place that explains it. On the keyboard, the arrow keys move between the figures of a block, and Enter opens the documentation.'),
+  },
+  {
     id: 'documentation',
     name: t('Documentation'),
     text: t('What FiniexTestingIDE writes about its own figures and routes, as the server carries it. A link opens the document it names here, Back returns to where you were, and the document on show is still open after a reload.'),

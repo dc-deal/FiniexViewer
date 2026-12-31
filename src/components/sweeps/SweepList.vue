@@ -78,14 +78,14 @@ const columns: ListColumn[] = [
     rank: 1,
     hint: t("Each sweep's own objective, named on its line — its combinations stand in that order"),
   },
-  { label: t('Net P&L'), width: 'minmax(7rem, 14fr)', figure: true, rank: 1 },
-  { label: t('Trades'), width: 'minmax(4.5rem, 7fr)', figure: true, rank: 2 },
+  { label: t('Net P&L'), word: 'net_pnl', width: 'minmax(7rem, 14fr)', figure: true, rank: 1 },
+  { label: t('Trades'), word: 'total_trades', width: 'minmax(4.5rem, 7fr)', figure: true, rank: 2 },
   // what a mean R rests on — "a small count beside a striking expectancy is the thing to show"
   { label: t('R trades'), width: 'minmax(5.5rem, 7fr)', figure: true, rank: 2, hint: t('How many trades the R figures rest on') },
-  { label: t('Win rate'), width: 'minmax(5.5rem, 8fr)', figure: true, rank: 3 },
-  { label: t('PF'), width: 'minmax(3.5rem, 6fr)', figure: true, rank: 3 },
-  { label: t('Max DD'), width: 'minmax(7rem, 11fr)', figure: true, rank: 4 },
-  { label: t('Run'), width: 'minmax(0, 16fr)', rank: 2 },
+  { label: t('Win rate'), word: 'win_rate', width: 'minmax(5.5rem, 8fr)', figure: true, rank: 3 },
+  { label: t('PF'), word: 'profit_factor', width: 'minmax(3.5rem, 6fr)', figure: true, rank: 3 },
+  { label: t('Max DD'), word: 'drawdown', width: 'minmax(7rem, 11fr)', figure: true, rank: 4 },
+  { label: t('Run'), word: 'run_id', width: 'minmax(0, 16fr)', rank: 2 },
 ]
 
 /**

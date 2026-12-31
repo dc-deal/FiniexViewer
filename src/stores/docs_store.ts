@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import { getDocsIndex, getDocument, searchDocs } from '@/api/api_client'
 import type { DocsIndex, DocsSearch } from '@/types/api/docs_types'
+import type { WordPlace } from '@/types/word_types'
 
 /** How long the typing has to rest before the server is asked. */
 const SEARCH_PAUSE_MS = 250
@@ -28,6 +29,8 @@ export const useDocsStore = defineStore('docs', () => {
   const answer = shallowRef<DocsSearch | null>(null)
   const searchError = ref<string | null>(null)
   const searching = ref(false)
+  /** A place another panel asked to be read at; the documentation panel goes there and takes it away. */
+  const wanted = shallowRef<WordPlace | null>(null)
 
   let askedIndex = false
   const reading = new Set<string>()
@@ -91,5 +94,10 @@ export const useDocsStore = defineStore('docs', () => {
     searching.value = false
   }
 
-  return { index, indexError, texts, textErrors, answer, searchError, searching, loadIndex, read, search }
+  /** Asks for a place in a document; the panel may not be open yet, so the wish waits for it. */
+  function want(place: WordPlace | null): void {
+    wanted.value = place
+  }
+
+  return { wanted, want, index, indexError, texts, textErrors, answer, searchError, searching, loadIndex, read, search }
 })

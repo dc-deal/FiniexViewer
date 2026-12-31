@@ -12,6 +12,7 @@ import {
 import { useCheckTitles } from '@/composables/use_check_titles'
 import { useScenarioSelection } from '@/composables/use_scenario_selection'
 import { t } from '@/translate'
+import type { Word } from '@/word_register'
 
 /**
  * What the run came to — as BLOCKS rather than as a table.
@@ -40,34 +41,37 @@ const narrowed = computed(() => narrowing.shown.value !== null)
 /** The result itself: what was earned, and how reliably. */
 function result(row: RunSummaryCurrency): Figure[] {
   return [
-    { label: t('Net P&L'), value: amount(row.net_pnl, row.currency), tone: signClass(row.net_pnl) },
-    { label: t('Profit factor'), value: numberOrNa(row.profit_factor, row.total_trades) },
-    { label: t('Win rate'), value: percentOrNa(row.win_rate, row.total_trades) },
+    { label: t('Net P&L'), word: 'net_pnl', value: amount(row.net_pnl, row.currency), tone: signClass(row.net_pnl) },
+    { label: t('Profit factor'), word: 'profit_factor', value: numberOrNa(row.profit_factor, row.total_trades) },
+    { label: t('Win rate'), word: 'win_rate', value: percentOrNa(row.win_rate, row.total_trades) },
     {
       label: t('Expectancy'),
+      word: 'expectancy',
       value: rValue(row.expectancy, row.r_trade_count),
       title: t('R-denominated, so it means nothing without a trade that carried a stop'),
     },
-    { label: t('Avg win R'), value: rValue(row.avg_win_r, row.r_win_count) },
-    { label: t('Avg loss R'), value: rValue(row.avg_loss_r, row.r_loss_count) },
+    { label: t('Avg win R'), word: 'avg_win_r', value: rValue(row.avg_win_r, row.r_win_count) },
+    { label: t('Avg loss R'), word: 'avg_loss_r', value: rValue(row.avg_loss_r, row.r_loss_count) },
   ]
 }
 
 /** How much trading it took to get there. */
 function activity(row: RunSummaryCurrency): Figure[] {
   return [
-    { label: t('Trades'), value: `${row.total_trades} (${row.winning_trades}W/${row.losing_trades}L)` },
+    { label: t('Trades'), word: 'total_trades', value: `${row.total_trades} (${row.winning_trades}W/${row.losing_trades}L)` },
     {
       label: t('Longest streak'),
+      word: 'max_consecutive_wins',
       value: `${row.max_consecutive_wins}W / ${row.max_consecutive_losses}L`,
     },
-    { label: t('Mean hold'), value: held(row.avg_trade_duration_s, row.total_trades) },
-    { label: t('Gross profit'), value: amount(row.gross_profit, row.currency) },
+    { label: t('Mean hold'), word: 'avg_trade_duration_s', value: held(row.avg_trade_duration_s, row.total_trades) },
+    { label: t('Gross profit'), word: 'gross_profit', value: amount(row.gross_profit, row.currency) },
     // a magnitude: the loss half is reported as a positive figure, and a minus sign here would
     // claim a direction the field does not carry
-    { label: t('Gross loss'), value: magnitude(row.gross_loss, row.currency) },
+    { label: t('Gross loss'), word: 'gross_loss', value: magnitude(row.gross_loss, row.currency) },
     {
       label: t('Fees'),
+      word: 'total_fees',
       value: amount(row.total_fees, row.currency),
       title: t('The fees of the CLOSED trades — the same population the trade list and the booking periods sum, so all three agree.'),
     },
@@ -78,9 +82,10 @@ function activity(row: RunSummaryCurrency): Figure[] {
      */
     ...(row.fees_charged === row.total_fees ? [] : [{
       label: t('Charged'),
+      word: 'fees_charged',
       value: amount(row.fees_charged, row.currency),
       title: t('What the run charged in all, open positions included. It exceeds the fees above by what the still-open positions cost.'),
-    }]),
+    } satisfies Figure]),
     /*
      * The two excursions. They have no other home on the page: the trade list's own summary block
      * was removed because `trade_history.analytics[]` repeats this response field for field — but
@@ -89,10 +94,11 @@ function activity(row: RunSummaryCurrency): Figure[] {
      */
     {
       label: t('Worst against'),
+      word: 'largest_mae',
       value: magnitude(row.largest_mae, row.currency),
       title: t('How far the worst trade ran against the position before it closed — a magnitude, since the direction is in the name.'),
     },
-    { label: t('Best in favour'), value: amount(row.largest_mfe, row.currency) },
+    { label: t('Best in favour'), word: 'largest_mfe', value: amount(row.largest_mfe, row.currency) },
   ]
 }
 
@@ -114,6 +120,7 @@ function account(row: RunSummaryCurrency): Figure[] {
   if (row.unit_count > 1) {
     figures.push({
       label: t('Accounts'),
+      word: 'account',
       value: `${row.unit_count}`,
       title: t('Independent accounts, one balance each. The capital and the closing equity below are sums over them; no single account held either.'),
     })
@@ -121,6 +128,7 @@ function account(row: RunSummaryCurrency): Figure[] {
   figures.push(
     {
       label: t('Initial capital'),
+      word: 'total_initial_balance',
       value: amount(row.total_initial_balance, row.currency),
       // their portfolio document: the CASH the accounts started with, so at spot it and the final
       // equity do not subtract to a result
@@ -128,6 +136,7 @@ function account(row: RunSummaryCurrency): Figure[] {
     },
     {
       label: t('Deepest drawdown'),
+      word: 'drawdown',
       value: drawdownFigure(row.account_max_drawdown, row.account_max_dd_pct, row.currency),
       title: t('A magnitude: the sign is not reliable across the archive. The percentage is already multiplied.'),
     },
@@ -142,10 +151,11 @@ function account(row: RunSummaryCurrency): Figure[] {
     row.final_equity === null
       ? {
           label: t('Final equity, all accounts'),
+          word: 'total_final_equity',
           value: amount(row.total_final_equity, row.currency),
           title: t('The SUM over the accounts named above: no single one held it. Where a currency has one account this is that account, and the word means what it says.'),
         }
-      : { label: t('Final equity'), value: amount(row.final_equity, row.currency) },
+      : { label: t('Final equity'), word: 'final_equity', value: amount(row.final_equity, row.currency) },
   )
   /*
    * WHICH account the drawdown trio is about. It is one line of its own rather than a suffix on the
@@ -155,6 +165,7 @@ function account(row: RunSummaryCurrency): Figure[] {
   if (row.unit_count > 1) {
     figures.push({
       label: t('Deepest account'),
+      word: 'account_max_drawdown_unit',
       value: row.account_max_drawdown_unit,
       title: t('The drawdown, the max equity and their percentage above all belong to this one account — taken together from it, because a trough and a peak from two accounts describe a decline that never happened.'),
     })
@@ -163,9 +174,10 @@ function account(row: RunSummaryCurrency): Figure[] {
   // beside it reads as a figure somebody measured
   if (row.open_position_count > 0) {
     figures.push(
-      { label: t('Still open'), value: `${row.open_position_count}` },
+      { label: t('Still open'), word: 'open_position_count', value: `${row.open_position_count}` },
       {
         label: t('Unrealized'),
+        word: 'unrealized_pnl',
         value: amount(row.unrealized_pnl, row.currency),
         tone: signClass(row.unrealized_pnl),
       },
@@ -199,6 +211,7 @@ const marketTime = computed<Figure[]>(() => {
   const figures: Figure[] = [
     {
       label: t('Covered'),
+      word: 'tick_timespan_seconds',
       value: marketSpan(covered),
       title: t('Market time the run\'s units processed, a shared stretch counted once. Not the wall-clock time the run took.'),
     },
@@ -209,6 +222,7 @@ const marketTime = computed<Figure[]>(() => {
   if (covered !== null && summed !== null && Math.round(summed) !== Math.round(covered)) {
     figures.push({
       label: t('Summed'),
+      word: 'tick_timespan_total_seconds',
       value: marketSpan(summed),
       title: t('The units added up. It exceeds the covered span by exactly the overlap between them.'),
     })
@@ -237,24 +251,25 @@ const marketTime = computed<Figure[]>(() => {
  */
 const orders = computed<Figure[]>(() => {
   const summary = props.model
-  const counted: [string, number][] = [
-    ['Submitted', summary.orders_submitted],
-    ['Adopted', summary.orders_adopted],
-    ['Executed', summary.orders_executed],
-    ['Denied', summary.orders_denied],
-    ['Rejected', summary.orders_rejected],
-    ['Cancelled', summary.orders_cancelled],
-    ['Expired', summary.orders_expired],
-    ['Undelivered', summary.orders_undelivered],
-    ['Unaccounted', summary.orders_unaccounted],
-    ['Closed by SL/TP', summary.sl_tp_triggered],
+  const counted: [string, number, Word][] = [
+    ['Submitted', summary.orders_submitted, 'orders_submitted'],
+    ['Adopted', summary.orders_adopted, 'orders_adopted'],
+    ['Executed', summary.orders_executed, 'orders_executed'],
+    ['Denied', summary.orders_denied, 'orders_denied'],
+    ['Rejected', summary.orders_rejected, 'orders_rejected'],
+    ['Cancelled', summary.orders_cancelled, 'orders_cancelled'],
+    ['Expired', summary.orders_expired, 'orders_expired'],
+    ['Undelivered', summary.orders_undelivered, 'orders_undelivered'],
+    ['Unaccounted', summary.orders_unaccounted, 'orders_unaccounted'],
+    ['Closed by SL/TP', summary.sl_tp_triggered, 'sl_tp_triggered'],
   ]
   // the refusals carry the warning tone, the rest are plain counts
   const refusals = new Set(['Denied', 'Rejected', 'Undelivered', 'Unaccounted'])
   return counted
     .filter(([, value]) => value)
-    .map(([label, value]) => ({
+    .map(([label, value, word]) => ({
       label: t(label),
+      word,
       value: `${value}`,
       tone: refusals.has(label) ? 'warning' : '',
     }))
@@ -272,16 +287,17 @@ const scope = computed<Figure[]>(() => {
   // also ends a double labelling, because the ACCOUNT block above names the same field `Accounts`,
   // which is a deliberate reframing there: that block is about balances, and a backtest of N
   // scenarios is N independent accounts with one balance each.
-  const figures: Figure[] = [{ label: t('Scenarios'), value: `${summary.unit_count}` }]
+  const figures: Figure[] = [{ label: t('Scenarios'), word: 'scenario', value: `${summary.unit_count}` }]
   if (summary.units_declared !== null) {
-    figures.push({ label: t('Declared'), value: `${summary.units_declared}` })
+    figures.push({ label: t('Declared'), word: 'units_declared', value: `${summary.units_declared}` })
   }
   if (summary.units_disabled !== null) {
-    figures.push({ label: t('Disabled'), value: `${summary.units_disabled}` })
+    figures.push({ label: t('Disabled'), word: 'units_disabled', value: `${summary.units_disabled}` })
   }
   if (summary.units_absent?.length) {
     figures.push({
       label: t('Produced nothing'),
+      word: 'units_absent',
       value: `${summary.units_absent.length}`,
       tone: 'warning',
       title: summary.units_absent.map(absence).join('\n'),

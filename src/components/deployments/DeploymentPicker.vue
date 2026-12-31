@@ -89,13 +89,13 @@ const columns: ListColumn[] = [
   // the date first, as on the run list: a reader scans a list of what ran by WHEN (operator,
   // 2026-11-13) — the last start, the order the list opens in, and kept however narrow the panel
   { label: t('Last started'), width: 'auto', rank: 1 },
-  { label: t('Deployment'), width: 'minmax(9rem, 20fr)', rank: 1 },
-  { label: t('Bot'), width: 'minmax(0, 14fr)', rank: 1 },
+  { label: t('Deployment'), word: 'deployment', width: 'minmax(9rem, 20fr)', rank: 1 },
+  { label: t('Bot'), word: 'bot', width: 'minmax(0, 14fr)', rank: 1 },
   { label: t('Sessions'), width: 'minmax(0, 10fr)', figure: true, rank: 2 },
   { label: t('First started'), width: 'minmax(0, 16fr)', rank: 4 },
-  { label: t('Net P&L'), width: 'minmax(0, 16fr)', figure: true, rank: 1 },
-  { label: t('Max DD'), width: 'minmax(0, 15fr)', figure: true, rank: 2 },
-  { label: t('Longest gap'), width: 'minmax(0, 12fr)', figure: true, rank: 4 },
+  { label: t('Net P&L'), word: 'net_pnl', width: 'minmax(0, 16fr)', figure: true, rank: 1 },
+  { label: t('Max DD'), word: 'max_drawdown', width: 'minmax(0, 15fr)', figure: true, rank: 2 },
+  { label: t('Longest gap'), word: 'longest_gap_hours', width: 'minmax(0, 12fr)', figure: true, rank: 4 },
   { label: '', width: 'minmax(0, 14fr)', rank: 3 },
 ]
 

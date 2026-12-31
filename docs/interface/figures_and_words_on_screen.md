@@ -147,5 +147,38 @@ the ⓘ, pointer resting          the ⓘ, a click                    an empty a
   name and its ⓘ in its opened row, in the room the options are indented by: an ⓘ in every row cut
   the names to four letters in a narrow panel (measured 2026-11-19).
 
+## What a word means — the help card of a word
+
+Every figure of the executive summary and of a run's header, and the headings of the lists, can be asked for
+(viewer#26): the pointer at rest on the name or on its value shows FiniexTestingIDE's name for it and its
+sentence, and *More* opens the [Documentation panel](../panels/documentation_panel.md#from-a-word) at the
+heading that explains it.
+
+```
+Net P&L          -50.60 USD
+┌────────────────────────────────────────┐
+│ NET P&L                                │  ← their label
+│ The realised profit or loss after fees.│  ← their sentence
+│ …                                      │  ← our caveat about this figure, where it has one
+│ More                                   │
+└────────────────────────────────────────┘
+```
+
+- **`src/word_register.ts`** is the one register: a word, and the field or the glossary term that explains it.
+  It holds no prose. A panel names a `Word` on a `Figure`, a `ListColumn` or a `WordTip`, so a word without an
+  entry does not compile.
+- **The field is asked first, the term second.** `vocabulary_store` reads `/fields` and `/docs/terms` once per
+  page. Where neither explains the word there is no card, never a sentence of ours in its place. The catalogue
+  grows without a contract raise: most figures of the run summary get their sentence with testingide#682, and
+  their cards then appear by themselves.
+- **A renamed field or term is named, not lost quietly.** The suite holds the register against the captured
+  answers, and `scripts/check_terms.py` against the running server, which also finds a rename that raised no
+  contract. Until it is followed the word has no card, or its glossary term's.
+- **Our caveat stands beneath theirs** — a figure's `title`, a column's `hint` — and alone where they have none.
+- **One stop of the Tab key per block.** The arrow keys move between its figures, and Enter is *More*. A list's
+  headings are hidden from a screen reader, so theirs are for the pointer alone.
+- **`max_equity` has no card on purpose:** it means one thing on the run summary and another on a booking period.
+- **It shows itself only under the pointer or the focus**, as a dotted line beneath the name.
+
 Nothing is stored any more: the key `hints.v1` is gone, read by nothing, and no setting resets it.
 A control added since carries its help in the registry (the project's own rule for a new control).

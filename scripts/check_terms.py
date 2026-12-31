@@ -62,6 +62,11 @@ a SCREEN, which is what a label has to agree with. Its consumer documentation sa
 MEANS. Only literal strings and the expression beside them are read from the renderers — nothing
 here infers behaviour from code in the sibling checkout.
 
+**The words with a help card are compared with the RUNNING server** (`src/word_register.ts`): a word
+whose glossary term or field is gone keeps its figure and silently loses its card. The suite compares
+them with a captured answer, so a rename that raises no contract would pass it. A field their
+catalogue never described is not a finding while their documents name it: its card is still to come.
+
 The sibling tree is optional. Without it the console half is skipped and says so, because a check
 that quietly tests less than it claims is worse than one that refuses.
 """
@@ -69,6 +74,7 @@ import json
 import os
 import re
 import sys
+import urllib.request
 
 REGISTER = os.path.join('scripts', 'term_register.json')
 OURS = 'src'
@@ -77,6 +83,13 @@ THEIR_CONSOLE = os.path.join('..', 'FiniexTestingIDE', 'python', 'framework', 'r
 # The one document that names a field it has REMOVED. It records history, so it cannot stand as
 # evidence that a field is still served — see `their_docs` and the GONE test.
 HISTORY_ONLY = 'contract-log'
+
+# the words with a help card, their two lists on the running server, and the catalogue last captured
+WORDS = os.path.join('src', 'word_register.ts')
+SERVER = 'http://localhost:5173/api/v1'
+CAPTURED_FIELDS = os.path.join('tests', 'fixtures', 'fields.json')
+WORD_ENTRY = re.compile(r'^  (\w+): \{(.*)\},$', re.M)
+WORD_SOURCE = re.compile(r"\b(field|term): '([^']+)'")
 
 LABEL = re.compile(r"label:\s*t\('([^']*)'\)")
 # A column with no heading — the run list's marks — still has a cell, and the count of columns and
@@ -465,6 +478,42 @@ def baseline():
     print(f'{len(pairs)} joined | {len(set(unresolved))} unresolved -> {REGISTER}')
 
 
+def served_names():
+    """The fields and the glossary terms the running server explains; None where it does not answer."""
+    try:
+        with urllib.request.urlopen(f'{SERVER}/fields', timeout=20) as response:
+            fields = {row['field_key'] for row in json.load(response)['fields']}
+        with urllib.request.urlopen(f'{SERVER}/docs/terms', timeout=20) as response:
+            terms = {row['term_id'] for row in json.load(response)['terms']}
+    except OSError:
+        return None
+    return fields, terms
+
+
+def lost_words(docs, served):
+    """The words whose explanation is gone from the server, one finding each."""
+    fields, terms = served
+    with open(CAPTURED_FIELDS, encoding='utf-8') as handle:
+        captured = {row['field_key'] for row in json.load(handle)['fields']}
+    with open(WORDS, encoding='utf-8') as handle:
+        entries = WORD_ENTRY.findall(handle.read())
+    if not entries:
+        return [f'  SKIPPED  {WORDS} holds no entry this check can read']
+    findings = []
+    for word, body in entries:
+        source = dict(WORD_SOURCE.findall(body))
+        term, field = source.get('term'), source.get('field')
+        if term and term not in terms:
+            findings.append(f'  CARD     the glossary has no term "{term}" any more (word "{word}")')
+        if not field or field in fields:
+            continue
+        if field in captured:
+            findings.append(f'  CARD     the field catalogue has no "{field}" any more (word "{word}")')
+        elif docs is not None and docs.get(field) in (None, HISTORY_ONLY):
+            findings.append(f'  CARD     "{field}" is in no list and no document of theirs (word "{word}")')
+    return findings
+
+
 def check():
     register = load_register()
     if register is None:
@@ -551,6 +600,13 @@ def check():
             if their and their not in console:
                 findings.append(f'  LABEL    they no longer print "{their}" '
                                 f'(our "{label}" was recorded as agreeing with it)')
+
+    served = served_names()
+    if served is None:
+        findings.append(f'  SKIPPED  {SERVER} does not answer; the words with a help card '
+                        'were NOT checked')
+    else:
+        findings.extend(lost_words(docs, served))
 
     if not findings:
         return 0

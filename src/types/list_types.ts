@@ -1,3 +1,5 @@
+import type { Word } from '@/word_register'
+
 /**
  * What a column of a `RecordList` declares about itself.
  *
@@ -45,17 +47,16 @@ export interface ListColumn {
    */
   rank?: 1 | 2 | 3 | 4 | 5
   /**
-   * What the column MEANS, where the heading cannot carry it. It rides in the heading's `title`
-   * after the label, so the label stays readable when the heading is clipped.
+   * Our caveat on the column, where the heading cannot carry it. It stands on the heading's help
+   * card, beneath FiniexTestingIDE's own sentence where the column has a `word` (viewer#26).
    *
    * For a field whose own name misleads. The first case: `order_id` on an order row is the id of
    * the POSITION, not of the order — their glossary says so in its first six words — so a heading
    * reading `Order id` is their term and a reader needs the sentence one hover away.
-   *
-   * It is a stopgap in the honest sense: viewer#26 serves these from the backend's own glossary,
-   * and this is the same place the card will attach to.
    */
   hint?: string
+  /** The word the column is explained by: its help card stands on the heading. */
+  word?: Word
 }
 
 /**

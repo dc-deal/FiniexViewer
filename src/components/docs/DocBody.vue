@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { renderDocument } from '@/components/docs/doc_markdown'
+import { plainText, renderDocument } from '@/components/docs/doc_markdown'
 import type { DocSpot } from '@/types/docs_view_types'
 
 /**
@@ -23,13 +23,15 @@ const body = ref<HTMLElement | null>(null)
 const html = computed(() => renderDocument(props.source))
 
 /**
- * The heading a place names: the line it stands on, which is exact, and its anchor where a link gave
- * one. Null for a place of neither, or one this document does not have.
+ * The heading a place names: the line it stands on, which is exact, its anchor where a link gave one,
+ * or its text, which the vocabulary gives as markdown. Null for a place of neither, or one this document does not have.
  */
 function headingAt(spot: DocSpot): HTMLElement | null {
   const headings = [...body.value?.querySelectorAll<HTMLElement>('[data-heading]') ?? []]
+  const words = spot.heading === undefined ? null : plainText(spot.heading)
   return headings.find(entry => spot.line !== undefined && entry.dataset['line'] === String(spot.line))
     ?? headings.find(entry => spot.slug !== undefined && entry.dataset['heading'] === spot.slug)
+    ?? headings.find(entry => words !== null && entry.textContent?.trim() === words)
     ?? null
 }
 

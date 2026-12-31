@@ -23,6 +23,7 @@ import type {
 // second mirror of the contract, and a field the backend renames then stays green here while the
 // page renders NaN — which is exactly what happened to the drawdown columns in contract 2.
 import runSummaryFixture from './fixtures/run_summary.json'
+import { cardOf } from './word_card_helpers'
 
 const MEASURED: RunSummaryCurrency = {
   ...(runSummaryFixture.currencies[0] as RunSummaryCurrency),
@@ -156,7 +157,7 @@ describe('ExecutivePanel', () => {
    * from the catalogue, so a reader never meets a bare id. An id the catalogue does not know stands
    * alone, and a unit no check refused keeps its cause.
    */
-  it('says which checks refused a unit that produced nothing, in the titles of the catalogue', () => {
+  it('says which checks refused a unit that produced nothing, in the titles of the catalogue', async () => {
     const Host = defineComponent({
       setup() {
         provideCheckTitles(check => check === 'data_availability'
@@ -172,10 +173,12 @@ describe('ExecutivePanel', () => {
         })
       },
     })
-    const absent = mount(Host).findAll('.figure').find(pair => pair.find('dt').text() === 'Produced nothing')
+    const wrapper = mount(Host, { attachTo: document.body })
+    const absent = wrapper.findAll('.figure').find(pair => pair.find('dt').text() === 'Produced nothing')
     expect(absent!.find('dd').text()).toBe('2')
-    expect(absent!.attributes('title')).toBe(
+    expect((await cardOf(absent!))?.querySelector('[data-word-note]')?.textContent).toBe(
       'EURGBP_early: Data does not cover the window · unknown_check\nEURGBP_crashed: ZeroDivisionError')
+    wrapper.unmount()
   })
 
   it('renders measured values with their units', () => {
@@ -308,10 +311,11 @@ describe('ExecutivePanel', () => {
   })
 
   /** Their portfolio document: the CASH the accounts started with — at spot not the holding of the base asset. */
-  it('says on hover that the initial capital is the cash alone', () => {
-    const wrapper = mount(ExecutivePanel, { props: { model: summaryWith({ ...MEASURED, total_initial_balance: 80_000 }) } })
+  it('says on hover that the initial capital is the cash alone', async () => {
+    const wrapper = mount(ExecutivePanel, { props: { model: summaryWith({ ...MEASURED, total_initial_balance: 80_000 }) }, attachTo: document.body })
     const capital = wrapper.findAll('.figure').find(pair => pair.find('dt').text() === 'Initial capital')!
-    expect(capital.attributes('title')).toContain('do not subtract to a result')
+    expect((await cardOf(capital))?.textContent).toContain('do not subtract to a result')
+    wrapper.unmount()
   })
 
   /**

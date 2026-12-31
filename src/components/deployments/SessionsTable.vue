@@ -63,12 +63,12 @@ function openConfiguration(session: DeploymentSessionRow, side: 'before' | 'afte
  * than a run panel is: what survives is WHICH session and what it earned.
  */
 const columns: ListColumn[] = [
-  { label: t('Run'), width: 'minmax(9rem, 22fr)', rank: 1 },
-  { label: t('Started'), width: 'minmax(0, 18fr)', rank: 2 },
-  { label: t('Ran'), width: 'minmax(0, 12fr)', figure: true, rank: 3 },
-  { label: t('Idle before'), width: 'minmax(0, 14fr)', figure: true, rank: 3 },
-  { label: t('Net P&L'), width: 'minmax(0, 18fr)', figure: true, rank: 1 },
-  { label: t('Max DD'), width: 'minmax(0, 16fr)', figure: true, rank: 2 },
+  { label: t('Run'), word: 'run_id', width: 'minmax(9rem, 22fr)', rank: 1 },
+  { label: t('Started'), word: 'start_time', width: 'minmax(0, 18fr)', rank: 2 },
+  { label: t('Ran'), word: 'ran_hours', width: 'minmax(0, 12fr)', figure: true, rank: 3 },
+  { label: t('Idle before'), word: 'gap_hours', width: 'minmax(0, 14fr)', figure: true, rank: 3 },
+  { label: t('Net P&L'), word: 'net_pnl', width: 'minmax(0, 18fr)', figure: true, rank: 1 },
+  { label: t('Max DD'), word: 'max_drawdown', width: 'minmax(0, 16fr)', figure: true, rank: 2 },
 ]
 
 /** Whether anything changed at the boundary before a session, or its start found the account shared. */

@@ -42,3 +42,22 @@ export interface DocsSearch {
   /** The words of the query that appear in no document at all. */
   terms_not_matched: string[]
 }
+
+/** One term of FiniexTestingIDE's glossary (`GET /docs/terms`): the words it goes by, and what it means. */
+export interface DocTerm {
+  term_id: string
+  /** Its names, the main one first. */
+  term_names: string[]
+  /** What stands in brackets behind the word where it has more than one meaning; markdown, or null. */
+  qualifier: string | null
+  /** One sentence, as markdown. */
+  definition: string
+  /** Where it is explained in full: the served document and the heading in it. */
+  document: string
+  heading: string
+}
+
+export interface DocTerms {
+  key: string[]
+  terms: DocTerm[]
+}

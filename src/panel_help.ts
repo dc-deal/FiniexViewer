@@ -13,6 +13,8 @@ const PANEL_HELP: Record<string, string[]> = {
   sweeps: ['sweeps'],
   runs: ['facet-bar', 'run-families'],
   run: ['bundle-places', 'open-as-panel', 'bundle-commands', 'dock-edges', 'panel-maximize'],
+  'report-executive': ['word-cards'],
+  'report-run-header': ['word-cards'],
   'report-scenario-roster': ['scenario-pick', 'run-window'],
   'report-booking-periods': ['run-window'],
   'report-trade-history': ['trade-slippage', 'position-link', 'symbol-filter'],

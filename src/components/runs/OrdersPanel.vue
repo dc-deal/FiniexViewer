@@ -194,11 +194,12 @@ const columns: ListColumn[] = [
      * repeats down a group and why `Order` alone would have been a false heading.
      */
     label: t('Order id'),
+    word: 'order_id',
     hint: t('Not an order id of its own: the id of the POSITION this order belongs to, minted when the position opened and carried by every later order of it — which is why it repeats.'),
     width: 'minmax(8rem, 14fr)',
     rank: 1,
   },
-  { label: t('Action'), width: 'minmax(0, 7fr)', rank: 3 },
+  { label: t('Action'), word: 'order_action', width: 'minmax(0, 7fr)', rank: 3 },
   {
     /*
      * WHICH KIND of order was asked for, new in contract 23 — and this row is the only place
@@ -208,15 +209,16 @@ const columns: ListColumn[] = [
      * reads `market` on all 102 rows of the capture.
      */
     label: t('Type'),
+    word: 'order_type',
     hint: t('What kind of order was asked for: market, limit, stop or stop limit. A simulation places market orders throughout, so this column has something to say on an AutoTrader run.'),
     width: 'minmax(0, 7fr)',
     rank: 3,
   },
   { label: t('Status'), width: 'minmax(0, 9fr)', rank: 1 },
-  { label: t('Direction'), width: 'minmax(0, 8fr)', rank: 4 },
-  { label: t('Lots'), width: 'minmax(0, 8fr)', figure: true, rank: 2 },
+  { label: t('Direction'), word: 'direction', width: 'minmax(0, 8fr)', rank: 4 },
+  { label: t('Lots'), word: 'lots', width: 'minmax(0, 8fr)', figure: true, rank: 2 },
   { label: t('Price'), width: 'minmax(0, 10fr)', figure: true, rank: 2 },
-  { label: t('Event'), width: 'minmax(9rem, 14fr)', rank: 1 },
+  { label: t('Event'), word: 'event_time', width: 'minmax(9rem, 14fr)', rank: 1 },
 ]
 
 /**

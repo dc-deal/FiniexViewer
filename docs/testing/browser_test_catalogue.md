@@ -45,7 +45,8 @@ One entry per spec in `e2e/`, saying what it proves that jsdom cannot. Look a sp
   nothing beside it: the account keeps its place while a share goes from 100 to 9.
 - `documentation.spec.ts` holds the documentation panel (viewer#26): a passage opened at its heading and
   *Back* to the answer; a link to another document and *Back* to the place it was read at; the document
-  still open after a real reload; and at 420 px a wide table scrolling in its own box, never the panel.
+  still open after a real reload; at 420 px a wide table scrolling in its own box, never the panel; and a
+  figure of the executive summary explained under the pointer, whose *More* opens the document at its heading.
 - `activities.spec.ts` holds what runs on the machine: the menu bar's card saying it in one line, the
   server left out and the panel named; and the Activities panel opened from the Panels menu, listing
   the captured server row marked as this server, and asking nothing more while another tab of its

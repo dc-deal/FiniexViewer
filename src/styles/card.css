@@ -104,8 +104,24 @@
   color: var(--color-text-secondary);
 }
 
+/* a caveat may name several things, one to a line */
+.help-card [data-word-note] {
+  white-space: pre-line;
+}
+
 .help-card .help-text {
   margin: 0;
+}
+
+/* a word with a help card of its own (`WordTip`): it says so under the pointer and under the keyboard,
+   and not before — forty underlined words in one panel would be forty rules across its figures */
+.word-explained {
+  cursor: help;
+}
+
+.word-explained:is(:hover, :focus-visible) :is(dt, .word-name) {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
 }
 
 .help-popover .help-entry + .help-entry {

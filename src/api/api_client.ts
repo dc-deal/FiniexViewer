@@ -10,7 +10,8 @@ import type { BrokerList, SymbolList } from '@/types/api/broker_types'
 import type { ServerHealth } from '@/types/api/health_types'
 import type { ApiBar, BarAnswer, CoverageResponse } from '@/types/api/bar_types'
 import type { CallerIdentity } from '@/types/api/caller_types'
-import type { DocsIndex, DocsSearch } from '@/types/api/docs_types'
+import type { DocsIndex, DocsSearch, DocTerms } from '@/types/api/docs_types'
+import type { FieldCatalog } from '@/types/api/field_catalog_types'
 import type { ActivityList, MachineResources } from '@/types/api/machine_types'
 import type { SectionAbsence } from '@/types/api/absence_types'
 import type { ScenarioDetailsReport } from '@/types/api/scenario_types'
@@ -734,6 +735,18 @@ export async function getDocument(name: string): Promise<string> {
     raiseInTheirWords(error)
     throw error
   }
+}
+
+/** Every term of the glossary the server carries, each with its definition (contract 81). */
+export async function getDocTerms(): Promise<DocTerms> {
+  const response = await http.get<DocTerms>('/docs/terms')
+  return response.data
+}
+
+/** What each served field is called and means, one row per key (contract 80). */
+export async function getFieldCatalog(): Promise<FieldCatalog> {
+  const response = await http.get<FieldCatalog>('/fields')
+  return response.data
 }
 
 /** The passages that best answer a question, best first. An empty question is refused, so never ask one. */

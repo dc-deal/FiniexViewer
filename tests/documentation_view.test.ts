@@ -5,6 +5,7 @@ import { defineComponent, h } from 'vue'
 import * as apiClient from '@/api/api_client'
 import { providePanelView } from '@/composables/use_panel_view'
 import { useArrangementStore } from '@/stores/arrangement_store'
+import { useDocsStore } from '@/stores/docs_store'
 import type { DocsIndex, DocsSearch } from '@/types/api/docs_types'
 import DocumentationView from '@/views/DocumentationView.vue'
 import nulls from './fixtures/doc_nulls.md?raw'
@@ -173,5 +174,20 @@ describe('DocumentationView', () => {
     vi.mocked(apiClient.searchDocs).mockRejectedValue(new Error("'q' is too long"))
     await ask(wrapper, 'x')
     expect(wrapper.find('.error-msg').text()).toBe("The search was refused: 'q' is too long")
+  })
+
+  /** A word's *More* in another panel: the wish may be older than the panel, which then opens on it. */
+  it('goes to the heading a word is explained under, and Back leads out of it', async () => {
+    const heading = 'Two timespans, and they answer different questions'
+    useDocsStore().want({ document: 'run-summary', heading })
+    const wrapper = await open()
+    expect(wrapper.find('.doc-landed').text()).toBe(heading)
+    expect(useDocsStore().wanted).toBeNull()
+    await button(wrapper, 'back').trigger('click')
+    expect(titles(wrapper)).toHaveLength(INDEX.documents.length)
+    useDocsStore().want({ document: 'nulls', heading: 'no such heading' })
+    await flushPromises()
+    expect(line(wrapper)).toBe(INDEX.documents.find(entry => entry.name === 'nulls')!.title)
+    expect(wrapper.find('.doc-landed').exists()).toBe(false)
   })
 })

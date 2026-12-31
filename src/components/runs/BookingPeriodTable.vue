@@ -183,8 +183,8 @@ function costs(line: Parameters<typeof feeSplit>[0], currency: string): string {
  * so every tier's floors fit its width.
  */
 const columns = computed<ListColumn[]>(() => [
-  { label: t('Unit'), width: 'minmax(7rem, 16fr)', rank: 1 },
-  ...(props.showRun ? [{ label: t('Run'), width: 'minmax(0, 16fr)', rank: 4 } as ListColumn] : []),
+  { label: t('Unit'), word: 'run_unit', width: 'minmax(7rem, 16fr)', rank: 1 },
+  ...(props.showRun ? [{ label: t('Run'), word: 'run_id', width: 'minmax(0, 16fr)', rank: 4 } as ListColumn] : []),
   {
     /*
      * Not renamed, explained. Under the `Period` group heading this reads as the period's number,
@@ -201,24 +201,24 @@ const columns = computed<ListColumn[]>(() => [
   // rank 3: in a narrow table the period's opening places it, and its close goes first
   { label: t('Closed'), width: 'minmax(10.5rem, 17fr)', rank: 3 },
   { label: t('Reason'), width: 'minmax(0, 9fr)', rank: 4 },
-  { label: t('Trades'), width: 'minmax(0, 7fr)', figure: true, rank: 2 },
+  { label: t('Trades'), word: 'total_trades', width: 'minmax(0, 7fr)', figure: true, rank: 2 },
   // A FLOOR: what the period booked is what this list is for. Without one the floors beside it took
   // every pixel — 0 px in a column of 410, and at about 36 rem a few, which cut `1.62 USD` to `1.`
   // (on screen 2026-11-26)
-  { label: t('Net P&L'), width: 'minmax(7rem, 11fr)', figure: true, rank: 1 },
+  { label: t('Net P&L'), word: 'net_pnl', width: 'minmax(7rem, 11fr)', figure: true, rank: 1 },
   // 9fr, not 7: measured at 1920 px on the DEPLOYMENT view, where `showRun` adds a fifteenth
   // column and takes share from the rest, the heading needed 68 px of a 66 px track and
   // overflowed into `PF` beside it
-  { label: t('Win rate'), width: 'minmax(0, 9fr)', figure: true, rank: 5 },
-  { label: t('PF'), width: 'minmax(0, 6fr)', figure: true, rank: 5 },
-  { label: t('Fees'), width: 'minmax(0, 8fr)', figure: true, rank: 3 },
-  { label: t('Max DD'), width: 'minmax(0, 8fr)', figure: true, rank: 3 },
-  { label: t('Opening'), width: 'minmax(0, 11fr)', figure: true, rank: 5 },
+  { label: t('Win rate'), word: 'win_rate', width: 'minmax(0, 9fr)', figure: true, rank: 5 },
+  { label: t('PF'), word: 'profit_factor', width: 'minmax(0, 6fr)', figure: true, rank: 5 },
+  { label: t('Fees'), word: 'total_fees', width: 'minmax(0, 8fr)', figure: true, rank: 3 },
+  { label: t('Max DD'), word: 'drawdown', width: 'minmax(0, 8fr)', figure: true, rank: 3 },
+  { label: t('Opening'), word: 'opening_equity', width: 'minmax(0, 11fr)', figure: true, rank: 5 },
   { label: t('Equity band'), width: 'minmax(0, 20fr)', figure: true, rank: 5 },
   // A FLOOR: the heading is twelve characters. Measured at 620 px it had 90 px of the 98 it needs,
   // so it truncated to `Final equi…`. Rank 2 since 2026-11-26: in the narrowest tier the period's
   // own result stands, and where the account ended joins it from 34 rem.
-  { label: t('Final equity'), width: 'minmax(7.5rem, 11fr)', figure: true, rank: 2 },
+  { label: t('Final equity'), word: 'final_equity', width: 'minmax(7.5rem, 11fr)', figure: true, rank: 2 },
 ])
 
 /**

@@ -231,26 +231,26 @@ const columns: ListColumn[] = [
   // four characters, a fifth for three digits, and the button adds its padding and its border; a
   // wider button widens the track rather than running into the date
   { label: '', width: 'minmax(calc(5ch + 2 * var(--space-sm) + 2px), auto)', rank: 1, name: 'fold' },
-  { label: t('Started'), width: 'auto', rank: 1 },
+  { label: t('Started'), word: 'start_time', width: 'auto', rank: 1 },
   // what the run belongs to, under the backend's label for `parent_kind`, the facet's too: a
   // deployment or a sweep, nothing for a run of a set or one standing alone — one place on every
   // row, where a mark at the row's end stood on some rows only (operator, 2026-11-13)
-  { label: t('Parent'), width: 'auto', rank: 2 },
-  { label: t('Pipeline'), width: '7rem', rank: 5 },
+  { label: t('Parent'), word: 'parent', width: 'auto', rank: 2 },
+  { label: t('Pipeline'), word: 'run_type', width: '7rem', rank: 5 },
   // a floor as well as the slack: the set NAMES the run, and with a bare `1fr` the columns added
   // since squeezed it to `EU…` — the one cell on the row a reader actually recognises
-  { label: t('Set'), width: 'minmax(7rem, 1fr)', rank: 1 },
+  { label: t('Set'), word: 'run_name', width: 'minmax(7rem, 1fr)', rank: 1 },
   // the id and `Started` encode the SAME instant, so the id is the one that goes: the stamp is
   // what a reader scans by, and the whole id stays in the cell's title and in the card
-  { label: t('Run id'), width: 'auto', rank: 5 },
+  { label: t('Run id'), word: 'run_id', width: 'auto', rank: 5 },
   // How much MARKET the run read — what the scenario roster puts first for the same reason: it is
   // the figure that says how big a run was, and nothing else on the row carries it.
-  { label: t('Tick timespan'), width: 'auto', figure: true, rank: 4 },
+  { label: t('Tick timespan'), word: 'tick_timespan_seconds', width: 'auto', figure: true, rank: 4 },
   // the narrowest list keeps the name, then what the run earned, then whether it worked (operator,
   // 2026-11-13: "name -> p&l -> success"): the outcome gives way first, and stays in the row's card
-  { label: t('Outcome'), width: 'auto', rank: 2 },
-  { label: t('Net P&L'), width: 'auto', figure: true, rank: 1 },
-  { label: t('Trades'), width: 'auto', figure: true, rank: 3 },
+  { label: t('Outcome'), word: 'run_outcome', width: 'auto', rank: 2 },
+  { label: t('Net P&L'), word: 'net_pnl', width: 'auto', figure: true, rank: 1 },
+  { label: t('Trades'), word: 'total_trades', width: 'auto', figure: true, rank: 3 },
   // Gives way at 48 rem rather than 34: measured 2026-10-13, once the docked panels gave the list
   // the full width, it sat between the two rungs at 580 px and overflowed by 19 px. The count is in
   // the row's card as well, silent at zero, and `Outcome` already says whether the run had trouble.

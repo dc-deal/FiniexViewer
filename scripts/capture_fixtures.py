@@ -284,6 +284,9 @@ TARGETS = [
     # the documentation the server carries: its index, and an answer of its search
     ('docs_index.json', 'docs'),
     ('docs_search.json', 'docs/search?q=expectancy'),
+    # what each served field is called and means, and the glossary behind the words on screen
+    ('fields.json', 'fields'),
+    ('docs_terms.json', 'docs/terms'),
     ('coverage_mt5_EURGBP.json', 'brokers/mt5/symbols/EURGBP/coverage'),
     ('coverage_kraken_spot_ETHUSD.json', 'brokers/kraken_spot/symbols/ETHUSD/coverage'),
 ]

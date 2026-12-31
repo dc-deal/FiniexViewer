@@ -110,12 +110,15 @@ GET /api/v1/activities                                what runs on it — only w
 ```
 
 **Documentation surface** — what FiniexTestingIDE writes about its own figures, as the server carries
-it (contract 22); read by the [Documentation Panel](../panels/documentation_panel.md) alone.
+it (contract 22); read by the [Documentation Panel](../panels/documentation_panel.md), the last two by the
+[help card of a word](../interface/figures_and_words_on_screen.md#what-a-word-means--the-help-card-of-a-word).
 
 ```
 GET /api/v1/docs                                      the index, once, when the panel first opens
 GET /api/v1/docs/{name}                               one document as markdown, once each
 GET /api/v1/docs/search?q=…                           passages for a question, once the typing rests
+GET /api/v1/docs/terms                                the glossary, once at the start
+GET /api/v1/fields                                    what each served field is called and means, once at the start
 ```
 
 A **deployment is not a run**: no header, no directory, no artifacts of its own. It is an identity

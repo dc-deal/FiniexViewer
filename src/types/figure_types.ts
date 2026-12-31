@@ -1,3 +1,5 @@
+import type { Word } from '@/word_register'
+
 /**
  * Which way a figure points — what its colour says. `flat` is a result with no direction: zero
  * claims neither polarity, so it is drawn in the quiet ink rather than a gain's or a loss's colour.
@@ -18,6 +20,8 @@ export interface Figure {
   tone?: string
   /** The caveat a reader wants once — on the pair, rather than as a sentence in the flow. */
   title?: string
+  /** The word this figure is explained by; a `FigureBlock` puts its help card on the pair. */
+  word?: Word
 }
 
 /**

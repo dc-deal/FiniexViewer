@@ -24,7 +24,7 @@ import { plural, t } from '@/translate'
  * question asked live with this mount.
  */
 const docs = useDocsStore()
-const { index, indexError, texts, textErrors, answer, searchError, searching } = storeToRefs(docs)
+const { index, indexError, texts, textErrors, answer, searchError, searching, wanted } = storeToRefs(docs)
 
 /** Room above a heading the reader is led to, so the mark around it is whole. */
 const HEADROOM_PX = 6
@@ -125,6 +125,13 @@ function follow(to: string | null, slug: string | null): void {
 function toHeading(slug: string): void {
   go(name.value, { slug })
 }
+
+/** A word's *More*, asked for in another panel: one step like any other, so Back leads out of it. */
+watch(wanted, place => {
+  if (!place) return
+  docs.want(null)
+  go(place.document, { heading: place.heading })
+}, { immediate: true })
 
 /** Stands where the last step led, once it is drawn: a document when its text is there, an answer when it is. */
 watch([landing, source, searching], () => {

@@ -26,6 +26,8 @@ import health from './fixtures/health.json'
 import activities from './fixtures/activities.json'
 import docsIndex from './fixtures/docs_index.json'
 import docsSearch from './fixtures/docs_search.json'
+import docsTerms from './fixtures/docs_terms.json'
+import fieldCatalog from './fixtures/fields.json'
 import sweepsList from './fixtures/sweeps_list.json'
 import sweepDetail from './fixtures/sweep_detail.json'
 import stateFramesEnded from './fixtures/state_frames_ended.json'
@@ -38,7 +40,8 @@ import recordedWindowSeries from './fixtures/recorded_window_series.json'
 import venueAccount from './fixtures/venue_account.json'
 import signal from './fixtures/signal.json'
 import { EXPECTED_CONTRACT } from '@/api/expected_contract'
-import type { DocsIndex, DocsSearch } from '@/types/api/docs_types'
+import type { DocsIndex, DocsSearch, DocTerms } from '@/types/api/docs_types'
+import type { FieldCatalog } from '@/types/api/field_catalog_types'
 import type { ValidationCheckList } from '@/types/api/validation_check_types'
 import type { SignalReport } from '@/types/api/signal_types'
 import type { RecordedStreams, RecordedWindow, StateFramesLatest } from '@/types/api/state_frame_types'
@@ -116,6 +119,9 @@ const EXPECTED_KEYS = {
   // the served documentation: a document by its name, a passage by where it stands
   docs: ['name'],
   docsSearch: ['document', 'heading', 'line'],
+  // the words: a term by its id, a field by the key it is served under
+  docsTerms: ['term_id'],
+  fields: ['field_key'],
   // one row per filesystem under a session's stores (contract 64); several stores share one row
   machineDisks: ['stores'],
   // a unit's timeline: one row per stream it records over time
@@ -171,6 +177,20 @@ describe('api contract', () => {
     const scores = answer.hits.map(hit => hit.score)
     expect(scores).toEqual([...scores].sort((a, b) => b - a))
     expect(answer.passages_searched).toBeGreaterThan(answer.hits.length)
+  })
+
+  /** The words on screen (contracts 80 and 81): each explained in a document the index holds. */
+  it('the field catalogue and the glossary still satisfy their shape, and point into the served set', () => {
+    const catalog: FieldCatalog = fieldCatalog
+    const glossary: DocTerms = docsTerms
+    expect(catalog.key).toEqual(EXPECTED_KEYS.fields)
+    expect(glossary.key).toEqual(EXPECTED_KEYS.docsTerms)
+    const documents = new Set((docsIndex as DocsIndex).documents.map(entry => entry.name))
+    const places = [...catalog.fields, ...glossary.terms]
+    expect(places.length).toBeGreaterThan(0)
+    expect(places.filter(entry => !documents.has(entry.document) || !entry.heading)).toEqual([])
+    const terms = new Set(glossary.terms.map(term => term.term_id))
+    expect(catalog.fields.filter(row => row.glossary_term !== null && !terms.has(row.glossary_term))).toEqual([])
   })
 
   it('the latest state frame still satisfies its shape, and the run list agrees with it', () => {

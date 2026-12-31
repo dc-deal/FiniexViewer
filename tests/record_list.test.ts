@@ -4,6 +4,7 @@ import { h } from 'vue'
 import RecordList from '@/components/base/RecordList.vue'
 import HoverCard from '@/components/base/HoverCard.vue'
 import type { ListBand, ListColumn, ListGroup } from '@/types/list_types'
+import { cardOf } from './word_card_helpers'
 
 interface Row {
   id: string
@@ -109,14 +110,20 @@ describe('RecordList — the flat list', () => {
       expect(heads[0]!.attributes('title')).toBe('Unit')
     })
 
-    it('puts a hint AFTER the label rather than in place of it', () => {
-      const heads = mountList({
+    /** Two cards over one word would cover each other, so the browser's own title gives way. */
+    it('is a help card where the column declares a hint, and the label stays for the rest', async () => {
+      const wrapper = mountList({
         columns: [
           { label: 'Order id', hint: 'the id of the POSITION, not of the order', width: 'auto' },
           { label: 'Net', width: 'auto', figure: true },
         ],
-      }).findAll('.record-head > span')
-      expect(heads[0]!.attributes('title')).toBe('Order id — the id of the POSITION, not of the order')
+      })
+      const heads = wrapper.findAll('.record-head > span')
+      expect(heads[0]!.attributes('title')).toBeUndefined()
+      const card = await cardOf(heads[0]!)
+      expect(card?.querySelector('.help-name')?.textContent).toBe('Order id')
+      expect(card?.querySelector('[data-word-note]')?.textContent).toBe('the id of the POSITION, not of the order')
+      wrapper.unmount()
       expect(heads[1]!.attributes('title')).toBe('Net')
     })
   })

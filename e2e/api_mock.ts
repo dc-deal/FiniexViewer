@@ -128,6 +128,9 @@ const SHELL: Record<string, unknown> = {
   // the documentation's index, and one answer of its search whatever is asked
   '/api/v1/docs': fixture('docs_index.json'),
   '/api/v1/docs/search': fixture('docs_search.json'),
+  // the words on screen: what each field and each term of the glossary means
+  '/api/v1/fields': fixture('fields.json'),
+  '/api/v1/docs/terms': fixture('docs_terms.json'),
   '/api/v1/caller': {
     enforced: false, client: null, account: null, account_kind: null, display_name: null, grants: null, note: null,
   },

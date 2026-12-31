@@ -1,0 +1,1406 @@
+{
+  "key": [
+    "term_id"
+  ],
+  "terms": [
+    {
+      "term_id": "accept-composite-change",
+      "term_names": [
+        "accept composite change"
+      ],
+      "qualifier": "`--accept-composite-change <key>`, served as `origin.accept_composite_change`",
+      "definition": "A start told it may continue what the venue still holds — this bot's position, its resting orders — under a configuration that defines another *composite* than the one that opened it.",
+      "document": "run-header",
+      "heading": "Origin — who started the run"
+    },
+    {
+      "term_id": "accepted",
+      "term_names": [
+        "accepted"
+      ],
+      "qualifier": "an order event",
+      "definition": "The venue took the order: it answered with its reference, the order started resting, or it filled in its answer.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`"
+    },
+    {
+      "term_id": "account",
+      "term_names": [
+        "account"
+      ],
+      "qualifier": null,
+      "definition": "One run unit's own balance.",
+      "document": "run-kinds",
+      "heading": "A unit is one account"
+    },
+    {
+      "term_id": "account-model",
+      "term_names": [
+        "account model"
+      ],
+      "qualifier": null,
+      "definition": "How an account holds value: `spot` (an inventory of assets) or `margin` (a balance plus margin arithmetic).",
+      "document": "portfolio",
+      "heading": "Spot: two balances, not one"
+    },
+    {
+      "term_id": "active-orders",
+      "term_names": [
+        "active orders"
+      ],
+      "qualifier": "`active_limit_orders`, `active_stop_orders` on the pending-orders report",
+      "definition": "The orders still resting when a run unit's data ended.",
+      "document": "pending-orders",
+      "heading": "The orders still resting at the end"
+    },
+    {
+      "term_id": "adopted",
+      "term_names": [
+        "adopted"
+      ],
+      "qualifier": "`adopted` order event, `orders_adopted`",
+      "definition": "An order a previous session sent and this one took over at its start: a resting order found at the venue under this bot's key, or a market buy of its own the venue still works at the start, followed until it ends.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`"
+    },
+    {
+      "term_id": "algo",
+      "term_names": [
+        "algo"
+      ],
+      "qualifier": null,
+      "definition": "The code of a strategy: its decision logic and its workers, whether shipped with the framework (CORE) or written by a user.",
+      "document": "worker-decision",
+      "heading": "What a strategy is made of"
+    },
+    {
+      "term_id": "algo-pass",
+      "term_names": [
+        "algo pass"
+      ],
+      "qualifier": "`algo_passes` in the scenario details and the worker-decision report",
+      "definition": "One computation of the algo; in a backtest it computes once for all the ticks that arrived in one millisecond.",
+      "document": "worker-decision",
+      "heading": "Coordination is counted in both pipelines"
+    },
+    {
+      "term_id": "archive",
+      "term_names": [
+        "archive"
+      ],
+      "qualifier": "tick archive",
+      "definition": "The imported tick data a backtest and a mock session replay.",
+      "document": "run-kinds",
+      "heading": "The two axes"
+    },
+    {
+      "term_id": "autotrader-session",
+      "term_names": [
+        "AutoTrader session"
+      ],
+      "qualifier": null,
+      "definition": "One start of an AutoTrader profile: one run, run type `autotrader`, one run unit.",
+      "document": "run-kinds",
+      "heading": "The kinds of run by name"
+    },
+    {
+      "term_id": "backtest",
+      "term_names": [
+        "backtest"
+      ],
+      "qualifier": null,
+      "definition": "A run of the simulation pipeline over a scenario set, on archived ticks with simulated fills.",
+      "document": "run-kinds",
+      "heading": "The kinds of run by name"
+    },
+    {
+      "term_id": "batch-status",
+      "term_names": [
+        "batch status"
+      ],
+      "qualifier": "`batch_status` on the warnings-and-errors outcome",
+      "definition": "Whether none, some or all of a run's units failed: `success`, `partial`, `failed`.",
+      "document": "warnings-errors",
+      "heading": "The grade: `outcome.run_outcome`"
+    },
+    {
+      "term_id": "booking-period",
+      "term_names": [
+        "booking period"
+      ],
+      "qualifier": null,
+      "definition": "One sealed period of one run unit, bounded by the market's trading day and numbered from 1; the ledger holds one row per booking period, in its account's currency.",
+      "document": "booking-periods",
+      "heading": "Which days have a row, and where a day ends"
+    },
+    {
+      "term_id": "booking-state",
+      "term_names": [
+        "booking state"
+      ],
+      "qualifier": "`booking_state`",
+      "definition": "Whether a deployment's session has booked figures, and if not, why: `booked`; `failed`, the run failed before it measured anything, so its ledger row holds no figure; `not_booked_yet`, its first booking period has not closed.",
+      "document": "deployments",
+      "heading": "From the first session's start: a row that has booked nothing yet"
+    },
+    {
+      "term_id": "broker",
+      "term_names": [
+        "broker"
+      ],
+      "qualifier": "`broker_type`",
+      "definition": "One venue and product as this project names it, such as `kraken_spot` or `mt5`.",
+      "document": "broker",
+      "heading": "One row is one broker"
+    },
+    {
+      "term_id": "broker-ref",
+      "term_names": [
+        "broker ref"
+      ],
+      "qualifier": "`broker_ref`",
+      "definition": "The venue's own handle for an order, such as a transaction id at Kraken or a ticket at MT5.",
+      "document": "order-events",
+      "heading": "One event, field by field"
+    },
+    {
+      "term_id": "broker-truth",
+      "term_names": [
+        "broker truth"
+      ],
+      "qualifier": "`broker_truth` lines of the order-event stream",
+      "definition": "What the venue reported when a live session asked it: its open orders, its balances and, on a margin account, its positions, written beside the session's own steps on the same counter.",
+      "document": "order-events",
+      "heading": "What the venue said — `broker_truth`"
+    },
+    {
+      "term_id": "catalog-production",
+      "term_names": [
+        "catalog production"
+      ],
+      "qualifier": null,
+      "definition": "One production of a fixture: the runs it made, and whether they carried every property the fixture promises.",
+      "document": "runs",
+      "heading": "What the run was"
+    },
+    {
+      "term_id": "client-order-id",
+      "term_names": [
+        "client order id"
+      ],
+      "qualifier": "`client_order_id`",
+      "definition": "Our key for an order, sent with it on the wire so the venue's answers and its list of open orders can be matched back to us — and to this session, whose run id it carries a piece of, beside a counter.",
+      "document": "order-events",
+      "heading": "One event, field by field"
+    },
+    {
+      "term_id": "clipping",
+      "term_names": [
+        "clipping",
+        "clipped tick"
+      ],
+      "qualifier": null,
+      "definition": "A tick the algo did not compute on, while the broker path and the bars still saw it.",
+      "document": "profiling",
+      "heading": "Clipping, and when it exists"
+    },
+    {
+      "term_id": "close-type",
+      "term_names": [
+        "close type"
+      ],
+      "qualifier": "`close_type` on an order-history row and a trade",
+      "definition": "Whether a close took the whole position (`full`) or part of it (`partial`).",
+      "document": "trade-history",
+      "heading": "What one row is"
+    },
+    {
+      "term_id": "closed-externally",
+      "term_names": [
+        "closed externally"
+      ],
+      "qualifier": "`close_reason: closed_externally`; `external_closes`; `origin.book_closed_externally`",
+      "definition": "A spot position whose holding an operator sold outside the bot, by hand at the venue, booked as closed when a start was told so (`--book-closed-externally`) and the venue's balances confirmed the coins were gone.",
+      "document": "run-header",
+      "heading": "Origin — who started the run"
+    },
+    {
+      "term_id": "code-stand",
+      "term_names": [
+        "code stand"
+      ],
+      "qualifier": "`code_stand` on a session's ledger row, `code_stands` on a deployment",
+      "definition": "Which code a session started on, per repository: the commit, any uncommitted changes on it, the commit's message and the commits before it.",
+      "document": "deployments",
+      "heading": "Which code the sessions started on"
+    },
+    {
+      "term_id": "collected-since",
+      "term_names": [
+        "collected since"
+      ],
+      "qualifier": "`collected_since` on a symbol's coverage",
+      "definition": "The instant our own collection takes over from a venue's published history for that symbol.",
+      "document": "market-data",
+      "heading": "The walk, from venue to bars"
+    },
+    {
+      "term_id": "combination",
+      "term_names": [
+        "combination"
+      ],
+      "qualifier": null,
+      "definition": "One point of a sweep's parameter grid, run as one ordinary backtest.",
+      "document": "sweeps",
+      "heading": "One sweep's combinations"
+    },
+    {
+      "term_id": "composite",
+      "term_names": [
+        "composite"
+      ],
+      "qualifier": null,
+      "definition": "Several separate accounts read as one result.",
+      "document": "run-header",
+      "heading": "What the header holds"
+    },
+    {
+      "term_id": "composite-definition",
+      "term_names": [
+        "composite definition"
+      ],
+      "qualifier": "`composite_definition_id` on a run's header",
+      "definition": "Which settings must agree before two accounts' results add up to one *composite*, one section per kind of document: a backtest's scenario and a session's profile.",
+      "document": "run-header",
+      "heading": "What the header holds"
+    },
+    {
+      "term_id": "composite-key",
+      "term_names": [
+        "composite key"
+      ],
+      "qualifier": null,
+      "definition": "The fingerprint of everything an account's results must share with another's before the two add up to one *composite*, in four parts recorded apart — strategy, conditions, account, run axes — so two runs can be compared on everything but one part.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against"
+    },
+    {
+      "term_id": "composite-key-version",
+      "term_names": [
+        "composite key version"
+      ],
+      "qualifier": "`composite_key_version`",
+      "definition": "Which version of the method the run's composite keys are made with.",
+      "document": "run-header",
+      "heading": "What the header holds"
+    },
+    {
+      "term_id": "compute-basis",
+      "term_names": [
+        "compute basis"
+      ],
+      "qualifier": null,
+      "definition": "When a worker recomputes: `live` on every tick (the forming bar included) or `bar_close` only when a bar closes.",
+      "document": "worker-decision",
+      "heading": "What one worker row says"
+    },
+    {
+      "term_id": "config-description",
+      "term_names": [
+        "config description"
+      ],
+      "qualifier": "`config_description`; `description` in the file",
+      "definition": "Why a configuration exists, in its own words, declared at the top of a scenario set or a profile; Markdown allowed.",
+      "document": "directory",
+      "heading": "What the file declares"
+    },
+    {
+      "term_id": "config-id",
+      "term_names": [
+        "config id"
+      ],
+      "qualifier": "`config_id`",
+      "definition": "The identity of the content of the configuration a run was given.",
+      "document": "runs",
+      "heading": "What the run was"
+    },
+    {
+      "term_id": "config-snapshot",
+      "term_names": [
+        "config snapshot"
+      ],
+      "qualifier": null,
+      "definition": "The FILE NAME of the configuration a run started from, recorded in its header (`config_snapshot`).",
+      "document": "runs",
+      "heading": "What the run was"
+    },
+    {
+      "term_id": "configuration-conflict",
+      "term_names": [
+        "configuration conflict"
+      ],
+      "qualifier": "`config_conflicts`",
+      "definition": "Something in a configuration file that no run accepts and that the files show without being loaded, such as a misspelt key or a variant's missing base.",
+      "document": "directory",
+      "heading": "What a run would refuse"
+    },
+    {
+      "term_id": "configuration-layer",
+      "term_names": [
+        "configuration layer"
+      ],
+      "qualifier": "`rendered_config_layers`",
+      "definition": "Any source a configuration value can come from: a model's default (`code_default`), a shipped file, the operator's workspace copy of it, a scenario set's own top level (`scenario_set`, for its declarations such as `run_purpose`), its `global` block, a scenario, a variant, a profile, what the start works out itself (`resolved`), or a flag an AutoTrader session was started with (`command_line`).",
+      "document": "rendered-config",
+      "heading": "The layers"
+    },
+    {
+      "term_id": "configuration-name",
+      "term_names": [
+        "configuration name"
+      ],
+      "qualifier": "`configuration_name`",
+      "definition": "The configuration file, named by its path in the project.",
+      "document": "runs",
+      "heading": "What the run was"
+    },
+    {
+      "term_id": "core-type-string",
+      "term_names": [
+        "CORE / type string"
+      ],
+      "qualifier": null,
+      "definition": "How a configuration names a worker or a decision logic: `CORE/<name>` for one shipped with the framework, a file path for any other.",
+      "document": "run-header",
+      "heading": "Code — which code ran"
+    },
+    {
+      "term_id": "data-broker",
+      "term_names": [
+        "data broker"
+      ],
+      "qualifier": "`data_broker_type`",
+      "definition": "The broker whose tick archive a scenario or a mock session reads, and the key the bar routes are addressed by.",
+      "document": "scenario-details",
+      "heading": "Which data the scenario read"
+    },
+    {
+      "term_id": "data-origin",
+      "term_names": [
+        "data origin"
+      ],
+      "qualifier": "`data_origin_class`, `data_origin_classes`",
+      "definition": "Whose recording archived data is: `production` or `development` for a collector of our own, `external` for a venue's published history, `unknown` where nobody has said.",
+      "document": "gaps",
+      "heading": "Whose silence it is"
+    },
+    {
+      "term_id": "data-window",
+      "term_names": [
+        "data window"
+      ],
+      "qualifier": null,
+      "definition": "The market window one run unit was declared to cover (`data_windows` on the run header): a start, and an end unless it is open.",
+      "document": "run-kinds",
+      "heading": "Data windows are declared, not measured"
+    },
+    {
+      "term_id": "decision-basis",
+      "term_names": [
+        "decision basis"
+      ],
+      "qualifier": null,
+      "definition": "The fresh / stale / blind counts of the inputs a decision was made on.",
+      "document": "signal",
+      "heading": "What a usage row says the run decided on"
+    },
+    {
+      "term_id": "decision-logic",
+      "term_names": [
+        "decision logic"
+      ],
+      "qualifier": null,
+      "definition": "The part of a strategy that turns the values of its workers into decisions.",
+      "document": "worker-decision",
+      "heading": "What a strategy is made of"
+    },
+    {
+      "term_id": "denied",
+      "term_names": [
+        "denied"
+      ],
+      "qualifier": "an order status and an order event",
+      "definition": "Refused HERE, before anything was sent: a lot size the venue would not take, funds already committed, the order guard.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`"
+    },
+    {
+      "term_id": "deployment",
+      "term_names": [
+        "deployment"
+      ],
+      "qualifier": null,
+      "definition": "The sessions of one bot joined into one history by a `deployment_id`, because its profile declares `deployment.continuous: true`.",
+      "document": "deployments",
+      "heading": "One row is one deployment and one account currency"
+    },
+    {
+      "term_id": "disturbance-origin",
+      "term_names": [
+        "disturbance origin"
+      ],
+      "qualifier": "`disturbance_origin`, `disturbance_origins`",
+      "definition": "Whether an outage a run saw in one of its data sources really happened (`live-real`) or was injected by a stress test (`stress-injected`).",
+      "document": "feed-stability",
+      "heading": "The episode"
+    },
+    {
+      "term_id": "drawdown",
+      "term_names": [
+        "drawdown"
+      ],
+      "qualifier": null,
+      "definition": "How far an account fell below an earlier, higher value; the word is never used without saying which value that is.",
+      "document": "deployments",
+      "heading": "What adds up, and what never does"
+    },
+    {
+      "term_id": "drawdown-period",
+      "term_names": [
+        "drawdown period"
+      ],
+      "qualifier": "`account_drawdown_periods` on a portfolio unit and a deployment's session row",
+      "definition": "One stretch of the account's equity curve below its running peak, from the first value below that peak until the curve is back at or above it; a new peak is the boundary, so two periods never share a fall.",
+      "document": "portfolio",
+      "heading": "The five deepest drawdown periods, not only the deepest"
+    },
+    {
+      "term_id": "dry-run",
+      "term_names": [
+        "dry run"
+      ],
+      "qualifier": null,
+      "definition": "An AutoTrader session on a venue's live feed that places no order: the venue validates each one, and its fill is simulated.",
+      "document": "run-kinds",
+      "heading": "The kinds of run by name"
+    },
+    {
+      "term_id": "end-reason",
+      "term_names": [
+        "end reason"
+      ],
+      "qualifier": "`end_reason`",
+      "definition": "Why the order ended without a fill, or why its cancel was asked for.",
+      "document": "order-history",
+      "heading": "Who ended it, and why — `initiator` and `end_reason`"
+    },
+    {
+      "term_id": "entry-hold",
+      "term_names": [
+        "entry hold"
+      ],
+      "qualifier": "`entries_held` as a rejection and an end reason",
+      "definition": "A session that runs and opens nothing new: it manages and closes its position, and every order that would open one is refused at the order path.",
+      "document": "order-history",
+      "heading": "Rejections"
+    },
+    {
+      "term_id": "error-count",
+      "term_names": [
+        "error count"
+      ],
+      "qualifier": "`error_count`",
+      "definition": "How many errors the run logged.",
+      "document": "runs",
+      "heading": "What the run did"
+    },
+    {
+      "term_id": "event-time",
+      "term_names": [
+        "event time"
+      ],
+      "qualifier": "`event_time` on an order-history row and an order event",
+      "definition": "When the event a row records happened, on the run's own clock.",
+      "document": "order-events",
+      "heading": "One event, field by field"
+    },
+    {
+      "term_id": "evidence-grade",
+      "term_names": [
+        "evidence grade"
+      ],
+      "qualifier": "`origin_evidence`; `data_origin_evidence_grades` on a run",
+      "definition": "How well an archived file's *data origin* is known: `stamped`, its producer wrote its identity into the file; `attested`, a dated claim covers it; `unknown`, nobody has said anything.",
+      "document": "scenario-details",
+      "heading": "Which data the scenario read"
+    },
+    {
+      "term_id": "execution-time",
+      "term_names": [
+        "execution time"
+      ],
+      "qualifier": null,
+      "definition": "How long a run or one of its units took in real time: `execution_time_ms` for a scenario, `execution_time_s` for a whole backtest run.",
+      "document": "scenario-details",
+      "heading": "What the scenario did"
+    },
+    {
+      "term_id": "exit-level",
+      "term_names": [
+        "exit level"
+      ],
+      "qualifier": "`exit_level` on a trade row",
+      "definition": "The stop or target a close fired at: the level a backtest's position carried, or the one a logic named for its own exit.",
+      "document": "trade-history",
+      "heading": "`close_reason`"
+    },
+    {
+      "term_id": "exit-observed",
+      "term_names": [
+        "exit observed"
+      ],
+      "qualifier": "`exit_observed` on a trade row",
+      "definition": "Whether the bot saw a trade's exit: false only for a position *closed externally*, whose exit price, gross P&L and fees are then not measurements.",
+      "document": "trade-history",
+      "heading": "`close_reason`"
+    },
+    {
+      "term_id": "external",
+      "term_names": [
+        "external"
+      ],
+      "qualifier": "`data_origin_class: external`",
+      "definition": "Data no instance of ours recorded: a venue's published history, brought in by a converter that stamps its own identity.",
+      "document": "gaps",
+      "heading": "Whose silence it is"
+    },
+    {
+      "term_id": "features-beyond-venue",
+      "term_names": [
+        "features beyond venue"
+      ],
+      "qualifier": "`features_beyond_venue`",
+      "definition": "The order features a scenario set allows beyond what its venue's API holds.",
+      "document": "run-header",
+      "heading": "What the header holds"
+    },
+    {
+      "term_id": "fee-report",
+      "term_names": [
+        "fee report"
+      ],
+      "qualifier": "`fee_report`",
+      "definition": "Where a venue reports the fee it charged for a fill, as its adapter declares it: `status_answer` — in the answer that reports the order filled, as Kraken does; `executions` — only with the order's executions, after the fill; `not_reported` — no fee per fill, as at a spread broker.",
+      "document": "broker",
+      "heading": "Whose figure a fill's fee is"
+    },
+    {
+      "term_id": "fee-source",
+      "term_names": [
+        "fee source"
+      ],
+      "qualifier": "`fee_source`, `fill_fees_by_source`",
+      "definition": "Where the fee booked for a fill came from: `venue` — the figure the venue reported for that fill, in the answer that reported it, which is what the account was charged; `estimate` — our fee model's, the declared rate times the order's value.",
+      "document": "portfolio",
+      "heading": "Where each fill's fee came from"
+    },
+    {
+      "term_id": "fees-charged",
+      "term_names": [
+        "fees charged",
+        "total fees"
+      ],
+      "qualifier": "`fees_charged`, `total_fees`",
+      "definition": "What a run paid in fees, counted two ways: on the trades it closed, or on everything it was charged for, open positions included.",
+      "document": "portfolio",
+      "heading": "Two fee totals, and they answer different questions"
+    },
+    {
+      "term_id": "field-catalog",
+      "term_names": [
+        "field catalog"
+      ],
+      "qualifier": "`GET /api/v1/fields`",
+      "definition": "What the API says about its own fields, one row per served key: the label a screen shows, the sentence for a tooltip, the words for each value and what null means.",
+      "document": "fields",
+      "heading": "One row"
+    },
+    {
+      "term_id": "filled-area",
+      "term_names": [
+        "filled area"
+      ],
+      "qualifier": "`filled_areas` on an *indicator series*",
+      "definition": "The area between two plots, or between two price lines, of one series, such as the channel between the upper and lower Bollinger bands.",
+      "document": "indicator-series",
+      "heading": "What the fields hold"
+    },
+    {
+      "term_id": "first-start",
+      "term_names": [
+        "first start"
+      ],
+      "qualifier": "`--first-start`, served as `origin.first_start`",
+      "definition": "A start declared the bot's first: the one way a session trading real money starts without a carry-over to continue.",
+      "document": "run-header",
+      "heading": "Origin — who started the run"
+    },
+    {
+      "term_id": "ghost-pass",
+      "term_names": [
+        "ghost pass"
+      ],
+      "qualifier": "`ghost_passes`",
+      "definition": "A heartbeat logic's decision between two ticks, on the loop's heartbeat: it runs with no tick and the workers' last results.",
+      "document": "worker-decision",
+      "heading": "Coordination is counted in both pipelines"
+    },
+    {
+      "term_id": "host-id",
+      "term_names": [
+        "host id"
+      ],
+      "qualifier": "`host_id` on `/health`, `origin_host` on a row",
+      "definition": "Which installation an answer or a row comes from: an identity minted once per installation, so it stays across a restart, an update and a new address.",
+      "document": "run-header",
+      "heading": "Origin — who started the run"
+    },
+    {
+      "term_id": "in-flight",
+      "term_names": [
+        "in flight"
+      ],
+      "qualifier": null,
+      "definition": "A pending order that was sent and not yet acknowledged: in a backtest the latency simulator still holds it, in a session the venue has not yet answered.",
+      "document": "order-events",
+      "heading": "One event, field by field"
+    },
+    {
+      "term_id": "indicator-series",
+      "term_names": [
+        "indicator series"
+      ],
+      "qualifier": "`indicator_series` in a unit's recorded streams",
+      "definition": "One worker's outputs drawn on a run's chart the way a chart draws an indicator: one value per closed bar of the worker's timeframe, on the candles or in a *pane* of its own, with its scale, its price lines and a legend.",
+      "document": "indicator-series",
+      "heading": "One series, as the window serves it"
+    },
+    {
+      "term_id": "initiator",
+      "term_names": [
+        "initiator"
+      ],
+      "qualifier": "`initiator`",
+      "definition": "Who ended the order without a fill, or asked for its cancel.",
+      "document": "order-history",
+      "heading": "Who ended it, and why — `initiator` and `end_reason`"
+    },
+    {
+      "term_id": "limit-fill-evidence",
+      "term_names": [
+        "limit fill evidence"
+      ],
+      "qualifier": "`limit_fill_evidence` on a broker row",
+      "definition": "What a venue counts as proof that a resting limit order filled: `public_trade`, a public trade through its price (a print below a buy limit, above a sell limit), or `quote`, only the quote crossing it.",
+      "document": "broker",
+      "heading": "How the venue decides a resting order"
+    },
+    {
+      "term_id": "log-warning-count",
+      "term_names": [
+        "log warning count"
+      ],
+      "qualifier": "`log_warning_count`",
+      "definition": "How many warnings the run logged.",
+      "document": "runs",
+      "heading": "What the run did"
+    },
+    {
+      "term_id": "lost-request",
+      "term_names": [
+        "lost request"
+      ],
+      "qualifier": "`lost_request` on an order event",
+      "definition": "Which request's answer an `unresolved` or `resolved` event is about: `submit`, `cancel`, `modify`, or `status_read` — the read with which an order that waited too long for its fill is asked about.",
+      "document": "order-events",
+      "heading": "One event, field by field"
+    },
+    {
+      "term_id": "mock-session",
+      "term_names": [
+        "mock session"
+      ],
+      "qualifier": null,
+      "definition": "An AutoTrader session that replays archived ticks against a simulated broker: it places nothing, and is reported like every AutoTrader session.",
+      "document": "run-kinds",
+      "heading": "The kinds of run by name"
+    },
+    {
+      "term_id": "modelled-spread",
+      "term_names": [
+        "modelled spread"
+      ],
+      "qualifier": "`modelled_spread_cost`, `modelled_spread_factor`",
+      "definition": "The spread a backtest charges where the data recorded no quote: such a tick is given bid and ask half the spread estimated for the previous day below and above its traded price, times the factor, and a fill against it crosses that spread.",
+      "document": "scenario-details",
+      "heading": "Which data the scenario read"
+    },
+    {
+      "term_id": "modify",
+      "term_names": [
+        "modify",
+        "amend"
+      ],
+      "qualifier": null,
+      "definition": "*Modify* is this project's word for changing a working order's price or size, where a venue may say amend: `modify_requested`, `modified`, `modify_rejected`, and `modify` as a lost request.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`"
+    },
+    {
+      "term_id": "never-confirmed",
+      "term_names": [
+        "never confirmed"
+      ],
+      "qualifier": "`total_never_confirmed`, `never_confirmed_orders` on the pending-orders report",
+      "definition": "A submission the venue never confirmed: `undelivered` (it confirmed it never received the order) or `unaccounted` (we stopped asking, and it may still hold the order — the case to check by hand).",
+      "document": "pending-orders",
+      "heading": "Orders never confirmed"
+    },
+    {
+      "term_id": "next-from",
+      "term_names": [
+        "next_from"
+      ],
+      "qualifier": "on a unit's recorded-streams window",
+      "definition": "Where the records a page left out begin: the start of the millisecond the first of them falls in, set only when the page left some out (`truncated`).",
+      "document": "recorded-streams",
+      "heading": "The window"
+    },
+    {
+      "term_id": "opening-equity",
+      "term_names": [
+        "opening equity"
+      ],
+      "qualifier": "`opening_equity`",
+      "definition": "What the account was worth when the booking period or the run unit began.",
+      "document": "booking-periods",
+      "heading": "What one period says"
+    },
+    {
+      "term_id": "order-event",
+      "term_names": [
+        "order event",
+        "order-event stream"
+      ],
+      "qualifier": null,
+      "definition": "One step in an order's life, such as submitted, accepted or filled; a run's order-event stream holds every one of them in order.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`"
+    },
+    {
+      "term_id": "order-history",
+      "term_names": [
+        "order history"
+      ],
+      "qualifier": null,
+      "definition": "The run's order-lifecycle records: one row per EVENT of an order, not one per order.",
+      "document": "order-history",
+      "heading": "A row is an event, not an order"
+    },
+    {
+      "term_id": "order-id",
+      "term_names": [
+        "order id"
+      ],
+      "qualifier": "`order_id` on an order-history row",
+      "definition": "Not an order's own id: the id of the POSITION the order belongs to, minted when the position opens and carried by every later order of it, so it repeats across that position's rows.",
+      "document": "order-history",
+      "heading": "`order_id` is the position's id, so it repeats"
+    },
+    {
+      "term_id": "order-type",
+      "term_names": [
+        "order type"
+      ],
+      "qualifier": "`order_type`",
+      "definition": "How the order was asked to execute: its type, kept after a stop triggered.",
+      "document": "order-history",
+      "heading": "What one row carries"
+    },
+    {
+      "term_id": "orders-to",
+      "term_names": [
+        "orders to"
+      ],
+      "qualifier": "`orders_to`",
+      "definition": "Where the run's orders went.",
+      "document": "run-kinds",
+      "heading": "The two axes"
+    },
+    {
+      "term_id": "origin",
+      "term_names": [
+        "origin"
+      ],
+      "qualifier": "`origin`",
+      "definition": "Who started a run or an activity: how (`cli`, `sweep`, `direct`, `api`), which client, for which account and on which installation — the block every run header records at its start, served on the run list and the activity list as `origin_channel`, `origin_client`, `origin_principal` and `origin_host`.",
+      "document": "run-header",
+      "heading": "Origin — who started the run"
+    },
+    {
+      "term_id": "pane",
+      "term_names": [
+        "pane"
+      ],
+      "qualifier": "`pane` on an *indicator series*",
+      "definition": "One stacked area of a run's chart with its own scale: `price`, the candles' pane, or one under it named for the series drawn there.",
+      "document": "indicator-series",
+      "heading": "What the fields hold"
+    },
+    {
+      "term_id": "parent",
+      "term_names": [
+        "parent"
+      ],
+      "qualifier": "`parent_id`, `parent_kind` on a run",
+      "definition": "The sweep or the deployment a run belongs to: `parent_id` names it, `parent_kind` says which of the two it is.",
+      "document": "run-kinds",
+      "heading": "`parent_id` and `parent_kind`"
+    },
+    {
+      "term_id": "passage",
+      "term_names": [
+        "passage"
+      ],
+      "qualifier": null,
+      "definition": "In the documentation search, one chunk of a served document: the text under one heading, which is what a hit names and what the ranking scores.",
+      "document": "docs",
+      "heading": "Search, when you do not know the document's name"
+    },
+    {
+      "term_id": "pending-order",
+      "term_names": [
+        "pending order"
+      ],
+      "qualifier": null,
+      "definition": "Any order that is not yet finished.",
+      "document": "pending-orders",
+      "heading": "Both kinds of run"
+    },
+    {
+      "term_id": "pending-order-counters",
+      "term_names": [
+        "pending-order counters"
+      ],
+      "qualifier": "`total_submitted`, `total_accepted`, `total_rejected`, `total_never_confirmed`, `total_expired` on the pending-orders report",
+      "definition": "How a unit's submissions were answered, counted by the venue's first word on each: it took the order, refused it, never confirmed it, or the data's end met it on its way.",
+      "document": "pending-orders",
+      "heading": "The counts"
+    },
+    {
+      "term_id": "plot",
+      "term_names": [
+        "plot"
+      ],
+      "qualifier": "`plots` on an *indicator series*",
+      "definition": "One output of a worker drawn as one line, histogram, area or baseline, named by the output's own name.",
+      "document": "indicator-series",
+      "heading": "What the fields hold"
+    },
+    {
+      "term_id": "pressure-level",
+      "term_names": [
+        "pressure level"
+      ],
+      "qualifier": "`pressure_level`",
+      "definition": "How close the machine's memory is to the limit that binds it: `ok`, `warn` from one threshold, `critical` from the next.",
+      "document": "server",
+      "heading": "`/machine-resources` — how full the machine is"
+    },
+    {
+      "term_id": "price-basis",
+      "term_names": [
+        "price basis"
+      ],
+      "qualifier": null,
+      "definition": "Which price a bar was rendered from, stamped on the bar file: the traded price for an order-driven venue, the mid for a quote-driven one.",
+      "document": "market-data",
+      "heading": "Three things the rows cannot tell you"
+    },
+    {
+      "term_id": "price-formation",
+      "term_names": [
+        "price formation"
+      ],
+      "qualifier": null,
+      "definition": "How a venue forms its prices: `order_driven` (a central order book, every trade prints) or `quote_driven` (a dealer quotes both sides, nothing prints).",
+      "document": "market-data",
+      "heading": "Three things the rows cannot tell you"
+    },
+    {
+      "term_id": "price-line",
+      "term_names": [
+        "price line"
+      ],
+      "qualifier": "`price_lines` on an *indicator series*",
+      "definition": "A horizontal reference line at a fixed value on a series' scale, such as RSI's 30 and 70.",
+      "document": "indicator-series",
+      "heading": "What the fields hold"
+    },
+    {
+      "term_id": "principal",
+      "term_names": [
+        "principal"
+      ],
+      "qualifier": "`origin.principal`, served as `origin_principal`",
+      "definition": "On whose behalf a run was started: `operator`, the console's own principal, or the account an API token acts for — which may be a person or a service.",
+      "document": "run-header",
+      "heading": "Origin — who started the run"
+    },
+    {
+      "term_id": "profile-picture",
+      "term_names": [
+        "profile picture"
+      ],
+      "qualifier": "`profile_picture` on an API account and on `/caller`",
+      "definition": "The picture shown beside an account: the `picture_id` of one of the Finiex marks the server carries (`/api/v1/pictures`), such as `brand.signet-round`; null when the account names none.",
+      "document": "server",
+      "heading": "`/pictures` — the Finiex marks, and an account's picture"
+    },
+    {
+      "term_id": "real-money-session",
+      "term_names": [
+        "real-money session"
+      ],
+      "qualifier": null,
+      "definition": "An AutoTrader session whose orders are placed at the venue and move the account.",
+      "document": "run-kinds",
+      "heading": "The kinds of run by name"
+    },
+    {
+      "term_id": "record-no",
+      "term_names": [
+        "record_no"
+      ],
+      "qualifier": "on every record of a unit's recorded-streams window",
+      "definition": "A record's position in its unit's stream, counted from 1 over the sealed trading days in order and then the running file.",
+      "document": "recorded-streams",
+      "heading": "The window"
+    },
+    {
+      "term_id": "recorded-stream",
+      "term_names": [
+        "recorded stream"
+      ],
+      "qualifier": "`stream_kind`, `stream_name` on a unit's recorded-streams timeline",
+      "definition": "A stream a run records over time for one of its units — a session, or one scenario of a backtest — and serves by time window, such as its state frames or its *indicator series*.",
+      "document": "recorded-streams",
+      "heading": "The timeline"
+    },
+    {
+      "term_id": "recording",
+      "term_names": [
+        "recording"
+      ],
+      "qualifier": "`recording` wherever a unit's state frames are served",
+      "definition": "Whether a unit is still recording its state frames, as the route judges it when it answers: `current`, `stopped` or `ended`.",
+      "document": "runs",
+      "heading": "`recording` — whether a session still records"
+    },
+    {
+      "term_id": "rendered-configuration",
+      "term_names": [
+        "rendered configuration"
+      ],
+      "qualifier": "`rendered_config_id`",
+      "definition": "What a run ran with, as opposed to the file it was given: its configuration with every default filled in and the application's own settings merged under it.",
+      "document": "rendered-config",
+      "heading": "Two documents of one shape"
+    },
+    {
+      "term_id": "rendered-configuration-layers",
+      "term_names": [
+        "rendered configuration layers"
+      ],
+      "qualifier": "`rendered_config_layers_id`",
+      "definition": "Which source set each value of a run's *rendered configuration*, such as a default, the scenario set, one scenario or the profile.",
+      "document": "rendered-config",
+      "heading": "Two documents of one shape"
+    },
+    {
+      "term_id": "report-contract",
+      "term_names": [
+        "report contract"
+      ],
+      "qualifier": "`report_contract`",
+      "definition": "The API contract the run's reports were written under.",
+      "document": "runs",
+      "heading": "What the run was"
+    },
+    {
+      "term_id": "report-section",
+      "term_names": [
+        "report section"
+      ],
+      "qualifier": "served as a route segment and in a run's `artifacts`",
+      "definition": "One part of a run's report: `trade-history`, `portfolio`, `booking-periods` and the rest.",
+      "document": "runs",
+      "heading": "`artifacts` and `reporting`, read as a pair"
+    },
+    {
+      "term_id": "resting",
+      "term_names": [
+        "resting"
+      ],
+      "qualifier": null,
+      "definition": "A pending order the venue (or the trade simulator) has accepted and that waits for its price: a resting limit, a resting stop.",
+      "document": "pending-orders",
+      "heading": "The orders still resting at the end"
+    },
+    {
+      "term_id": "run",
+      "term_names": [
+        "run"
+      ],
+      "qualifier": null,
+      "definition": "One execution with an id of its own: a backtest, or one AutoTrader session.",
+      "document": "runs",
+      "heading": "What the run was"
+    },
+    {
+      "term_id": "run-outcome",
+      "term_names": [
+        "run outcome"
+      ],
+      "qualifier": "`run_outcome`",
+      "definition": "How the run ended.",
+      "document": "runs",
+      "heading": "What the run did"
+    },
+    {
+      "term_id": "run-purpose",
+      "term_names": [
+        "run purpose"
+      ],
+      "qualifier": "`run_purpose`",
+      "definition": "What a run is for, as its configuration declares it.",
+      "document": "run-kinds",
+      "heading": "`run_purpose` says what the run is FOR"
+    },
+    {
+      "term_id": "run-type",
+      "term_names": [
+        "run type"
+      ],
+      "qualifier": "`run_type`, served as `group`",
+      "definition": "The pipeline that produced a run: `simulation` or `autotrader`.",
+      "document": "run-header",
+      "heading": "What the header holds"
+    },
+    {
+      "term_id": "run-unit",
+      "term_names": [
+        "run unit",
+        "unit name"
+      ],
+      "qualifier": null,
+      "definition": "What every report section maps over: a scenario in a backtest, the one session in the AutoTrader.",
+      "document": "row-keys",
+      "heading": "One unit, four field names, one identity"
+    },
+    {
+      "term_id": "scenario",
+      "term_names": [
+        "scenario",
+        "scenario set"
+      ],
+      "qualifier": null,
+      "definition": "A scenario is one symbol over one market window with its merged configuration; a scenario set is the file that declares one or more of them for a backtest.",
+      "document": "scenario-details",
+      "heading": "The authority for which scenarios a run has"
+    },
+    {
+      "term_id": "seq-on-an-order-event",
+      "term_names": [
+        "seq",
+        "submitted_seq"
+      ],
+      "qualifier": "on an order event",
+      "definition": "`seq` numbers a run unit's order events and IS the order of the stream; never sort by time instead, because several steps often carry the same instant.",
+      "document": "order-events",
+      "heading": "`submitted_seq` ties the steps of one order together"
+    },
+    {
+      "term_id": "shared-fill",
+      "term_names": [
+        "shared fill"
+      ],
+      "qualifier": "`shared_by`",
+      "definition": "An execution that several trade rows of one unit carry: a partial close copies the position's entry fills onto every record it produces.",
+      "document": "trade-history",
+      "heading": "The fills behind a row"
+    },
+    {
+      "term_id": "slippage",
+      "term_names": [
+        "slippage"
+      ],
+      "qualifier": "`slippage`, `slippage_pct`",
+      "definition": "How far a fill landed from the price it is measured against, signed so that a positive figure is a cost.",
+      "document": "order-history",
+      "heading": "What one row carries"
+    },
+    {
+      "term_id": "stale",
+      "term_names": [
+        "stale",
+        "blind"
+      ],
+      "qualifier": "a run's market data or signal",
+      "definition": "An input that was too old when a decision used it is stale; one that held no value at all yet is blind.",
+      "document": "signal",
+      "heading": "fresh, stale and blind"
+    },
+    {
+      "term_id": "state-frame",
+      "term_names": [
+        "state frame"
+      ],
+      "qualifier": "`frame` on the state-frame route, `state_frames` in a unit's recorded streams",
+      "definition": "What a run held and decided at one moment: its account, its open positions and resting orders, every worker output and its decision.",
+      "document": "state-frames",
+      "heading": "The frame"
+    },
+    {
+      "term_id": "stop-trigger",
+      "term_names": [
+        "stop trigger"
+      ],
+      "qualifier": "`trigger_price` on an order event, `stop_price` on a venue order",
+      "definition": "The price at which a stop order activates.",
+      "document": "order-events",
+      "heading": "One event, field by field"
+    },
+    {
+      "term_id": "stop-trigger-basis",
+      "term_names": [
+        "stop trigger basis"
+      ],
+      "qualifier": "`stop_trigger_basis` on a broker row",
+      "definition": "Which price a venue watches to fire a stop: `last`, its last traded price, or `bid_ask`, the quote.",
+      "document": "broker",
+      "heading": "How the venue decides a resting order"
+    },
+    {
+      "term_id": "strategy",
+      "term_names": [
+        "strategy"
+      ],
+      "qualifier": null,
+      "definition": "A decision logic with its workers and all their parameters: exactly what `strategy_config` holds.",
+      "document": "worker-decision",
+      "heading": "What a strategy is made of"
+    },
+    {
+      "term_id": "stream-files",
+      "term_names": [
+        "stream files"
+      ],
+      "qualifier": "`stream_files` on the run list",
+      "definition": "The files a run keeps beside its report artifacts and that the API serves while it runs — such as the order-event stream, which a live session writes as it runs and a backtest with its report, or a session's state frames.",
+      "document": "runs",
+      "heading": "`stream_files` — the run's streams"
+    },
+    {
+      "term_id": "sweep",
+      "term_names": [
+        "sweep"
+      ],
+      "qualifier": null,
+      "definition": "A parameter search that runs one backtest per combination, each naming the sweep as its parent.",
+      "document": "sweeps",
+      "heading": "A sweep is not a run"
+    },
+    {
+      "term_id": "tick-timespan",
+      "term_names": [
+        "tick timespan"
+      ],
+      "qualifier": null,
+      "definition": "The market time a unit actually processed, from its first to its last processed tick (`tick_timespan_seconds`).",
+      "document": "run-summary",
+      "heading": "Two timespans, and they answer different questions"
+    },
+    {
+      "term_id": "ticks-from",
+      "term_names": [
+        "ticks from"
+      ],
+      "qualifier": "`ticks_from`",
+      "definition": "Where the run's ticks came from.",
+      "document": "run-kinds",
+      "heading": "The two axes"
+    },
+    {
+      "term_id": "total-final-equity",
+      "term_names": [
+        "total final equity"
+      ],
+      "qualifier": "`total_final_equity`",
+      "definition": "The closing equities of several accounts added up, beside `total_initial_balance`: a total no single *account* held.",
+      "document": "booking-periods",
+      "heading": "`total_final_equity`"
+    },
+    {
+      "term_id": "trade",
+      "term_names": [
+        "trade"
+      ],
+      "qualifier": null,
+      "definition": "One close of a position, as the trade history records it: a full close books one, each partial close one more, so a trade is not its position.",
+      "document": "runs",
+      "heading": "What the run did"
+    },
+    {
+      "term_id": "ts-event-on-an-order-event",
+      "term_names": [
+        "ts_event"
+      ],
+      "qualifier": "on an order event",
+      "definition": "When the venue says a step happened, on the venue's own clock, as ISO-8601.",
+      "document": "order-events",
+      "heading": "Times and durations"
+    },
+    {
+      "term_id": "ts-init-on-an-order-event",
+      "term_names": [
+        "ts_init"
+      ],
+      "qualifier": "on an order event",
+      "definition": "When this process saw the step, on the machine's clock.",
+      "document": "order-events",
+      "heading": "Times and durations"
+    },
+    {
+      "term_id": "twin-pairing",
+      "term_names": [
+        "twin pairing"
+      ],
+      "qualifier": "`deployment.tested_by` in an AutoTrader profile",
+      "definition": "A deployment naming the backtest that tested its strategy, and the check at every start whether that backtest runs the strategy the session runs.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against"
+    },
+    {
+      "term_id": "unaccounted",
+      "term_names": [
+        "unaccounted"
+      ],
+      "qualifier": "an order status and an order event",
+      "definition": "We stopped asking about an order and do not know how it ended: its answer was lost and the venue was asked until the resolution ran out, or the session ended with it unconfirmed.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`"
+    },
+    {
+      "term_id": "undelivered",
+      "term_names": [
+        "undelivered"
+      ],
+      "qualifier": "an order status and an order event",
+      "definition": "The venue confirms it never received the order: its answer was lost, and asking by our own key after the venue's records had settled found nothing.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`"
+    },
+    {
+      "term_id": "variant",
+      "term_names": [
+        "variant"
+      ],
+      "qualifier": "`base_scenario_set`, `variant_kind`",
+      "definition": "A configuration file that names a scenario set as its base and changes only the sections its kind allows; everything else is read from the base.",
+      "document": "config",
+      "heading": "A stress variant is served with its base"
+    },
+    {
+      "term_id": "venue",
+      "term_names": [
+        "venue"
+      ],
+      "qualifier": null,
+      "definition": "The real marketplace behind a broker entry: Kraken, an MT5 broker.",
+      "document": "run-kinds",
+      "heading": "The two axes"
+    },
+    {
+      "term_id": "venue-account",
+      "term_names": [
+        "venue account"
+      ],
+      "qualifier": null,
+      "definition": "The account as its venue reported it to a live session: what it held at the session's start and at its end — open orders and positions counted, its balances as they came — and the reconciliation lines between, derived from the *broker truth* and served as the `venue-account` section.",
+      "document": "venue-account",
+      "heading": "One row per live session"
+    },
+    {
+      "term_id": "venue-api-performance",
+      "term_names": [
+        "venue API performance"
+      ],
+      "qualifier": "the `venue-api-performance` section",
+      "definition": "How the venue's API answered one live session, endpoint by endpoint: the calls, how long they took, how many were slower than the session's threshold, and how many failed.",
+      "document": "venue-api-performance",
+      "heading": "One row per endpoint"
+    },
+    {
+      "term_id": "warning-count",
+      "term_names": [
+        "warning count"
+      ],
+      "qualifier": "`warning_count`",
+      "definition": "How many warnings the validators raised about the run.",
+      "document": "runs",
+      "heading": "What the run did"
+    },
+    {
+      "term_id": "winning-trade",
+      "term_names": [
+        "winning trade",
+        "losing trade"
+      ],
+      "qualifier": null,
+      "definition": "A trade whose realised net P&L is above zero, or below it.",
+      "document": "portfolio",
+      "heading": "A trade that realised nothing is neither a winner nor a loser"
+    },
+    {
+      "term_id": "worker",
+      "term_names": [
+        "worker"
+      ],
+      "qualifier": null,
+      "definition": "The part of a strategy that computes named values as ticks arrive: an indicator from bars and ticks, or a signal from pre-collected external data.",
+      "document": "worker-decision",
+      "heading": "What a strategy is made of"
+    },
+    {
+      "term_id": "worker-instance",
+      "term_names": [
+        "worker instance"
+      ],
+      "qualifier": null,
+      "definition": "One named use of a worker in a strategy, with parameters of its own.",
+      "document": "worker-decision",
+      "heading": "What a strategy is made of"
+    },
+    {
+      "term_id": "worker-decision-tracking",
+      "term_names": [
+        "worker/decision tracking"
+      ],
+      "qualifier": "`worker_decision_tracked`; the switch is `performance_tracking.worker_decision_tracking`",
+      "definition": "Whether a run unit timed its workers and counted its decisions.",
+      "document": "worker-decision",
+      "heading": "`worker_decision_tracked` is the field to branch on"
+    }
+  ]
+}

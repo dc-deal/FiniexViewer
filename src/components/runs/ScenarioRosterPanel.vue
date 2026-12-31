@@ -215,23 +215,23 @@ const sorts: SortDefinition<ScenarioRow>[] = [
  * with, so a tick-limited scenario ends before the window it was given.
  */
 const columns: ListColumn[] = [
-  { label: t('Scenario'), width: 'minmax(9rem, 14fr)', rank: 1 },
-  { label: t('Symbol'), width: 'minmax(0, 8fr)', rank: 3 },
-  { label: t('Market'), width: 'minmax(0, 7fr)', rank: 5 },
+  { label: t('Scenario'), word: 'scenario', width: 'minmax(9rem, 14fr)', rank: 1 },
+  { label: t('Symbol'), word: 'symbol', width: 'minmax(0, 8fr)', rank: 3 },
+  { label: t('Market'), word: 'market_type', width: 'minmax(0, 7fr)', rank: 5 },
   // 6fr, not 5: measured, the HEADING needs 68 px and 5fr gave it 60 at a 96rem panel
-  { label: t('Currency'), width: 'minmax(0, 6fr)', rank: 5 },
+  { label: t('Currency'), word: 'currency', width: 'minmax(0, 6fr)', rank: 5 },
   // a broker name is an identity, not a figure: `kraken_sp…` names nothing
-  { label: t('Broker'), width: 'minmax(0, 10fr)', rank: 5 },
-  { label: t('Tick timespan'), width: 'minmax(0, 11fr)', figure: true, rank: 2 },
+  { label: t('Broker'), word: 'data_broker_type', width: 'minmax(0, 10fr)', rank: 5 },
+  { label: t('Tick timespan'), word: 'tick_timespan_seconds', width: 'minmax(0, 11fr)', figure: true, rank: 2 },
   { label: t('Ticks'), width: 'minmax(0, 9fr)', figure: true, rank: 3 },
-  { label: t('Took'), width: 'minmax(0, 7fr)', figure: true, rank: 5 },
-  { label: t('Trades'), width: 'minmax(0, 10fr)', figure: true, rank: 2 },
-  { label: t('Win rate'), width: 'minmax(0, 7fr)', figure: true, rank: 4 },
-  { label: t('Net P&L'), width: 'minmax(0, 10fr)', figure: true, rank: 1 },
-  { label: t('PF'), width: 'minmax(0, 5fr)', figure: true, rank: 4 },
+  { label: t('Took'), word: 'execution_time_ms', width: 'minmax(0, 7fr)', figure: true, rank: 5 },
+  { label: t('Trades'), word: 'total_trades', width: 'minmax(0, 10fr)', figure: true, rank: 2 },
+  { label: t('Win rate'), word: 'win_rate', width: 'minmax(0, 7fr)', figure: true, rank: 4 },
+  { label: t('Net P&L'), word: 'net_pnl', width: 'minmax(0, 10fr)', figure: true, rank: 1 },
+  { label: t('PF'), word: 'profit_factor', width: 'minmax(0, 5fr)', figure: true, rank: 4 },
   // the three the portfolio panel carried and nothing else did — per UNIT, not per run
-  { label: t('Max DD'), width: 'minmax(0, 9fr)', figure: true, rank: 3 },
-  { label: t('Fees'), width: 'minmax(0, 8fr)', figure: true, rank: 4 },
+  { label: t('Max DD'), word: 'drawdown', width: 'minmax(0, 9fr)', figure: true, rank: 3 },
+  { label: t('Fees'), word: 'total_fees', width: 'minmax(0, 8fr)', figure: true, rank: 4 },
   /*
    * A FLOOR on the state, alone among the twelve besides the name — and rank 1 with them.
    *

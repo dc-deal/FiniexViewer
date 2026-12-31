@@ -55,8 +55,10 @@ server does. The words are theirs, so they pass through no `t()`; the ones aroun
 
 markdown-it is loaded with the panel, not with the page.
 
-## What is still missing
+## From a word
 
-viewer#26 wants a term explained where it stands on screen. The short answer per term is theirs to
-write: it waits for the field catalogue (testingide#582, open on 2026-12-27). Its *more* will open this
-panel.
+*More* on a word's help card asks for a place here, a document and a heading by its text
+(`docs_store.want`), and brings the panel to the front, opened where the reader had closed it. The step
+counts like any other, so *Back* returns to what was read before. A heading the document no longer has
+opens it at its start. See
+[What a word means](../interface/figures_and_words_on_screen.md#what-a-word-means--the-help-card-of-a-word).

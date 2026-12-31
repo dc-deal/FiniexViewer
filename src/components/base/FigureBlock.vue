@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { RovingFocusGroup } from 'reka-ui'
+import WordTip from '@/components/base/WordTip.vue'
 import type { Figure } from '@/types/figure_types'
 
 /**
@@ -17,6 +19,9 @@ import type { Figure } from '@/types/figure_types'
  * the pairs fill whatever room the block is given and reflow to one column when they are not — and
  * a panel's width here is the reader's own arrangement, not the viewport's, so a media query would
  * measure the wrong thing.
+ *
+ * A figure that names its `word`, or carries a caveat, has a help card on the pair — the label and
+ * the value alike, because a reader unsure about a number points at the number (viewer#26).
  */
 withDefaults(defineProps<{
   title?: string
@@ -40,16 +45,23 @@ withDefaults(defineProps<{
   <section class="figure-block">
     <h3 v-if="title" class="figure-title">{{ title }}</h3>
 
-    <dl
-      v-if="figures.length"
-      class="figures"
-      :style="{ '--figure-min': minWidth }"
-    >
-      <div v-for="figure in figures" :key="figure.label" class="figure" :title="figure.title">
-        <dt>{{ figure.label }}</dt>
-        <dd :class="figure.tone">{{ figure.value }}</dd>
-      </div>
-    </dl>
+    <RovingFocusGroup v-if="figures.length" as-child>
+      <dl class="figures" :style="{ '--figure-min': minWidth }">
+        <WordTip
+          v-for="figure in figures"
+          :key="figure.label"
+          :word="figure.word"
+          :label="figure.label"
+          :note="figure.title"
+          in-block
+        >
+          <div class="figure">
+            <dt>{{ figure.label }}</dt>
+            <dd :class="figure.tone">{{ figure.value }}</dd>
+          </div>
+        </WordTip>
+      </dl>
+    </RovingFocusGroup>
 
     <!-- anything a pair cannot carry: a table, a chart, a sentence -->
     <slot />

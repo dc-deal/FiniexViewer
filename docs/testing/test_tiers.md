@@ -98,7 +98,9 @@ automated; its instrument is a browser and a deliberate look. Two scripts suppor
   entry per line so a changed word is a one-line diff. **The register carries the MAPPING and never
   the MEANING:** which field a label renders, and the name of the document that defines it. What the
   field means is fetched from the backend when it is wanted, because a stored copy of someone else's
-  glossary is wrong the day they reword it with nothing saying so. **Every place a label stands
+  glossary is wrong the day they reword it with nothing saying so. **The words with a help card are compared with the
+  running server** (viewer#26): one whose field or glossary term is gone there loses its card with nothing on
+  screen saying so, and the suite, which reads a captured answer, would not notice. **Every place a label stands
   counts** (2026-10-19): an entry holds every field its label names, wherever it stands, where it
   once held the first place's alone — and `Max drawdown` stood on another field in two panels unseen.
   It prints nothing when everything agrees, and otherwise names a label the register does not know,

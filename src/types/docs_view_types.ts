@@ -1,10 +1,12 @@
 /**
- * A place in a served document: the line a passage names, the anchor a link names, or how far the
- * reader had scrolled. An empty one is the document's start.
+ * A place in a served document: the line a passage names, the anchor a link names, the heading's own
+ * text a word's explanation names, or how far the reader had scrolled. An empty one is the document's
+ * start.
  */
 export interface DocSpot {
   line?: number
   slug?: string
+  heading?: string
   top?: number
 }
 

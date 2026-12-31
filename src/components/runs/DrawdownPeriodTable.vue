@@ -29,7 +29,7 @@ defineProps<{
 const columns: ListColumn[] = [
   // spelled out rather than '#': the booking periods beside it carry a number of their own
   { label: t('Rank'), width: 'minmax(3rem, 3fr)', figure: true, rank: 1 },
-  { label: t('Depth'), width: 'minmax(4rem, 6fr)', figure: true, rank: 1 },
+  { label: t('Depth'), word: 'drawdown_period', width: 'minmax(4rem, 6fr)', figure: true, rank: 1 },
   { label: t('Amount'), width: 'minmax(0, 10fr)', figure: true, rank: 3 },
   { label: t('From peak'), width: 'minmax(0, 12fr)', figure: true, rank: 4 },
   { label: t('Start → trough'), width: 'minmax(8rem, 44fr)', rank: 2 },

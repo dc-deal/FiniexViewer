@@ -1,0 +1,2307 @@
+{
+  "key": [
+    "field_key"
+  ],
+  "fields": [
+    {
+      "field_key": "channel",
+      "label": "Started via",
+      "hint": "How it was started.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "cli",
+      "value_labels": [
+        {
+          "value": "cli",
+          "label": "Command line"
+        },
+        {
+          "value": "sweep",
+          "label": "Sweep"
+        },
+        {
+          "value": "direct",
+          "label": "Direct call"
+        },
+        {
+          "value": "api",
+          "label": "API"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": "origin"
+    },
+    {
+      "field_key": "client",
+      "label": "Client",
+      "hint": "The caller's name.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "console",
+      "value_labels": [],
+      "null_text": "the server asks its callers for no token",
+      "glossary_term": "origin"
+    },
+    {
+      "field_key": "principal",
+      "label": "Started for",
+      "hint": "On whose behalf it was started.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "operator",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "principal"
+    },
+    {
+      "field_key": "host",
+      "label": "Host",
+      "hint": "The installation it was started on.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "h_7k2m9q",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "host-id"
+    },
+    {
+      "field_key": "allow_dirty",
+      "label": "Uncommitted code allowed",
+      "hint": "Whether real orders were explicitly allowed from code that was not committed.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": false,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "first_start",
+      "label": "Declared first start",
+      "hint": "Whether the session was declared the bot's first start.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": false,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "first-start"
+    },
+    {
+      "field_key": "accept_composite_change",
+      "label": "Changed configuration accepted",
+      "hint": "The composite whose holdings the start was allowed to continue under a changed configuration.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "7f3a9c2e",
+      "value_labels": [],
+      "null_text": "the start was given none, or the run was recorded before contract 41",
+      "glossary_term": "accept-composite-change"
+    },
+    {
+      "field_key": "book_closed_externally",
+      "label": "Notes declared closed outside the bot",
+      "hint": "The position notes the start was told were closed outside the bot.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": [
+        "pos_btcusd_7"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "closed-externally"
+    },
+    {
+      "field_key": "unit_name",
+      "label": "Unit",
+      "hint": "The unit this entry belongs to.",
+      "document": "row-keys",
+      "heading": "One unit, four field names, one identity",
+      "example": "my_scenario",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "run-unit"
+    },
+    {
+      "field_key": "start_date",
+      "label": "Window start",
+      "hint": "When the declared window starts, in UTC.",
+      "document": "run-kinds",
+      "heading": "Data windows are declared, not measured",
+      "example": "2026-03-02T00:00:00+00:00",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "data-window"
+    },
+    {
+      "field_key": "end_date",
+      "label": "Window end",
+      "hint": "When the declared window ends, in UTC.",
+      "document": "run-kinds",
+      "heading": "Data windows are declared, not measured",
+      "example": "2026-03-06T21:00:00+00:00",
+      "value_labels": [],
+      "null_text": "the window is open: a run limited by a tick count, or a session on a live feed",
+      "glossary_term": "data-window"
+    },
+    {
+      "field_key": "setting",
+      "label": "Setting",
+      "hint": "The strategy setting the two sides hold differently, by its path in the configuration.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "strategy_config.decision_logic_config.min_confidence",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "set_value",
+      "label": "Set value",
+      "hint": "What the setting holds in the scenario set the profile names.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": 0.6,
+      "value_labels": [],
+      "null_text": "the scenario set does not hold the setting, or holds it without a value",
+      "glossary_term": "twin-pairing"
+    },
+    {
+      "field_key": "session_value",
+      "label": "Session value",
+      "hint": "What the setting holds in the session.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": 0.7,
+      "value_labels": [],
+      "null_text": "the session does not hold the setting, or holds it without a value",
+      "glossary_term": "twin-pairing"
+    },
+    {
+      "field_key": "currency",
+      "label": "Currency",
+      "hint": "The account currency the amounts are in.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": "USD",
+      "value_labels": [],
+      "null_text": "no figures are booked: the run failed before it measured anything, or none of its trading days has been booked",
+      "glossary_term": null
+    },
+    {
+      "field_key": "net_pnl",
+      "label": "Net P&L",
+      "hint": "The realised profit or loss after fees.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 412.75,
+      "value_labels": [],
+      "null_text": "no figures are booked: the run failed before it measured anything, or none of its trading days has been booked",
+      "glossary_term": null
+    },
+    {
+      "field_key": "total_trades",
+      "label": "Closed trades",
+      "hint": "How many trades closed.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 38,
+      "value_labels": [],
+      "null_text": "no figures are booked: the run failed before it measured anything, or none of its trading days has been booked",
+      "glossary_term": "trade"
+    },
+    {
+      "field_key": "tick_timespan_total_seconds",
+      "label": "Market time added up",
+      "hint": "The market time of the run's units added up, in seconds.",
+      "document": "run-summary",
+      "heading": "Two timespans, and they answer different questions",
+      "example": 1263600.0,
+      "value_labels": [],
+      "null_text": "no unit of the run recorded its market time",
+      "glossary_term": "tick-timespan"
+    },
+    {
+      "field_key": "execution_time_ms",
+      "label": "Execution time",
+      "hint": "How long the scenario took to compute, in milliseconds.",
+      "document": "scenario-details",
+      "heading": "What the scenario did",
+      "example": 8412.5,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "execution-time"
+    },
+    {
+      "field_key": "shutdown_mode",
+      "label": "Shutdown",
+      "hint": "How a live session ended, `normal` or `emergency`; null on a backtest.",
+      "document": "warnings-errors",
+      "heading": "An emergency is not always a failure",
+      "example": "normal",
+      "value_labels": [
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "emergency",
+          "label": "Emergency"
+        }
+      ],
+      "null_text": "not applicable: the run is a backtest",
+      "glossary_term": null
+    },
+    {
+      "field_key": "run_type",
+      "label": "Pipeline",
+      "hint": "Which pipeline ran the run.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": "simulation",
+      "value_labels": [
+        {
+          "value": "simulation",
+          "label": "Backtest"
+        },
+        {
+          "value": "autotrader",
+          "label": "AutoTrader session"
+        }
+      ],
+      "null_text": "the row was written before it stated one",
+      "glossary_term": "run-type"
+    },
+    {
+      "field_key": "run_name",
+      "label": "Run name",
+      "hint": "What the run ran, by name: the scenario set of a backtest, the profile of a session.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": "my_scenario_set",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "rendered_config_id",
+      "label": "Rendered configuration id",
+      "hint": "The identity of the configuration a run ran with, every default filled in.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": "0d4e6f1a9b27c35880f2ab6d7e91c4f35a68b0d2e7c94f1386ab5d20c7f9e143",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "rendered-configuration"
+    },
+    {
+      "field_key": "rendered_config_layers_id",
+      "label": "Rendered configuration layers id",
+      "hint": "The identity of the record that says which layer set each value of the rendered configuration.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": "5b8e2c07d1f64a93be70c5128fd3a6e9471b0c8d25fe693ad7841e0b9c36f2a5",
+      "value_labels": [],
+      "null_text": "not recorded: the run is older than the field, or the layers could not be built or kept",
+      "glossary_term": "rendered-configuration-layers"
+    },
+    {
+      "field_key": "composite_definition_id",
+      "label": "Composite definition id",
+      "hint": "The identity of the composite definition the run started under.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": "c1a7f40e92d85b36e0fb7a2d64c8193f5e70ab1d8c2496f3b5da08e71c4f6290",
+      "value_labels": [],
+      "null_text": "not recorded: the run is older than the field, or the definition could not be loaded or kept",
+      "glossary_term": "composite-definition"
+    },
+    {
+      "field_key": "composite_definition_fingerprint",
+      "label": "Composite rules",
+      "hint": "The fingerprint of the composite rules that apply to this kind of run.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": "9e3b61d8f0427ac5b81d6e93f7c20a4589de13b6740fac2e95d8b1637fe04c2a",
+      "value_labels": [],
+      "null_text": "not recorded: the run is older than the field, or the definition could not be loaded",
+      "glossary_term": "composite-definition"
+    },
+    {
+      "field_key": "composite_key_version",
+      "label": "Composite key version",
+      "hint": "Which version of the method the run's composite keys are made with.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": 1,
+      "value_labels": [],
+      "null_text": "not recorded: the run is older than the field, or the definition could not be loaded",
+      "glossary_term": "composite-key-version"
+    },
+    {
+      "field_key": "features_beyond_venue",
+      "label": "Beyond the venue",
+      "hint": "The order features a scenario set allows beyond what its venue's API holds.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": [
+        "stop_loss"
+      ],
+      "value_labels": [
+        {
+          "value": "stop_loss",
+          "label": "Stop loss"
+        },
+        {
+          "value": "take_profit",
+          "label": "Take profit"
+        }
+      ],
+      "null_text": "not recorded: the run is older than the field",
+      "glossary_term": "features-beyond-venue"
+    },
+    {
+      "field_key": "origin",
+      "label": "Origin",
+      "hint": "Who started the run, for whom, and where.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": {
+        "channel": "cli",
+        "client": "console",
+        "principal": "operator",
+        "host": "h_7k2m9q"
+      },
+      "value_labels": [],
+      "null_text": "not recorded: the run is older than the block",
+      "glossary_term": "origin"
+    },
+    {
+      "field_key": "twin_pairing",
+      "label": "Twin pairing",
+      "hint": "How the session's strategy compares with the backtest its profile names.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": {
+        "state": "not_declared"
+      },
+      "value_labels": [],
+      "null_text": "a backtest, or a session older than the field",
+      "glossary_term": "twin-pairing"
+    },
+    {
+      "field_key": "code_identity",
+      "label": "Code",
+      "hint": "Which code ran.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": {
+        "framework": {
+          "root": ".",
+          "commit": "4c1d9e07",
+          "restorable": true
+        },
+        "repositories": [],
+        "components": [
+          {
+            "role": "worker",
+            "name": "rsi_fast",
+            "type": "CORE/rsi"
+          }
+        ]
+      },
+      "value_labels": [],
+      "null_text": "not recorded: the run is older than the block, was not meant to write reports, or its code could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "state",
+      "label": "Pairing",
+      "hint": "What the comparison with the named backtest found.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "same",
+      "value_labels": [
+        {
+          "value": "same",
+          "label": "Same strategy"
+        },
+        {
+          "value": "different",
+          "label": "Different strategy"
+        },
+        {
+          "value": "not_checked",
+          "label": "Not checked"
+        },
+        {
+          "value": "not_declared",
+          "label": "Not declared"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": "twin-pairing"
+    },
+    {
+      "field_key": "tested_by",
+      "label": "Tested by",
+      "hint": "The scenario set the profile names as the test of its strategy.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "my_scenario_set.json",
+      "value_labels": [],
+      "null_text": "the profile names no backtest",
+      "glossary_term": "twin-pairing"
+    },
+    {
+      "field_key": "set_config_id",
+      "label": "Set configuration id",
+      "hint": "The identity of the content of the named scenario set.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "bbfafdec83eb2b85f7a72b51fd2dd496602e77117ac222b744db7b07d7a535ec",
+      "value_labels": [],
+      "null_text": "the profile names no backtest, or its scenario set was not read",
+      "glossary_term": "config-id"
+    },
+    {
+      "field_key": "set_rendered_config_id",
+      "label": "Set rendered configuration id",
+      "hint": "The identity of the rendered scenario set the session was held against.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "0d4e6f1a9b27c35880f2ab6d7e91c4f35a68b0d2e7c94f1386ab5d20c7f9e143",
+      "value_labels": [],
+      "null_text": "the profile names no backtest, or its scenario set was not read, or could not be rendered or kept",
+      "glossary_term": "rendered-configuration"
+    },
+    {
+      "field_key": "set_composite_strategy",
+      "label": "Set strategy",
+      "hint": "The strategy part of the scenario set's composite key.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "7f3a9c2e51d80b46fa93c7e2085bd16f4e90a3c87db25f1609ec84ba73d2f165",
+      "value_labels": [],
+      "null_text": "no comparison was made",
+      "glossary_term": "composite-key"
+    },
+    {
+      "field_key": "session_composite_strategy",
+      "label": "Session strategy",
+      "hint": "The strategy part of the session's composite key.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "7f3a9c2e51d80b46fa93c7e2085bd16f4e90a3c87db25f1609ec84ba73d2f165",
+      "value_labels": [],
+      "null_text": "the profile names no backtest, or the session's own strategy part could not be made",
+      "glossary_term": "composite-key"
+    },
+    {
+      "field_key": "reason",
+      "label": "Reason",
+      "hint": "The reason for what the row states.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": "the named set runs 2 strategies — a twin runs one",
+      "value_labels": [],
+      "null_text": "nothing needs one: the comparison was made, the profile names no backtest, or the file could be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "left_out",
+      "label": "Left out",
+      "hint": "The scenarios of the set that cannot be compared, each with why.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": [
+        "my_stress_scenario (under a stress test)"
+      ],
+      "value_labels": [],
+      "null_text": "the profile names no backtest, or its scenario set was not read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "strategy_changes",
+      "label": "Strategy changes",
+      "hint": "The strategy settings that differ.",
+      "document": "run-header",
+      "heading": "Twin pairing — the backtest a session was held against",
+      "example": [
+        {
+          "setting": "strategy_config.decision_logic_config.min_confidence",
+          "set_value": 0.6,
+          "session_value": 0.7
+        }
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "twin-pairing"
+    },
+    {
+      "field_key": "framework",
+      "label": "Framework repository",
+      "hint": "The application's own repository.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": {
+        "root": ".",
+        "commit": "4c1d9e07",
+        "restorable": true
+      },
+      "value_labels": [],
+      "null_text": "not recorded",
+      "glossary_term": null
+    },
+    {
+      "field_key": "repositories",
+      "label": "Repositories",
+      "hint": "The repositories the code came from.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": [
+        {
+          "root": "user_algos",
+          "commit": "2f054f5a",
+          "restorable": true
+        }
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "root",
+      "label": "Repository folder",
+      "hint": "The folder of the repository.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "user_algos",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "in_repository",
+      "label": "Versioned",
+      "hint": "Whether the code's folder is under version control.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": true,
+      "value_labels": [],
+      "null_text": "unknown: version control gave no answer, or the code could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "commit",
+      "label": "Repository commit",
+      "hint": "The commit the repository was at.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "4c1d9e07",
+      "value_labels": [],
+      "null_text": "unknown: the code lies in no repository, or its commit could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "branch",
+      "label": "Branch",
+      "hint": "The branch that was checked out.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "main",
+      "value_labels": [],
+      "null_text": "unknown: the code lies in no repository, or its branch could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "commit_subject",
+      "label": "Commit message",
+      "hint": "The first line of the commit's message.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "Widen the entry zone",
+      "value_labels": [],
+      "null_text": "not read: only a session of a deployment reads the history, or it could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "recent_commits",
+      "label": "Recent commits",
+      "hint": "The last commits up to this one, newest first.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": [
+        "4c1d9e07ab12",
+        "91f0c3d27e58"
+      ],
+      "value_labels": [],
+      "null_text": "not read: only a session of a deployment reads the history, or it could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "dirty",
+      "label": "Uncommitted changes",
+      "hint": "Whether the repository's files differed from its commit.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": false,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "uncommitted_count",
+      "label": "Uncommitted count",
+      "hint": "How many uncommitted changes there were.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": 2,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "changes",
+      "label": "Changes",
+      "hint": "The first of the uncommitted changes, one line each.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": [
+        "?? my_algo/"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "diff_hash",
+      "label": "Change hash",
+      "hint": "A hash over the content of every changed file.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "e07c5a1839bd42f6a8d07b3ce915f264c8ab70d3521fe946b07dc83a5e1f9264",
+      "value_labels": [],
+      "null_text": "nothing was changed, or the state is unknown",
+      "glossary_term": null
+    },
+    {
+      "field_key": "patch_ref",
+      "label": "Patch",
+      "hint": "Where the patch that restores the uncommitted changes was kept.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "run_patches/a46f0b7e2d91c8355be03fa7461dc92870eb5a3f1c6d84927f0ab3de65c81f07.patch",
+      "value_labels": [],
+      "null_text": "no patch was kept",
+      "glossary_term": null
+    },
+    {
+      "field_key": "patch_excluded",
+      "label": "Not in the patch",
+      "hint": "The changed files left out of the patch on purpose.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": [
+        "configs/credentials/my_broker.json"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "restorable",
+      "label": "Restorable",
+      "hint": "Whether the repository's code can be put back exactly.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": true,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "components",
+      "label": "Components",
+      "hint": "The decision logics and workers of the strategy, one entry each.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": [
+        {
+          "role": "worker",
+          "name": "rsi_fast",
+          "type": "CORE/rsi",
+          "version": "1.2.0"
+        }
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "role",
+      "label": "Role",
+      "hint": "What the component is in the strategy.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "worker",
+      "value_labels": [
+        {
+          "value": "decision",
+          "label": "Decision logic"
+        },
+        {
+          "value": "worker",
+          "label": "Worker"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "type",
+      "label": "Type",
+      "hint": "The type the configuration named.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "CORE/rsi",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "core-type-string"
+    },
+    {
+      "field_key": "version",
+      "label": "Version",
+      "hint": "Which version it says it is.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "1.2.0",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "source_path",
+      "label": "Source",
+      "hint": "The file the component was loaded from.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "my_algo/my_worker.py",
+      "value_labels": [],
+      "null_text": "the component could not be found",
+      "glossary_term": null
+    },
+    {
+      "field_key": "repository",
+      "label": "Repository",
+      "hint": "The repository the code belongs to, by its folder.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "user_algos",
+      "value_labels": [],
+      "null_text": "the component lies in no repository, or could not be found or read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "package_digest",
+      "label": "Package digest",
+      "hint": "A hash over the files of the component's package.",
+      "document": "run-header",
+      "heading": "Code — which code ran",
+      "example": "b71c40de8f2593a6e17d0bc4925af83601ed7bc5934f28ad60fb17c2e8395d4a",
+      "value_labels": [],
+      "null_text": "a component that comes with the application, or one whose files could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "run_id",
+      "label": "Run",
+      "hint": "A run's identity, made of a timestamp and a hash.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "20261018_143102_e1f2a3b4",
+      "value_labels": [],
+      "null_text": "the activity writes no run",
+      "glossary_term": "run"
+    },
+    {
+      "field_key": "group",
+      "label": "Pipeline",
+      "hint": "Which pipeline ran the run.",
+      "document": "run-header",
+      "heading": "What the header holds",
+      "example": "simulation",
+      "value_labels": [
+        {
+          "value": "simulation",
+          "label": "Backtest"
+        },
+        {
+          "value": "autotrader",
+          "label": "AutoTrader session"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": "run-type"
+    },
+    {
+      "field_key": "name",
+      "label": "Name",
+      "hint": "The name of what the row describes.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "my_scenario_set",
+      "value_labels": [],
+      "null_text": "none is declared, or the file could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "start_time",
+      "label": "Started",
+      "hint": "When the run started, in UTC.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "2026-10-18T14:31:02.072335Z",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "parent_id",
+      "label": "Parent id",
+      "hint": "The sweep or the deployment a run belongs to.",
+      "document": "run-kinds",
+      "heading": "`parent_id` and `parent_kind`",
+      "example": "sweep_20261018_140200_ab12cd34",
+      "value_labels": [],
+      "null_text": "the run stands alone",
+      "glossary_term": "parent"
+    },
+    {
+      "field_key": "parent_kind",
+      "label": "Parent",
+      "hint": "What kind of parent the parent id names.",
+      "document": "run-kinds",
+      "heading": "`parent_id` and `parent_kind`",
+      "example": "sweep",
+      "value_labels": [
+        {
+          "value": "sweep",
+          "label": "Sweep"
+        },
+        {
+          "value": "deployment",
+          "label": "Deployment"
+        }
+      ],
+      "null_text": "the run stands alone, or it names a parent and is older than this field",
+      "glossary_term": "parent"
+    },
+    {
+      "field_key": "configuration_name",
+      "label": "Configuration",
+      "hint": "The configuration file, named by its path in the project.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "user_algos/my_algo/my_scenario_set.json",
+      "value_labels": [],
+      "null_text": "unknown: the run is older than the field, or its file is not known any more",
+      "glossary_term": "configuration-name"
+    },
+    {
+      "field_key": "config_snapshot",
+      "label": "Configuration file",
+      "hint": "The name of the configuration file alone, without its folder.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "my_scenario_set.json",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "config-snapshot"
+    },
+    {
+      "field_key": "config_id",
+      "label": "Configuration id",
+      "hint": "The identity of the content of the configuration a run was given.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "bbfafdec83eb2b85f7a72b51fd2dd496602e77117ac222b744db7b07d7a535ec",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "config-id"
+    },
+    {
+      "field_key": "app_version",
+      "label": "App version",
+      "hint": "The version of the application.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "1.6.0",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "git_commit",
+      "label": "Commit",
+      "hint": "The commit the code came from.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": "4c1d9e07",
+      "value_labels": [],
+      "null_text": "unknown",
+      "glossary_term": null
+    },
+    {
+      "field_key": "report_contract",
+      "label": "Report contract",
+      "hint": "The API contract the run's reports were written under.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": 80,
+      "value_labels": [],
+      "null_text": "unknown: the run is older than the field",
+      "glossary_term": "report-contract"
+    },
+    {
+      "field_key": "origin_channel",
+      "label": "Started via",
+      "hint": "How it was started.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "cli",
+      "value_labels": [
+        {
+          "value": "cli",
+          "label": "Command line"
+        },
+        {
+          "value": "sweep",
+          "label": "Sweep"
+        },
+        {
+          "value": "direct",
+          "label": "Direct call"
+        },
+        {
+          "value": "api",
+          "label": "API"
+        }
+      ],
+      "null_text": "not recorded",
+      "glossary_term": "origin"
+    },
+    {
+      "field_key": "origin_client",
+      "label": "Client",
+      "hint": "The caller's name.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "console",
+      "value_labels": [],
+      "null_text": "not recorded, or the server asks its callers for no token",
+      "glossary_term": "origin"
+    },
+    {
+      "field_key": "origin_principal",
+      "label": "Started for",
+      "hint": "On whose behalf it was started.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "operator",
+      "value_labels": [],
+      "null_text": "not recorded",
+      "glossary_term": "principal"
+    },
+    {
+      "field_key": "origin_host",
+      "label": "Host",
+      "hint": "The installation it was started on.",
+      "document": "run-header",
+      "heading": "Origin — who started the run",
+      "example": "h_7k2m9q",
+      "value_labels": [],
+      "null_text": "not recorded",
+      "glossary_term": "host-id"
+    },
+    {
+      "field_key": "ticks_from",
+      "label": "Ticks from",
+      "hint": "Where the run's ticks came from.",
+      "document": "run-kinds",
+      "heading": "The two axes",
+      "example": "archive",
+      "value_labels": [
+        {
+          "value": "archive",
+          "label": "Tick archive"
+        },
+        {
+          "value": "venue",
+          "label": "Venue"
+        }
+      ],
+      "null_text": "unknown: the run is older than the field",
+      "glossary_term": "ticks-from"
+    },
+    {
+      "field_key": "orders_to",
+      "label": "Orders to",
+      "hint": "Where the run's orders went.",
+      "document": "run-kinds",
+      "heading": "The two axes",
+      "example": "simulated",
+      "value_labels": [
+        {
+          "value": "simulated",
+          "label": "Simulator"
+        },
+        {
+          "value": "venue",
+          "label": "Venue"
+        }
+      ],
+      "null_text": "unknown: the run is older than the field, or its dry-run setting was refused and it never traded",
+      "glossary_term": "orders-to"
+    },
+    {
+      "field_key": "run_purpose",
+      "label": "Purpose",
+      "hint": "What a run is for, as its configuration declares it.",
+      "document": "run-kinds",
+      "heading": "`run_purpose` says what the run is FOR",
+      "example": "regular",
+      "value_labels": [
+        {
+          "value": "regular",
+          "label": "Regular"
+        },
+        {
+          "value": "fixture",
+          "label": "Fixture"
+        },
+        {
+          "value": "certificate",
+          "label": "Certificate"
+        }
+      ],
+      "null_text": "unknown: the configuration could not be read, or the run is older than the field",
+      "glossary_term": "run-purpose"
+    },
+    {
+      "field_key": "data_windows",
+      "label": "Data windows",
+      "hint": "The market window each unit was declared to cover.",
+      "document": "run-kinds",
+      "heading": "Data windows are declared, not measured",
+      "example": [
+        {
+          "unit_name": "my_scenario",
+          "start_date": "2026-03-02T00:00:00+00:00",
+          "end_date": "2026-03-06T21:00:00+00:00"
+        }
+      ],
+      "value_labels": [],
+      "null_text": "unknown: the run is older than the field",
+      "glossary_term": "data-window"
+    },
+    {
+      "field_key": "fixture_superseded",
+      "label": "Fixture superseded",
+      "hint": "Whether this run of the fixture catalog is no longer its entry's current one.",
+      "document": "runs",
+      "heading": "What the run was",
+      "example": false,
+      "value_labels": [],
+      "null_text": "no catalog production made this run",
+      "glossary_term": "catalog-production"
+    },
+    {
+      "field_key": "artifacts",
+      "label": "Report files",
+      "hint": "The report files the run wrote, by file name.",
+      "document": "runs",
+      "heading": "`artifacts` and `reporting`, read as a pair",
+      "example": [
+        "portfolio.json",
+        "trade_history.csv"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "has_reports",
+      "label": "Has reports",
+      "hint": "Whether the run wrote any report file.",
+      "document": "runs",
+      "heading": "`artifacts` and `reporting`, read as a pair",
+      "example": true,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "reporting",
+      "label": "Reporting",
+      "hint": "Whether the run was meant to write reports.",
+      "document": "run-kinds",
+      "heading": "`reporting` says whether to expect anything at all",
+      "example": "expected",
+      "value_labels": [
+        {
+          "value": "expected",
+          "label": "Reports expected"
+        },
+        {
+          "value": "none",
+          "label": "No reports"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "stream_files",
+      "label": "Stream files",
+      "hint": "The run's stream files, by file name, such as its order events.",
+      "document": "runs",
+      "heading": "`stream_files` — the run's streams",
+      "example": [
+        "order_events.jsonl"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "stream-files"
+    },
+    {
+      "field_key": "recording",
+      "label": "Recording",
+      "hint": "Whether a unit still records its state, judged when the answer is made.",
+      "document": "runs",
+      "heading": "`recording` — whether a session still records",
+      "example": "current",
+      "value_labels": [
+        {
+          "value": "current",
+          "label": "Still recording"
+        },
+        {
+          "value": "stopped",
+          "label": "Stopped without an end"
+        },
+        {
+          "value": "ended",
+          "label": "Ended"
+        }
+      ],
+      "null_text": "not judged: no state frame was recorded, the recorded data is still being replayed, or the stream cannot be read",
+      "glossary_term": "recording"
+    },
+    {
+      "field_key": "size_bytes",
+      "label": "Size on disk",
+      "hint": "How much the run holds on disk, in bytes.",
+      "document": "runs",
+      "heading": "`size_bytes` is zero for two different reasons",
+      "example": 48213,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "results",
+      "label": "Results by currency",
+      "hint": "What the run earned, one entry per account currency.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": [
+        {
+          "currency": "USD",
+          "net_pnl": 412.75,
+          "total_trades": 38
+        }
+      ],
+      "value_labels": [],
+      "null_text": "nothing is booked: the run still goes on, died before it booked a day, or was never meant to report",
+      "glossary_term": null
+    },
+    {
+      "field_key": "run_outcome",
+      "label": "Run outcome",
+      "hint": "How the run ended.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": "success",
+      "value_labels": [
+        {
+          "value": "success",
+          "label": "Success"
+        },
+        {
+          "value": "finished_with_errors",
+          "label": "Finished with errors"
+        },
+        {
+          "value": "failed",
+          "label": "Failed"
+        },
+        {
+          "value": "crashed",
+          "label": "Crashed"
+        }
+      ],
+      "null_text": "not recorded: the run still goes on, died before its close, or is older than the field",
+      "glossary_term": "run-outcome"
+    },
+    {
+      "field_key": "error_count",
+      "label": "Error count",
+      "hint": "How many errors the run logged.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 0,
+      "value_labels": [],
+      "null_text": "not recorded: the run still goes on, died before its close, or is older than the field",
+      "glossary_term": "error-count"
+    },
+    {
+      "field_key": "warning_count",
+      "label": "Warning count",
+      "hint": "How many warnings the validators raised about the run.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 2,
+      "value_labels": [],
+      "null_text": "not recorded: the run still goes on, died before its close, or is older than the field",
+      "glossary_term": "warning-count"
+    },
+    {
+      "field_key": "log_warning_count",
+      "label": "Log warning count",
+      "hint": "How many warnings the run logged.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 5,
+      "value_labels": [],
+      "null_text": "not recorded: the run still goes on, died before its close, or is older than the field",
+      "glossary_term": "log-warning-count"
+    },
+    {
+      "field_key": "tick_timespan_seconds",
+      "label": "Market time",
+      "hint": "The market time the processed ticks cover, in seconds.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 421200.0,
+      "value_labels": [],
+      "null_text": "not recorded",
+      "glossary_term": "tick-timespan"
+    },
+    {
+      "field_key": "total_units",
+      "label": "Units",
+      "hint": "How many units the run had.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 3,
+      "value_labels": [],
+      "null_text": "not recorded: the run still goes on, died before its close, or is older than the field",
+      "glossary_term": "run-unit"
+    },
+    {
+      "field_key": "failed_count",
+      "label": "Failed units",
+      "hint": "How many of the units failed.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 1,
+      "value_labels": [],
+      "null_text": "not recorded: the run still goes on, died before its close, or is older than the field",
+      "glossary_term": null
+    },
+    {
+      "field_key": "succeeded_count",
+      "label": "Succeeded units",
+      "hint": "How many of the units did not fail.",
+      "document": "runs",
+      "heading": "What the run did",
+      "example": 2,
+      "value_labels": [],
+      "null_text": "not recorded: the run still goes on, died before its close, or is older than the field",
+      "glossary_term": null
+    },
+    {
+      "field_key": "position_id",
+      "label": "Position",
+      "hint": "The id of the position the row belongs to.",
+      "document": "trade-history",
+      "heading": "What one row is",
+      "example": "pos_btcusd_7",
+      "value_labels": [],
+      "null_text": "the record names no position, as before an order has opened one",
+      "glossary_term": null
+    },
+    {
+      "field_key": "order_id",
+      "label": "Order id",
+      "hint": "The id of the position the order belongs to; the orders of one position share it.",
+      "document": "order-history",
+      "heading": "`order_id` is the position's id, so it repeats",
+      "example": "pos_btcusd_7",
+      "value_labels": [],
+      "null_text": "the frame records no order the decision sent",
+      "glossary_term": "order-id"
+    },
+    {
+      "field_key": "order_type",
+      "label": "Order type",
+      "hint": "How the order was asked to execute: its type, kept after a stop triggered.",
+      "document": "order-history",
+      "heading": "What one row carries",
+      "example": "limit",
+      "value_labels": [
+        {
+          "value": "market",
+          "label": "Market"
+        },
+        {
+          "value": "limit",
+          "label": "Limit"
+        },
+        {
+          "value": "stop",
+          "label": "Stop"
+        },
+        {
+          "value": "stop_limit",
+          "label": "Stop limit"
+        },
+        {
+          "value": "trailing_stop",
+          "label": "Trailing stop"
+        },
+        {
+          "value": "iceberg",
+          "label": "Iceberg"
+        },
+        {
+          "value": "unknown",
+          "label": "Unknown"
+        }
+      ],
+      "null_text": "not recorded",
+      "glossary_term": "order-type"
+    },
+    {
+      "field_key": "action",
+      "label": "Action",
+      "hint": "Whether the order opens or closes a position.",
+      "document": "order-history",
+      "heading": "What one row carries",
+      "example": "open",
+      "value_labels": [
+        {
+          "value": "open",
+          "label": "Open"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        }
+      ],
+      "null_text": "not recorded",
+      "glossary_term": null
+    },
+    {
+      "field_key": "direction",
+      "label": "Direction",
+      "hint": "The direction of the position, `long` or `short`.",
+      "document": "order-history",
+      "heading": "What one row carries",
+      "example": "long",
+      "value_labels": [
+        {
+          "value": "long",
+          "label": "Long"
+        },
+        {
+          "value": "short",
+          "label": "Short"
+        }
+      ],
+      "null_text": "not recorded",
+      "glossary_term": null
+    },
+    {
+      "field_key": "lots",
+      "label": "Lots",
+      "hint": "The size the row states, in lots.",
+      "document": "order-events",
+      "heading": "One event, field by field",
+      "example": 0.25,
+      "value_labels": [],
+      "null_text": "the step states no quantity of its own",
+      "glossary_term": null
+    },
+    {
+      "field_key": "event_type",
+      "label": "What happened",
+      "hint": "What happened to the order in this step.",
+      "document": "order-events",
+      "heading": "What happened — `event_type`",
+      "example": "partially_filled",
+      "value_labels": [
+        {
+          "value": "submitted",
+          "label": "Submitted"
+        },
+        {
+          "value": "accepted",
+          "label": "Accepted"
+        },
+        {
+          "value": "rejected",
+          "label": "Rejected"
+        },
+        {
+          "value": "denied",
+          "label": "Denied"
+        },
+        {
+          "value": "unresolved",
+          "label": "Unresolved"
+        },
+        {
+          "value": "resolved",
+          "label": "Resolved"
+        },
+        {
+          "value": "triggered",
+          "label": "Triggered"
+        },
+        {
+          "value": "modify_requested",
+          "label": "Modification requested"
+        },
+        {
+          "value": "modified",
+          "label": "Modified"
+        },
+        {
+          "value": "modify_rejected",
+          "label": "Modification rejected"
+        },
+        {
+          "value": "cancel_requested",
+          "label": "Cancel requested"
+        },
+        {
+          "value": "cancel_deferred",
+          "label": "Cancel deferred"
+        },
+        {
+          "value": "cancelled",
+          "label": "Cancelled"
+        },
+        {
+          "value": "cancel_rejected",
+          "label": "Cancel rejected"
+        },
+        {
+          "value": "partially_filled",
+          "label": "Partially filled"
+        },
+        {
+          "value": "filled",
+          "label": "Filled"
+        },
+        {
+          "value": "expired",
+          "label": "Expired"
+        },
+        {
+          "value": "undelivered",
+          "label": "Undelivered"
+        },
+        {
+          "value": "unaccounted",
+          "label": "Unaccounted for"
+        },
+        {
+          "value": "adopted",
+          "label": "Adopted"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": "order-event"
+    },
+    {
+      "field_key": "event_time",
+      "label": "When",
+      "hint": "When the row's event happened, on the run's own clock.",
+      "document": "order-events",
+      "heading": "One event, field by field",
+      "example": "2026-03-04T14:30:00.120000+00:00",
+      "value_labels": [],
+      "null_text": "the run's clock was not set at that moment",
+      "glossary_term": "event-time"
+    },
+    {
+      "field_key": "in_flight_ms",
+      "label": "Time to the answer",
+      "hint": "How long the venue took to answer the submission, in milliseconds.",
+      "document": "order-events",
+      "heading": "One event, field by field",
+      "example": 120.0,
+      "value_labels": [],
+      "null_text": "the step is not the venue's own answer to a submission, or the time was not measured",
+      "glossary_term": "in-flight"
+    },
+    {
+      "field_key": "fill_price",
+      "label": "Fill price",
+      "hint": "The price the execution happened at.",
+      "document": "order-events",
+      "heading": "One event, field by field",
+      "example": 64212.0,
+      "value_labels": [],
+      "null_text": "the step is no execution",
+      "glossary_term": null
+    },
+    {
+      "field_key": "message",
+      "label": "Message",
+      "hint": "The sentence that goes with the row, for a person to read.",
+      "document": "order-events",
+      "heading": "One event, field by field",
+      "example": "the venue never named the order within the time it was asked",
+      "value_labels": [],
+      "null_text": "no sentence goes with it",
+      "glossary_term": null
+    },
+    {
+      "field_key": "rejection_reason",
+      "label": "Why refused",
+      "hint": "Why the order was refused, as a code.",
+      "document": "order-history",
+      "heading": "Rejections",
+      "example": "insufficient_funds",
+      "value_labels": [
+        {
+          "value": "insufficient_margin",
+          "label": "Insufficient margin"
+        },
+        {
+          "value": "insufficient_funds",
+          "label": "Insufficient funds"
+        },
+        {
+          "value": "invalid_lot_size",
+          "label": "Invalid lot size"
+        },
+        {
+          "value": "symbol_not_tradeable",
+          "label": "Symbol not tradeable"
+        },
+        {
+          "value": "market_closed",
+          "label": "Market closed"
+        },
+        {
+          "value": "invalid_price",
+          "label": "Invalid price"
+        },
+        {
+          "value": "order_type_not_supported",
+          "label": "Order type not supported"
+        },
+        {
+          "value": "broker_error",
+          "label": "Broker error"
+        },
+        {
+          "value": "rejection_cooldown",
+          "label": "Rejection cooldown"
+        },
+        {
+          "value": "stale_market_data",
+          "label": "Stale market data"
+        },
+        {
+          "value": "unaccounted_order",
+          "label": "Unaccounted order"
+        },
+        {
+          "value": "entries_held",
+          "label": "Entries held"
+        },
+        {
+          "value": "position_not_found",
+          "label": "Position not found"
+        },
+        {
+          "value": "remainder_below_minimum",
+          "label": "Remainder below minimum"
+        },
+        {
+          "value": "order_feature_not_declared",
+          "label": "Order feature not declared"
+        }
+      ],
+      "null_text": "the order itself was not refused",
+      "glossary_term": null
+    },
+    {
+      "field_key": "venue_reason",
+      "label": "Venue's code",
+      "hint": "The venue's own code for a refusal, passed on as it came.",
+      "document": "order-events",
+      "heading": "One event, field by field",
+      "example": "EOrder:Insufficient funds",
+      "value_labels": [],
+      "null_text": "the venue gave no code",
+      "glossary_term": null
+    },
+    {
+      "field_key": "initiator",
+      "label": "Initiator",
+      "hint": "Who ended the order without a fill, or asked for its cancel.",
+      "document": "order-history",
+      "heading": "Who ended it, and why — `initiator` and `end_reason`",
+      "example": "framework",
+      "value_labels": [
+        {
+          "value": "strategy",
+          "label": "Strategy"
+        },
+        {
+          "value": "framework",
+          "label": "Framework"
+        },
+        {
+          "value": "venue",
+          "label": "Venue"
+        }
+      ],
+      "null_text": "this is no cancel, no expiry and no order given up on",
+      "glossary_term": "initiator"
+    },
+    {
+      "field_key": "end_reason",
+      "label": "End reason",
+      "hint": "Why the order ended without a fill, or why its cancel was asked for.",
+      "document": "order-history",
+      "heading": "Who ended it, and why — `initiator` and `end_reason`",
+      "example": "order_timeout",
+      "value_labels": [
+        {
+          "value": "cancel_requested",
+          "label": "Cancel requested"
+        },
+        {
+          "value": "protection_released",
+          "label": "Protection released"
+        },
+        {
+          "value": "order_timeout",
+          "label": "Order timeout"
+        },
+        {
+          "value": "resolution_ceiling",
+          "label": "Resolution ceiling"
+        },
+        {
+          "value": "session_end",
+          "label": "Session end"
+        },
+        {
+          "value": "entries_held",
+          "label": "Entries held"
+        },
+        {
+          "value": "scenario_end",
+          "label": "Scenario end"
+        },
+        {
+          "value": "venue_cancelled",
+          "label": "Cancelled by the venue"
+        },
+        {
+          "value": "venue_expired",
+          "label": "Expired at the venue"
+        }
+      ],
+      "null_text": "this is no cancel, no expiry and no order given up on",
+      "glossary_term": "end-reason"
+    },
+    {
+      "field_key": "deployment_id",
+      "label": "Deployment",
+      "hint": "The id of the deployment, which all its sessions share.",
+      "document": "deployments",
+      "heading": "One row is one deployment and one account currency",
+      "example": "dep_4f8a21c6",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "deployment"
+    },
+    {
+      "field_key": "bot",
+      "label": "Bot",
+      "hint": "The bot's name, which is the name of the AutoTrader profile that ran it.",
+      "document": "deployments",
+      "heading": "`bot` and `bot_id` answer different questions",
+      "example": "my_bot_btcusd",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "changed",
+      "label": "Changed",
+      "hint": "Whether the sessions did not all run alike.",
+      "document": "deployments",
+      "heading": "`changed` is a flag; the advisory and the code summary are its reasons",
+      "example": false,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "ran_hours",
+      "label": "Ran",
+      "hint": "How long the session ran, in hours.",
+      "document": "deployments",
+      "heading": "The time fields, and the one that overstates",
+      "example": 23.6,
+      "value_labels": [],
+      "null_text": "the start or the end is not known, as while the session still runs or after it died",
+      "glossary_term": null
+    },
+    {
+      "field_key": "gap_hours",
+      "label": "Idle before",
+      "hint": "How many hours the bot was not running before the session.",
+      "document": "deployments",
+      "heading": "The time fields, and the one that overstates",
+      "example": 1.0,
+      "value_labels": [],
+      "null_text": "the first session of its series, a session without booked figures, or a start that could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "gap_between_starts",
+      "label": "Gap measured between starts",
+      "hint": "Whether the gap could only be measured from one start to the next.",
+      "document": "deployments",
+      "heading": "The time fields, and the one that overstates",
+      "example": false,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "longest_gap_hours",
+      "label": "Longest gap",
+      "hint": "The longest stretch the bot was not running between two sessions, in hours.",
+      "document": "deployments",
+      "heading": "What adds up, and what never does",
+      "example": 5.5,
+      "value_labels": [],
+      "null_text": "no gap could be measured, or the row does not state one",
+      "glossary_term": null
+    },
+    {
+      "field_key": "opening_equity",
+      "label": "Opening equity",
+      "hint": "What the account was worth when the booking period or the run unit began.",
+      "document": "booking-periods",
+      "heading": "What one period says",
+      "example": 10388.1,
+      "value_labels": [],
+      "null_text": "the account could not be valued, or the period was recorded before the field existed",
+      "glossary_term": "opening-equity"
+    },
+    {
+      "field_key": "max_drawdown",
+      "label": "Max account drawdown",
+      "hint": "The account's deepest drawdown so far, as an amount in its currency.",
+      "document": "deployments",
+      "heading": "What adds up, and what never does",
+      "example": 312.4,
+      "value_labels": [],
+      "null_text": "no drawdown was measured or recorded",
+      "glossary_term": "drawdown"
+    },
+    {
+      "field_key": "swap_long",
+      "label": "Swap long",
+      "hint": "The overnight rate a long position pays or earns past rollover.",
+      "document": "broker",
+      "heading": "What one symbol row says",
+      "example": -6.2,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "swap_short",
+      "label": "Swap short",
+      "hint": "The overnight rate a short position pays or earns past rollover.",
+      "document": "broker",
+      "heading": "What one symbol row says",
+      "example": 1.4,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "kind",
+      "label": "Kind",
+      "hint": "What a configuration file starts, a backtest or a session.",
+      "document": "directory",
+      "heading": "A row is a file, read and not validated",
+      "example": "scenario_set",
+      "value_labels": [
+        {
+          "value": "scenario_set",
+          "label": "Scenario set"
+        },
+        {
+          "value": "autotrader_profile",
+          "label": "AutoTrader profile"
+        }
+      ],
+      "null_text": "the file could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "config_origin",
+      "label": "Configuration origin",
+      "hint": "Which of the places for configurations the file lives in: shipped, or one of the operator's own.",
+      "document": "directory",
+      "heading": "Which file it is",
+      "example": "configs",
+      "value_labels": [
+        {
+          "value": "user_configs",
+          "label": "Operator configurations"
+        },
+        {
+          "value": "user_algos",
+          "label": "Operator strategies"
+        },
+        {
+          "value": "configs",
+          "label": "Shipped"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "read_status",
+      "label": "Read status",
+      "hint": "Whether the configuration file could be read.",
+      "document": "directory",
+      "heading": "A row is a file, read and not validated",
+      "example": "readable",
+      "value_labels": [
+        {
+          "value": "readable",
+          "label": "Readable"
+        },
+        {
+          "value": "unreadable",
+          "label": "Unreadable"
+        },
+        {
+          "value": "not_a_config",
+          "label": "Not a configuration"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "modified_at",
+      "label": "Last changed",
+      "hint": "When the file last changed, in UTC.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": "2026-10-18T14:31:02.072335Z",
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "config_conflicts",
+      "label": "Conflicts",
+      "hint": "What in the file a run would be refused for, as far as reading it shows.",
+      "document": "directory",
+      "heading": "What a run would refuse",
+      "example": [
+        {
+          "conflict_id": "unknown_key",
+          "message": "Unknown keys in scenario[monday]: stress_test_confg"
+        }
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "configuration-conflict"
+    },
+    {
+      "field_key": "conflict_id",
+      "label": "Conflict",
+      "hint": "Which kind of fault in a configuration file it is.",
+      "document": "directory",
+      "heading": "What a run would refuse",
+      "example": "unknown_key",
+      "value_labels": [
+        {
+          "value": "unknown_key",
+          "label": "Unknown key"
+        },
+        {
+          "value": "malformed_section",
+          "label": "Malformed section"
+        },
+        {
+          "value": "variant_kind_unknown",
+          "label": "Unknown kind of variant"
+        },
+        {
+          "value": "section_not_allowed",
+          "label": "Section not allowed"
+        },
+        {
+          "value": "base_is_a_variant",
+          "label": "Base is a variant"
+        },
+        {
+          "value": "base_not_found",
+          "label": "Base not found"
+        },
+        {
+          "value": "base_not_a_scenario_set",
+          "label": "Base is no scenario set"
+        },
+        {
+          "value": "base_name_ambiguous",
+          "label": "Base name ambiguous"
+        },
+        {
+          "value": "base_refused",
+          "label": "Base refused"
+        }
+      ],
+      "null_text": null,
+      "glossary_term": "configuration-conflict"
+    },
+    {
+      "field_key": "variant_kind",
+      "label": "Variant",
+      "hint": "Which kind of variant the file is.",
+      "document": "directory",
+      "heading": "A stress variant",
+      "example": "stress_variant",
+      "value_labels": [
+        {
+          "value": "sweep",
+          "label": "Sweep"
+        },
+        {
+          "value": "stress_variant",
+          "label": "Stress variant"
+        }
+      ],
+      "null_text": "the file is no variant, or its kind is not known",
+      "glossary_term": "variant"
+    },
+    {
+      "field_key": "base_configuration_name",
+      "label": "Base configuration",
+      "hint": "The scenario set a variant derives from, by its configuration name.",
+      "document": "directory",
+      "heading": "A stress variant",
+      "example": "configs/scenario_sets/my_set.json",
+      "value_labels": [],
+      "null_text": "the file is no variant, or its base cannot be used",
+      "glossary_term": "variant"
+    },
+    {
+      "field_key": "config_description",
+      "label": "Description",
+      "hint": "Why the configuration exists, in its own words.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": "Three quiet weeks, to compare against a busy one.",
+      "value_labels": [],
+      "null_text": "the file has none, or could not be read",
+      "glossary_term": "config-description"
+    },
+    {
+      "field_key": "scenarios_declared",
+      "label": "Scenarios declared",
+      "hint": "How many scenarios the configuration file names, switched-off ones included.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": 4,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "scenarios_enabled",
+      "label": "Scenarios enabled",
+      "hint": "How many of the file's scenarios a run would execute.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": 3,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "symbols",
+      "label": "Symbols",
+      "hint": "The symbols the row covers.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": [
+        "EURUSD",
+        "GBPUSD"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "data_broker_types",
+      "label": "Data brokers",
+      "hint": "The brokers whose archives the enabled scenarios read, each once.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": [
+        "mt5"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "data-broker"
+    },
+    {
+      "field_key": "market_types",
+      "label": "Markets",
+      "hint": "The kinds of market those data brokers trade, each once: `crypto`, `forex`, or `unknown`.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": [
+        "forex"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "decision_logics",
+      "label": "Decision logics",
+      "hint": "The decision logics the enabled scenarios resolve to, each once.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": [
+        "CORE/aggressive_trend"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "decision-logic"
+    },
+    {
+      "field_key": "workers",
+      "label": "Workers",
+      "hint": "The workers of the strategy.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": [
+        "CORE/rsi",
+        "CORE/envelope"
+      ],
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": "worker"
+    },
+    {
+      "field_key": "bot_id",
+      "label": "Bot id",
+      "hint": "The bot's declared identity.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": "my_bot",
+      "value_labels": [],
+      "null_text": "a scenario set, or a profile that declares none",
+      "glossary_term": null
+    },
+    {
+      "field_key": "adapter_type",
+      "label": "Adapter",
+      "hint": "How a profile reaches its broker: `mock` or `live`.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": "mock",
+      "value_labels": [],
+      "null_text": "a scenario set, or a file that could not be read",
+      "glossary_term": null
+    },
+    {
+      "field_key": "dry_run_declared",
+      "label": "Dry run declared",
+      "hint": "What the profile declares for `dry_run`.",
+      "document": "directory",
+      "heading": "What the file declares",
+      "example": true,
+      "value_labels": [],
+      "null_text": "a scenario set, or a profile that declares nothing: the broker's own default applies",
+      "glossary_term": "dry-run"
+    },
+    {
+      "field_key": "run_count",
+      "label": "Runs",
+      "hint": "How many runs the row counts.",
+      "document": "directory",
+      "heading": "What has been run from it",
+      "example": 12,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "last_run_at",
+      "label": "Last run",
+      "hint": "When the newest run started from the file began, in UTC.",
+      "document": "directory",
+      "heading": "What has been run from it",
+      "example": "2026-10-18T14:31:02.072335Z",
+      "value_labels": [],
+      "null_text": "no run on record was started from the file",
+      "glossary_term": null
+    },
+    {
+      "field_key": "last_run_id",
+      "label": "Last run id",
+      "hint": "The run id of the newest run started from the file.",
+      "document": "directory",
+      "heading": "What has been run from it",
+      "example": "20261018_143102_e1f2a3b4",
+      "value_labels": [],
+      "null_text": "no run on record was started from the file",
+      "glossary_term": null
+    },
+    {
+      "field_key": "last_run_figures",
+      "label": "Last run figures",
+      "hint": "What the newest run started from the file did, as the ledger recorded it.",
+      "document": "directory",
+      "heading": "What has been run from it",
+      "example": {
+        "results": [
+          {
+            "currency": "USD",
+            "net_pnl": 412.75,
+            "total_trades": 38
+          }
+        ],
+        "run_outcome": "success"
+      },
+      "value_labels": [],
+      "null_text": "no run on record was started from the file, or nothing is booked for it",
+      "glossary_term": null
+    },
+    {
+      "field_key": "symbol",
+      "label": "Symbol",
+      "hint": "The instrument, as its broker names it.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": "EURUSD",
+      "value_labels": [],
+      "null_text": "not known, or none is named",
+      "glossary_term": null
+    },
+    {
+      "field_key": "data_broker_type",
+      "label": "Data broker",
+      "hint": "The broker whose archive is read.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": "mt5",
+      "value_labels": [],
+      "null_text": "the scenario names none",
+      "glossary_term": "data-broker"
+    },
+    {
+      "field_key": "market_type",
+      "label": "Market",
+      "hint": "The kind of market the broker trades.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": "forex",
+      "value_labels": [],
+      "null_text": "the scenario names no broker",
+      "glossary_term": null
+    },
+    {
+      "field_key": "start",
+      "label": "Start",
+      "hint": "When the window begins.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": "2026-03-02T00:00:00+00:00",
+      "value_labels": [],
+      "null_text": "the scenario gives none",
+      "glossary_term": null
+    },
+    {
+      "field_key": "end",
+      "label": "End",
+      "hint": "When the window ends.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": "2026-03-06T21:00:00+00:00",
+      "value_labels": [],
+      "null_text": "the window is open",
+      "glossary_term": null
+    },
+    {
+      "field_key": "max_ticks",
+      "label": "Tick cap",
+      "hint": "After how many ticks the scenario ends.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": 50000,
+      "value_labels": [],
+      "null_text": "the scenario runs by time",
+      "glossary_term": null
+    },
+    {
+      "field_key": "enabled",
+      "label": "Enabled",
+      "hint": "Whether what the row describes is switched on.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": true,
+      "value_labels": [],
+      "null_text": null,
+      "glossary_term": null
+    },
+    {
+      "field_key": "decision_logic",
+      "label": "Decision logic",
+      "hint": "The decision logic the scenario resolves to.",
+      "document": "directory",
+      "heading": "One file in detail",
+      "example": "CORE/aggressive_trend",
+      "value_labels": [],
+      "null_text": "the scenario names none",
+      "glossary_term": "decision-logic"
+    }
+  ]
+}

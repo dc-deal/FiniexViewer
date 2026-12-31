@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import AppButton from '@/components/base/AppButton.vue'
 import HoverCard from '@/components/base/HoverCard.vue'
+import WordTip from '@/components/base/WordTip.vue'
+import { useWordCards } from '@/composables/use_word_cards'
 import type { FigureCard } from '@/types/figure_types'
 import type { ListBand, ListColumn, ListGroup } from '@/types/list_types'
 import type { IconName } from '@/types/icon_types'
@@ -318,13 +320,14 @@ const bandSpans = computed<DrawnBand[] | null>(() => {
   return drawn
 })
 
+const cards = useWordCards()
+
 /**
- * What a heading says on hover. The LABEL comes first and always: a heading wider than its column
- * is clipped, and the title is how it can still be read in full. A `hint` follows it where the
- * column declares one, for a field whose own name misleads.
+ * A heading wider than its column is clipped, and the browser's own title is how it is still read in
+ * full — except where a help card names it: two cards over one word would cover each other.
  */
-function headTitle(column: ListColumn): string {
-  return column.hint ? `${column.label} — ${column.hint}` : column.label
+function headTitle(column: ListColumn): string | undefined {
+  return column.hint || (column.word && cards.explain(column.word)) ? undefined : column.label
 }
 
 /** Does this list partition at all? The indent is reserved only where it can be earned. */
@@ -511,13 +514,19 @@ const layout = computed<(ListGroup<T> & { groups: ListGroup<T>[] })[]>(() => {
     </li>
 
     <li v-if="!hideHead" class="record-head" aria-hidden="true">
-      <span
+      <WordTip
         v-for="(column, index) in columns"
         :key="`${column.label}-${index}`"
-        :class="{ 'head-figure': column.figure }"
-        :data-rank="column.rank ?? 1"
-        :title="headTitle(column)"
-      >{{ column.label }}</span>
+        :word="column.word"
+        :label="column.label"
+        :note="column.hint"
+      >
+        <span
+          :class="{ 'head-figure': column.figure }"
+          :data-rank="column.rank ?? 1"
+          :title="headTitle(column)"
+        ><span class="word-name">{{ column.label }}</span></span>
+      </WordTip>
     </li>
 
     <template v-for="outer in layout" :key="outer.key">

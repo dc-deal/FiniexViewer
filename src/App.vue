@@ -6,7 +6,9 @@ import { useCallerStore } from '@/stores/caller_store'
 import { useServersStore } from '@/stores/servers_store'
 import { useMachineStore } from '@/stores/machine_store'
 import { useSettingsStore } from '@/stores/settings_store'
+import { useVocabularyStore } from '@/stores/vocabulary_store'
 import { provideOpenInContext } from '@/composables/use_open_in_context'
+import { provideWordCards } from '@/composables/use_word_cards'
 import { provideRunReportChannels } from '@/composables/use_run_report_channels'
 import { useRunBinding } from '@/composables/use_run_binding'
 import { useDeploymentBinding } from '@/composables/use_deployment_binding'
@@ -18,6 +20,7 @@ import AppMenuBar from '@/components/AppMenuBar.vue'
 import PanelDock from '@/components/dock/PanelDock.vue'
 import StatusBar from '@/components/StatusBar.vue'
 import { openInDock } from '@/components/dock/open_in_dock'
+import { readOnInDock } from '@/components/dock/read_on_in_dock'
 
 const { settings } = storeToRefs(useSettingsStore())
 const callerStore = useCallerStore()
@@ -28,6 +31,9 @@ useArrangementStore()
 
 // the way out of a panel: what it names is chosen and loaded, and its panel comes to the front
 provideOpenInContext(openInDock())
+// what a word on screen means, and the way to where the whole of it is explained
+const vocabulary = useVocabularyStore()
+provideWordCards({ explain: vocabulary.explain, readOn: readOnInDock() })
 
 // The run the reader chose, its sections and the channels they read — here at the root, so a
 // section shown as a panel of its own has them while the run report is closed or behind a tab.
@@ -69,6 +75,7 @@ const machineStore = useMachineStore()
 onMounted(() => {
   callerStore.load()
   void serversStore.load()
+  void vocabulary.load()
   machineStore.start()
   document.addEventListener('visibilitychange', readCallerWhenVisible)
 })

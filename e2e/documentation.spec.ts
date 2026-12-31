@@ -1,6 +1,7 @@
 import { test, expect } from './cdp_fixture'
 import type { Locator, Page } from '@playwright/test'
-import { fixture, mockApi } from './api_mock'
+import { fixture, FIXTURE_RUN, mockApi } from './api_mock'
+import { openWith } from './arrangement_seed'
 
 /**
  * The documentation panel in a real browser (viewer#26): a passage opened at its heading and a way
@@ -81,4 +82,20 @@ test('a narrow window scrolls a table and never the panel', async ({ page }) => 
   await expect.poll(() => panel.locator('.doc-area').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0)
   const wide = await panel.locator('.doc-table').evaluateAll(tables => tables.some(node => node.scrollWidth > node.clientWidth))
   expect(wide).toBe(true)
+})
+
+/** The pointer has to cross from the figure into the card, which only a real one can show. */
+test('a figure says what it means, and More opens the document at its heading', async ({ page }) => {
+  await openWith(page, '/', { run: FIXTURE_RUN })
+  const figure = page.locator('[data-panel="executive"] .figure', { hasText: 'Deepest drawdown' }).first()
+  // on the value: a reader unsure about a number points at the number
+  await figure.locator('dd').hover()
+  const card = page.locator('[data-word-card="drawdown"]')
+  await expect(card).toBeVisible()
+  const terms = (fixture('docs_terms.json') as { terms: { term_id: string, heading: string }[] }).terms
+  await card.locator('[data-action="word-more"]').hover()
+  await card.locator('[data-action="word-more"]').click()
+  const panel = page.locator('.documentation-view')
+  await expect(panel.locator('.doc-landed')).toHaveText(terms.find(term => term.term_id === 'drawdown')!.heading)
+  await expect(card).toHaveCount(0)
 })

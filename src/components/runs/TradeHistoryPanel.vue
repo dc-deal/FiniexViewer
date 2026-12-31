@@ -52,6 +52,7 @@ const columns: ListColumn[] = [
    */
   {
     label: t('Position'),
+    word: 'position_id',
     hint: t('The position this trade closed — a partial close books one trade more, so a trade is not its position.'),
     width: 'minmax(0, 14fr)',
     rank: 3,
@@ -59,9 +60,9 @@ const columns: ListColumn[] = [
   // 12 rather than the table's 9: the old cells OVERFLOWED their column, so a symbol always showed
   // in full; a grid cell truncates instead, and 9 % cut `ETHUSD` to `ETHU…`. The three points come
   // from the two excursion columns, which had room to spare for an eight-character amount.
-  { label: t('Symbol'), width: 'minmax(0, 12fr)', rank: 1 },
-  { label: t('Dir'), width: 'minmax(0, 7fr)', rank: 2 },
-  { label: t('Lots'), width: 'minmax(0, 7fr)', figure: true, rank: 3 },
+  { label: t('Symbol'), word: 'symbol', width: 'minmax(0, 12fr)', rank: 1 },
+  { label: t('Dir'), word: 'direction', width: 'minmax(0, 7fr)', rank: 2 },
+  { label: t('Lots'), word: 'lots', width: 'minmax(0, 7fr)', figure: true, rank: 3 },
   // rank 1 with the symbol, and the two together are what IDENTIFIES a trade to a reader: a
   // scenario trades one symbol many times, so the moment is what tells two rows apart
   { label: t('Opened'), width: 'minmax(0, 19fr)', rank: 1 },
@@ -79,7 +80,7 @@ const columns: ListColumn[] = [
    * Reading order gains by it besides. Opened · Held · worst · best · net is the life of the trade
    * in order, and the result of it now closes the line instead of sitting in the middle.
    */
-  { label: t('Net P&L'), width: 'minmax(0, 15fr)', figure: true, rank: 1 },
+  { label: t('Net P&L'), word: 'net_pnl', width: 'minmax(0, 15fr)', figure: true, rank: 1 },
 ]
 
 /**
