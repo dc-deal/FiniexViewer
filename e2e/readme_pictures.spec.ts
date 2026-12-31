@@ -22,8 +22,10 @@ import { scaled, showPanel, withColumns, FIXTURES_SHOWN, README_ARRANGEMENT as A
  */
 
 const OUT = '/app/docs/images'
-const RUN = '20261007_145935_5f9186f8'
-const UNIT = 'EURUSD_blocks_09'
+const RUN = '20261230_101236_f19e7124'
+const UNIT = 'EURUSD_blocks_03'
+// what the run list is searched for: the reference strategy's runs, the one above among them
+const RUNS = 'trend_channel'
 const SESSION = '20261230_095128_2664f01e'
 const DEPLOYMENT = 'deploy_20261230_094543_a847990d'
 // a session of that deployment, so the panels beside it show the bot's run
@@ -37,7 +39,11 @@ async function prepare(page: Page): Promise<void> {
 
 /** The deployment list narrowed to the demo bot, the run list to what a search finds. */
 function narrowed(search: string): Record<string, { selection?: Record<string, string[]>, search?: string }> {
-  return { 'deployment-picker': { selection: { bot: ['demo_btcusd_bot'] } }, runs: { search } }
+  return {
+    'deployment-picker': { selection: { bot: ['demo_btcusd_bot'] } },
+    // the runs of the pictures are fixtures, which the list hides until it is asked for them
+    runs: { ...FIXTURES_SHOWN.bars!['runs'], search },
+  }
 }
 
 /**
@@ -102,7 +108,7 @@ test('the workspace', async ({ page }) => {
   await prepare(page)
   await arranged(page, {
     run: { id: RUN, units: [UNIT], position: { scenario: UNIT, position: 'pos_eurusd_4' } },
-  }, narrowed('tunnel_swing'))
+  }, narrowed(RUNS))
   await page.locator('[data-panel-kind="run-chart"] .candle-chart[data-drawings*="trades:"]').waitFor({ timeout: 30_000 })
   await settled(page)
   await shoot(page, 'workspace_dark')
@@ -112,7 +118,7 @@ test('a deployment across its sessions', async ({ page }) => {
   await prepare(page)
   await arranged(page, {
     run: { id: DEPLOYMENT_SESSION, units: [], position: null }, deployment: { id: DEPLOYMENT },
-  }, narrowed('tunnel_swing'))
+  }, narrowed(RUNS))
   await showPanel(page, 'Deployment sessions')
   await page.locator('[data-panel-kind="deployment-sessions"] .record-row').first().waitFor({ timeout: 30_000 })
   await settled(page)
@@ -122,7 +128,7 @@ test('a deployment across its sessions', async ({ page }) => {
 test('a parameter search, ranked', async ({ page }) => {
   await prepare(page)
   // the left column at 914 px: at the whole window's 700 the win rate and the profit factor give way
-  await arranged(page, { run: { id: RUN, units: [], position: null }, sweep: { id: SWEEP } }, narrowed('tunnel_swing'), [632, 405, 290])
+  await arranged(page, { run: { id: RUN, units: [], position: null }, sweep: { id: SWEEP } }, narrowed(RUNS), [632, 405, 290])
   await showPanel(page, 'Sweeps')
   await page.locator('[data-panel-kind="sweeps"] .sweep-list .run-id').first().waitFor({ timeout: 30_000 })
   await settled(page)
@@ -131,10 +137,7 @@ test('a parameter search, ranked', async ({ page }) => {
 
 test('a session played over time', async ({ page }) => {
   await prepare(page)
-  // the fixture runs shown, so the run list holds the session it is looking at
-  await arranged(page, { run: { id: SESSION, units: [], position: null } }, {
-    ...narrowed('state_frames'), runs: { ...FIXTURES_SHOWN.bars!['runs'], search: 'state_frames' },
-  })
+  await arranged(page, { run: { id: SESSION, units: [], position: null } }, narrowed('state_frames'))
   // the run bundle is closed in this arrangement: the Panels menu opens it, beside the lists
   await page.locator('.menu-bar-trigger', { hasText: 'Panels' }).click()
   await page.locator('.menu-sub-trigger[data-area="runs"]').click()
