@@ -18,7 +18,7 @@ of thousands of rows uses: **a facet bar over a plain list**, nothing cleverer.
 lines before a single row of the list showed, so it was folded:
 
 ```
-⌕  Pipeline ▾  Artifacts ▾  +6 3 ▾          ✕ clear   29 of 141   Sort: newest ▾
+⌕  Pipeline ▾  Report files ▾  +6 3 ▾          ✕ clear   29 of 141   Sort: newest ▾
 │  └ the facets that fit, in their order   │             │             └ a menu of the sorts
 │                    the rest, behind +N ──┘             └ shown of all
 └ the search, folded until asked for — open while it holds a term

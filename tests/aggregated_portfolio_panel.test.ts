@@ -87,7 +87,7 @@ describe('AggregatedPortfolioPanel', () => {
   describe('what the run paid', () => {
     it('shows the split rather than only the total', () => {
       const shown = figures(mountPanel())
-      expect(shown['Spread']).toBe('7.93 EUR')
+      expect(shown['Spread cost']).toBe('7.93 EUR')
       expect(shown['Commission']).toBe('0.00 EUR')
       expect(shown['Swap']).toBe('0.00 EUR')
     })
@@ -111,7 +111,7 @@ describe('AggregatedPortfolioPanel', () => {
     /** Contract 32: null as soon as one unit read data without a quote — not a spread of zero. */
     it('says a spread the data never measured is not recorded, and why', () => {
       const pairs = figurePairs(mountPanel(withFold({ total_spread_cost: null, avg_spread: null })))
-      for (const label of ['Spread', 'Avg spread']) {
+      for (const label of ['Spread cost', 'Avg spread']) {
         const pair = pairs.find(entry => entry.label === label)!
         expect(pair.value, label).toBe('not recorded')
         expect(pair.title, label).toContain('no quote')
@@ -135,7 +135,7 @@ describe('AggregatedPortfolioPanel', () => {
      * numbers about different things, and only this one names where it happened.
      */
     it('tells the highest peak from the deepest account own peak', () => {
-      const peak = figurePairs(mountPanel()).find(pair => pair.label === 'Highest equity')
+      const peak = figurePairs(mountPanel()).find(pair => pair.label === 'Highest equity, any account')
       expect(peak?.value).toBe('10,003.10 EUR')
       expect(peak?.title).toContain('fell deepest')
       expect(figures(mountPanel())['Reached by']).toBe('EURGBP_refusals_02')
@@ -183,7 +183,7 @@ describe('AggregatedPortfolioPanel', () => {
       const shown = figures(mountPanel(withRow({ is_spot: false })))
       expect(shown['Estimated now']).toBeUndefined()
       // and what is not about the account model is unaffected
-      expect(shown['Highest equity']).toBe('10,003.10 EUR')
+      expect(shown['Highest equity, any account']).toBe('10,003.10 EUR')
     })
   })
 
@@ -211,7 +211,7 @@ describe('AggregatedPortfolioPanel', () => {
   describe('what it leaves out', () => {
     it('repeats no figure the executive summary already states', () => {
       const shown = figures(mountPanel())
-      for (const label of ['Net P&L', 'Win rate', 'Profit Factor', 'Max equity', 'Trades']) {
+      for (const label of ['Net P&L', 'Win rate', 'Profit Factor', 'Highest equity', 'Trades']) {
         expect(shown[label]).toBeUndefined()
       }
     })

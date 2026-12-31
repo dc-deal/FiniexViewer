@@ -43,11 +43,11 @@ export function deploymentCard(row: DeploymentRow): FigureCard {
       title: t('A sum over the sessions. The drawdown beside it is NOT — see its own caveat.'),
     },
     {
-      label: t('Max drawdown'),
+      label: t('Max account drawdown'),
       value: drawdownFigure(row.max_drawdown, row.max_drawdown_pct, row.currency),
       title: t('The deepest of the sessions, never their sum: each carries the running decline against the peak the deployment had reached, so adding them counts one decline once per session it spanned.'),
     },
-    { label: t('Longest idle'), value: idleGap(row) },
+    { label: t('Longest gap'), value: idleGap(row) },
   ]
   // the identity that does not move, and the only join that answers "is this the same bot as the
   // row above". Empty on a profile that declares none, so it is stated or it is absent.

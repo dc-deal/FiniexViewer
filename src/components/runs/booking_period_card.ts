@@ -32,7 +32,7 @@ export function feeSplit(
     : ''
   return `${t('commission')} ${money(costs.commission_cost)}`
     + ` · ${t('swap')} ${money(costs.swap_cost)}`
-    + ` — ${t('spread')} ${money(costs.spread_cost)}${modelled} ${t('besides, not part of this total')}`
+    + ` — ${t('spread cost')} ${money(costs.spread_cost)}${modelled} ${t('besides, not part of this total')}`
 }
 
 /** The heading a period carries wherever it is drawn: which unit, which period. */
@@ -53,17 +53,17 @@ export function periodFigures(period: PeriodRow): Figure[] {
     { label: t('Opened'), value: utcInstant(period.opened_at) },
     { label: t('Closed'), value: utcInstant(period.closed_at) },
     { label: t('Reason'), value: period.reason },
-    { label: t('Trades'), value: String(period.trade_count) },
+    { label: t('Closed trades'), value: String(period.trade_count) },
     { label: t('Net P&L'), value: money(period.net_pnl), tone: signClass(period.net_pnl) },
     { label: t('Win rate'), value: percentOrNa(period.win_rate, period.trade_count) },
-    { label: t('PF'), value: numberOrNa(period.profit_factor, period.trade_count) },
-    { label: t('Fees'), value: money(period.total_fees), title: feeSplit(period, money) },
+    { label: t('Profit factor'), value: numberOrNa(period.profit_factor, period.trade_count) },
+    { label: t('Fees of closed trades'), value: money(period.total_fees), title: feeSplit(period, money) },
     // a magnitude: the stored sign is not reliable across the archive
     { label: t('Max DD'), value: orDash(period.period_max_drawdown, value => magnitude(value, period.currency)) },
     // 0 on a trading day the run heard nothing from, which booked its row all the same (contract 40)
     { label: t('Ticks'), value: orDash(period.tick_count, count => count.toLocaleString('en-US')) },
     // stamped at the source since contract 17, null before — never `final_equity - net_pnl`
-    { label: t('Opening'), value: period.opening_equity === null ? t('n/a') : money(period.opening_equity) },
+    { label: t('Opening equity'), value: period.opening_equity === null ? t('n/a') : money(period.opening_equity) },
     // null where the period could value the account at no point (contract 40)
     {
       label: t('Equity band'),
@@ -90,19 +90,19 @@ function carriedFigures(period: PeriodRow, money: (value: number) => string): Fi
   if (period.account_max_drawdown !== null) {
     const decline = magnitude(period.account_max_drawdown, period.currency)
     rows.push({
-      label: t('Deepest drawdown'),
+      label: t('Max account drawdown'),
       value: period.account_max_dd_pct === null ? decline : `${decline} (${percentFigure(period.account_max_dd_pct)})`,
       title: t("What the period carries: the account's decline so far, up to the period's seal. What the period itself did is its Max DD."),
     })
   }
   if (period.open_position_count) {
     rows.push({
-      label: t('Still open'),
+      label: t('Open positions'),
       value: String(period.open_position_count),
       title: t('Positions still open when the period was sealed'),
     })
     if (period.unrealized_pnl !== null) {
-      rows.push({ label: t('Unrealized'), value: money(period.unrealized_pnl), tone: signClass(period.unrealized_pnl) })
+      rows.push({ label: t('Unrealized P&L'), value: money(period.unrealized_pnl), tone: signClass(period.unrealized_pnl) })
     }
   }
   return rows
@@ -127,7 +127,7 @@ export function unitTotalCard(total: BookingPeriodUnitTotal): FigureCard {
     details: [
       { label: t('Opened'), value: utcInstant(total.opened_at) },
       { label: t('Closed'), value: utcInstant(total.closed_at) },
-      { label: t('Trades'), value: String(total.trade_count) },
+      { label: t('Closed trades'), value: String(total.trade_count) },
       { label: t('Net P&L'), value: money(total.net_pnl), tone: signClass(total.net_pnl) },
       { label: t('Gross profit'), value: money(total.gross_profit) },
       { label: t('Gross loss'), value: magnitude(total.gross_loss, total.currency) },
@@ -136,10 +136,10 @@ export function unitTotalCard(total: BookingPeriodUnitTotal): FigureCard {
         value: percentOrNa(total.win_rate, total.trade_count),
         title: t('Rebuilt from the summed trades of every period, never an average of the periods'),
       },
-      { label: t('PF'), value: numberOrNa(total.profit_factor, total.trade_count) },
-      { label: t('Fees'), value: money(total.total_fees), title: feeSplit(total, money) },
+      { label: t('Profit factor'), value: numberOrNa(total.profit_factor, total.trade_count) },
+      { label: t('Fees of closed trades'), value: money(total.total_fees), title: feeSplit(total, money) },
       {
-        label: t('Opening'),
+        label: t('Opening equity'),
         value: total.opening_equity === null ? t('n/a') : money(total.opening_equity),
         title: t('What the first period opened with'),
       },
@@ -155,7 +155,7 @@ export function unitTotalCard(total: BookingPeriodUnitTotal): FigureCard {
         title: t('The deepest decline within a single period — what the Max DD column shows'),
       },
       {
-        label: t('Deepest drawdown'),
+        label: t('Max account drawdown'),
         value: drawdownFigure(total.account_max_drawdown, total.account_max_dd_pct, total.currency),
         title: t("The account's own decline, cumulative from the unit's start — from the deployment's start for a session of one. A fall across a period boundary is deeper than any one period's own"),
       },

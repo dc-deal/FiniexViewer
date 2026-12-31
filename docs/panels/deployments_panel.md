@@ -44,7 +44,7 @@ Panels ▸ Deployments ▸  Deployment list · Deployment bundle · ─ · Sessi
 **Choosing a deployment is a facet bar over a flat list**, the same `FacetBar` + `RecordList` the
 run picker and the scenario roster use — the select box it replaces showed `bot · deployment_id`,
 **two of the twelve fields a ledger row carries**. The other ten — how many sessions, when the
-first and last started, what it earned, how deep it fell, the longest idle stretch, whether the
+first and last started, what it earned, how deep it fell, the longest gap, whether the
 configuration moved — were invisible until something had been chosen, which is the run cascade's
 defect one level shallower: a reader choosing a deployment is choosing between its HISTORIES.
 

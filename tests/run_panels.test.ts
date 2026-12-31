@@ -147,9 +147,9 @@ describe('ExecutivePanel', () => {
     const wrapper = mount(ExecutivePanel, { props: { model: older } })
 
     // it renders, and it says only what the artifact actually recorded
-    expect(wrapper.text()).toContain('Scenarios')
-    expect(wrapper.text()).not.toContain('Declared')
-    expect(wrapper.text()).not.toContain('Produced nothing')
+    expect(wrapper.text()).toContain('Units counted')
+    expect(wrapper.text()).not.toContain('Units declared')
+    expect(wrapper.text()).not.toContain('Units without figures')
   })
 
   /**
@@ -174,7 +174,7 @@ describe('ExecutivePanel', () => {
       },
     })
     const wrapper = mount(Host, { attachTo: document.body })
-    const absent = wrapper.findAll('.figure').find(pair => pair.find('dt').text() === 'Produced nothing')
+    const absent = wrapper.findAll('.figure').find(pair => pair.find('dt').text() === 'Units without figures')
     expect(absent!.find('dd').text()).toBe('2')
     expect((await cardOf(absent!))?.querySelector('[data-word-note]')?.textContent).toBe(
       'EURGBP_early: Data does not cover the window · unknown_check\nEURGBP_crashed: ZeroDivisionError')
@@ -186,12 +186,12 @@ describe('ExecutivePanel', () => {
     expect(f['Net P&L']).toBe('-50.60 USD')
     expect(f['Profit factor']).toBe('0.57')
     expect(f['Win rate']).toBe('58.3%')      // backend ratio 0..1, converted at the render edge
-    expect(f['Trades']).toBe('12 (7W/5L)')
-    expect(f['Expectancy']).toBe('+0.35R')
-    expect(f['Avg win R']).toBe('+1.40R')
-    expect(f['Avg loss R']).toBe('-0.90R')
+    expect(f['Closed trades']).toBe('12 (7W/5L)')
+    expect(f['Expectancy (R)']).toBe('+0.35R')
+    expect(f['Average win (R)']).toBe('+1.40R')
+    expect(f['Average loss (R)']).toBe('-0.90R')
     // positive magnitude by contract, no abs() applied; the percentage is already multiplied
-    expect(f['Deepest drawdown']).toContain('54.90 USD')
+    expect(f['Max account drawdown']).toContain('54.90 USD')
   })
 
   // The currency heads its own group of blocks rather than being one figure among them.
@@ -211,8 +211,8 @@ describe('ExecutivePanel', () => {
     }
     const f = figures(open)
     expect(f['Final equity']).toBe('9,949.40 USD')
-    expect(f['Still open']).toBe('2')
-    expect(f['Unrealized']).toBe('-12.50 USD')
+    expect(f['Open positions']).toBe('2')
+    expect(f['Unrealized P&L']).toBe('-12.50 USD')
   })
 
   /**
@@ -229,8 +229,8 @@ describe('ExecutivePanel', () => {
   // An unrealised 0.00 beside "0 open" reads as a figure somebody measured. Neither line appears.
   it('leaves out what is open where nothing is', () => {
     const f = figures({ ...MEASURED, open_position_count: 0, unrealized_pnl: 0 })
-    expect(f['Still open']).toBeUndefined()
-    expect(f['Unrealized']).toBeUndefined()
+    expect(f['Open positions']).toBeUndefined()
+    expect(f['Unrealized P&L']).toBeUndefined()
   })
 
   /**
@@ -242,12 +242,12 @@ describe('ExecutivePanel', () => {
 
     it('states the market time the run covered, in days once it passes two', () => {
       const f = figures(MEASURED, { tick_timespan_seconds: 464 * HOURS })
-      expect(f['Covered']).toBe('464.0 h (19.3 days)')
+      expect(f['Market time']).toBe('464.0 h (19.3 days)')
     })
 
     it('stays in hours for a run shorter than two days', () => {
       const f = figures(MEASURED, { tick_timespan_seconds: 5 * HOURS })
-      expect(f['Covered']).toBe('5.0 h')
+      expect(f['Market time']).toBe('5.0 h')
     })
 
     /**
@@ -259,8 +259,8 @@ describe('ExecutivePanel', () => {
         tick_timespan_seconds: 464 * HOURS,
         tick_timespan_total_seconds: 928 * HOURS,
       })
-      expect(f['Covered']).toBe('464.0 h (19.3 days)')
-      expect(f['Summed']).toBe('928.0 h (38.7 days)')
+      expect(f['Market time']).toBe('464.0 h (19.3 days)')
+      expect(f['Market time added up']).toBe('928.0 h (38.7 days)')
     })
 
     it('says nothing about a sum that equals the span', () => {
@@ -268,12 +268,12 @@ describe('ExecutivePanel', () => {
         tick_timespan_seconds: 5 * HOURS,
         tick_timespan_total_seconds: 5 * HOURS,
       })
-      expect(f['Summed']).toBeUndefined()
+      expect(f['Market time added up']).toBeUndefined()
     })
 
     // a run recorded before the figure existed states nothing, which is not a run of zero length
     it('renders n/a where the run never recorded it', () => {
-      expect(figures(MEASURED)['Covered']).toBe('n/a')
+      expect(figures(MEASURED)['Market time']).toBe('n/a')
     })
   })
 
@@ -284,8 +284,8 @@ describe('ExecutivePanel', () => {
    */
   it('states how far the worst and best trade ran, as magnitudes', () => {
     const f = figures({ ...MEASURED, largest_mae: -18_399.05, largest_mfe: 6.71 })
-    expect(f['Worst against']).toBe('18,399.05 USD')
-    expect(f['Best in favour']).toBe('6.71 USD')
+    expect(f['Largest MAE']).toBe('18,399.05 USD')
+    expect(f['Largest MFE']).toBe('6.71 USD')
   })
 
   /**
@@ -297,23 +297,23 @@ describe('ExecutivePanel', () => {
    */
   it('names what the run charged only where it exceeds the closed trades', () => {
     const open = figures({ ...MEASURED, total_fees: 9.17, fees_charged: 16.22 })
-    expect(open['Fees']).toBe('9.17 USD')
-    expect(open['Charged']).toBe('16.22 USD')
+    expect(open['Fees of closed trades']).toBe('9.17 USD')
+    expect(open['Fees charged']).toBe('16.22 USD')
 
     const settled = figures({ ...MEASURED, total_fees: 9.17, fees_charged: 9.17 })
-    expect(settled['Fees']).toBe('9.17 USD')
-    expect(settled['Charged']).toBeUndefined()
+    expect(settled['Fees of closed trades']).toBe('9.17 USD')
+    expect(settled['Fees charged']).toBeUndefined()
   })
 
   it('states what the account started from', () => {
-    expect(figures({ ...MEASURED, total_initial_balance: 80_000 })['Initial capital'])
+    expect(figures({ ...MEASURED, total_initial_balance: 80_000 })['Initial balance, all accounts'])
       .toBe('80,000.00 USD')
   })
 
   /** Their portfolio document: the CASH the accounts started with — at spot not the holding of the base asset. */
   it('says on hover that the initial capital is the cash alone', async () => {
     const wrapper = mount(ExecutivePanel, { props: { model: summaryWith({ ...MEASURED, total_initial_balance: 80_000 }) }, attachTo: document.body })
-    const capital = wrapper.findAll('.figure').find(pair => pair.find('dt').text() === 'Initial capital')!
+    const capital = wrapper.findAll('.figure').find(pair => pair.find('dt').text() === 'Initial balance, all accounts')!
     expect((await cardOf(capital))?.textContent).toContain('do not subtract to a result')
     wrapper.unmount()
   })
@@ -324,23 +324,28 @@ describe('ExecutivePanel', () => {
    * and appending either to a value wrapped the amount beside it. With ONE account neither line
    * appears: there is nothing to tell apart.
    */
-  it('says how many accounts the block is about, and which one fell deepest', () => {
+  it('says how many units the block is about where the run counts others, and which one fell deepest', () => {
+    const counts = (unitCount: number) => mount(ExecutivePanel, { props: { model: summaryWith({ ...MEASURED, unit_count: unitCount }) } })
+      .findAll('.figure').filter(pair => pair.find('dt').text() === 'Units counted').map(pair => pair.find('dd').text())
+    const ofTheRun = String(summaryWith(MEASURED).unit_count)
+    expect(counts(8).sort()).toEqual([ofTheRun, '8'].sort())
+    // the run's own count, said once
+    expect(counts(Number(ofTheRun))).toEqual([ofTheRun])
+
     const many = figures({ ...MEASURED, unit_count: 8, account_max_drawdown_unit: 'GBPUSD_feb' })
-    expect(many['Accounts']).toBe('8')
-    expect(many['Deepest account']).toBe('GBPUSD_feb')
-    expect(many['Deepest drawdown']).not.toContain('GBPUSD_feb')
+    expect(many['Unit with the deepest drawdown']).toBe('GBPUSD_feb')
+    expect(many['Max account drawdown']).not.toContain('GBPUSD_feb')
 
     const one = figures({ ...MEASURED, unit_count: 1, account_max_drawdown_unit: 'GBPUSD_feb' })
-    expect(one['Accounts']).toBeUndefined()
-    expect(one['Deepest account']).toBeUndefined()
+    expect(one['Unit with the deepest drawdown']).toBeUndefined()
   })
 
   it('renders n/a instead of a number nobody measured', () => {
     const f = figures(UNDEFINED_VALUES)
     expect(f['Profit factor']).toBe('n/a')
-    expect(f['Expectancy']).toBe('n/a')
-    expect(f['Avg win R']).toBe('n/a')
-    expect(f['Avg loss R']).toBe('n/a')
+    expect(f['Expectancy (R)']).toBe('n/a')
+    expect(f['Average win (R)']).toBe('n/a')
+    expect(f['Average loss (R)']).toBe('n/a')
   })
 
   it('gates each R value on its own subset count', () => {
@@ -353,8 +358,8 @@ describe('ExecutivePanel', () => {
       r_loss_count: 1,
     }
     const f = figures(noWinner)
-    expect(f['Avg win R']).toBe('n/a')
-    expect(f['Avg loss R']).toBe('-0.90R')
+    expect(f['Average win (R)']).toBe('n/a')
+    expect(f['Average loss (R)']).toBe('-0.90R')
   })
 
   it('never renders a ratio nobody measured — an untraded run has no win rate', () => {

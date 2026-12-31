@@ -54,11 +54,11 @@ list declares:
 What goes first is decided from the DATA where the data can decide it. The roster's `market`,
 `currency` and `broker` carried the same value on all ten rows of a measurement, so they lead. The
 booking periods' `Win Rate` and `PF` read `n/a` on eight of ten drawn rows, because eight of those
-periods booked no trade at all — and `Opening` and `Equity band` describe the same account movement
+periods booked no trade at all — and `Opening` (*Opening equity*) and `Equity band` describe the same account movement
 that `Final equity` closes. That one is rank 2 since 2026-11-26: the narrowest tier keeps the
 unit, the opening and the period's `Net P&L`, each with a floor, since what a period booked is what
 the list is for. `Net P&L` had no floor before, and the floors beside it left it 0 px in a column of
-410 and cut it to its first character at about 36 rem. The run list gives up its `Run id` early despite it
+410 and cut it to its first character at about 36 rem. The run list gives up its `Run` column early despite it
 being the declared key: it renders as the timestamp part, the same instant `Started` spells out.
 
 Measured on the scenario roster at a 900 px window: twelve columns in a 620 px panel is 40 px each,

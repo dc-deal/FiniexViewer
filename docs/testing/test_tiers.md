@@ -107,7 +107,9 @@ automated; its instrument is a browser and a deliberate look. Two scripts suppor
   a label whose field moved, a label that names no field it can read any more, a field gone from the
   backend's consumer documentation, one of its
   console labels that changed, or ONE field under two words — a word's forms counted as one: the
-  casing of running text, a trailing colon, a short form the register links with `same_as`. **It finds change, not
+  casing of running text, a trailing colon, a short form the register links with `same_as`. **A figure's word is their label exactly:** beside a field of
+  their catalogue any other word is a finding, a column head's included, and the short forms a narrow column needs
+  are declared in its `SHORT_LABELS`, the only exceptions. **It finds change, not
   wrongness:** that a column head reads badly is a judgement, recorded once in the register's `note`
   column and preserved across a regeneration, because no comparison can surface something that never
   moves. Measured 2026-10-07: a renamed field reached the screen as `undefined` and a person found it

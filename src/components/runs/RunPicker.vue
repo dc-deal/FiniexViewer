@@ -94,7 +94,7 @@ const facets: FacetDefinition<RunInfo>[] = [
   // and on a sweep it offered 13 values matching one run each, which is a second search line.
   // The search still reads the set name, so hunting one by hand is a word rather than a menu.
   // the one facet built rather than read: it is the presence of a field, which has two names
-  { id: 'artifacts', label: 'Artifacts', valuesOf: row => [row.has_reports ? 'reports' : 'logs only'] },
+  { id: 'artifacts', label: 'Report files', valuesOf: row => [row.has_reports ? 'reports' : 'logs only'] },
   { id: 'reporting', label: 'Reporting', valuesOf: row => stated(row.reporting) },
   /**
    * The family a run belongs to. **`Parent`, by their decision of 2026-10-09**, not `Origin`:
@@ -107,7 +107,7 @@ const facets: FacetDefinition<RunInfo>[] = [
    */
   // every row has a value here, so the default can keep the runs that stand alone
   { id: 'parent', label: 'Parent', valuesOf: row => [row.parent_kind ?? (row.parent_id ? UNKNOWN : STANDS_ALONE)] },
-  { id: 'version', label: 'Version', valuesOf: row => stated(row.app_version) },
+  { id: 'version', label: 'App version', valuesOf: row => stated(row.app_version) },
   /**
    * What a run is FOR (contract 24), and the one facet that starts with a value picked. It never
    * says whether money moved — `orders_to` does — so `certificate` is kept in view by default:
@@ -207,7 +207,7 @@ function earned(run: RunInfo): RunResult[] {
  * (`Started`, `Set`), whether it worked (`Outcome`), and what it earned (`Net P&L`). Everything
  * else is given up in order, and every one of them is in the row's card whatever the width.
  *
- * `Run id` goes FIRST although it is the row's declared key, and that is the one choice here worth
+ * `Run` goes FIRST although it is the row's declared key, and that is the one choice here worth
  * stating: it renders as the timestamp part of the id, which is the same instant `Started` already
  * shows in words. Two spellings of one fact are not two facts.
  *
@@ -239,13 +239,13 @@ const columns: ListColumn[] = [
   { label: t('Pipeline'), word: 'run_type', width: '7rem', rank: 5 },
   // a floor as well as the slack: the set NAMES the run, and with a bare `1fr` the columns added
   // since squeezed it to `EU…` — the one cell on the row a reader actually recognises
-  { label: t('Set'), word: 'run_name', width: 'minmax(7rem, 1fr)', rank: 1 },
+  { label: t('Name'), word: 'run_name', width: 'minmax(7rem, 1fr)', rank: 1 },
   // the id and `Started` encode the SAME instant, so the id is the one that goes: the stamp is
   // what a reader scans by, and the whole id stays in the cell's title and in the card
-  { label: t('Run id'), word: 'run_id', width: 'auto', rank: 5 },
+  { label: t('Run'), word: 'run_id', width: 'auto', rank: 5 },
   // How much MARKET the run read — what the scenario roster puts first for the same reason: it is
   // the figure that says how big a run was, and nothing else on the row carries it.
-  { label: t('Tick timespan'), word: 'tick_timespan_seconds', width: 'auto', figure: true, rank: 4 },
+  { label: t('Market time'), word: 'tick_timespan_seconds', width: 'auto', figure: true, rank: 4 },
   // the narrowest list keeps the name, then what the run earned, then whether it worked (operator,
   // 2026-11-13: "name -> p&l -> success"): the outcome gives way first, and stays in the row's card
   { label: t('Outcome'), word: 'run_outcome', width: 'auto', rank: 2 },
@@ -254,7 +254,7 @@ const columns: ListColumn[] = [
   // Gives way at 48 rem rather than 34: measured 2026-10-13, once the docked panels gave the list
   // the full width, it sat between the two rungs at 580 px and overflowed by 19 px. The count is in
   // the row's card as well, silent at zero, and `Outcome` already says whether the run had trouble.
-  { label: t('Trouble'), width: 'auto', figure: true, rank: 3 },
+  { label: t('Err · warn'), width: 'auto', figure: true, rank: 3 },
   { label: '', width: 'auto', rank: 2 },
 ]
 
@@ -545,7 +545,7 @@ function unitsOf(run: RunInfo): string | null {
 function card(run: RunInfo): FigureCard {
   const details: Figure[] = []
   // the grade's word, which the cell gives up for the count where the row counts its units
-  if (run.run_outcome) details.push({ label: t('Outcome'), value: run.run_outcome })
+  if (run.run_outcome) details.push({ label: t('Run outcome'), value: run.run_outcome })
   if (run.total_units !== null && run.succeeded_count !== null) {
     const parts = [`${run.succeeded_count} ${t('of')} ${run.total_units} ${t('succeeded')}`]
     // the failed ones only where there are any: none failed is what the count above already says
@@ -575,20 +575,20 @@ function card(run: RunInfo): FigureCard {
   if (run.origin_host) details.push({ label: t('Host'), value: run.origin_host })
   details.push(
     // a FILE NAME, which is what the backend's own entry says it is — and the configuration ITSELF
-    // is a different field served on another route. `Config file` beside `Config id` below says
+    // is a different field served on another route. `Configuration file` beside `Configuration id` below says
     // which of the two this is; `Configuration` claimed the document rather than its name.
-    { label: t('Config file'), value: run.config_snapshot },
-    { label: t('Config id'), value: shortHash(run.config_id), title: run.config_id },
-    { label: t('Version'), value: `${run.app_version} · ${run.git_commit}` },
+    { label: t('Configuration file'), value: run.config_snapshot },
+    { label: t('Configuration id'), value: shortHash(run.config_id), title: run.config_id },
+    { label: t('App version'), value: `${run.app_version} · ${run.git_commit}` },
     { label: t('Reporting'), value: run.reporting },
-    { label: t('Size'), value: bytes(run.size_bytes) },
+    { label: t('Size on disk'), value: bytes(run.size_bytes) },
   )
   // The sections the run WROTE. It says which panels can exist at all, and it varies by pipeline
   // rather than by a count that could be assumed — 16, 19 or 20 over the stored runs, and 0 on the
   // two that are logs only, where the row's own mark already says so.
   if (run.artifacts.length) {
     details.push({
-      label: t('Artifacts'),
+      label: t('Report files'),
       value: plural(run.artifacts.length, t('section'), t('sections')),
       title: run.artifacts.join(', '),
     })
@@ -607,7 +607,7 @@ function card(run: RunInfo): FigureCard {
   // not zero — and a zero says nothing, so it gets none.
   if (run.log_warning_count) {
     details.push({
-      label: t('Log warnings'),
+      label: t('Log warning count'),
       value: String(run.log_warning_count),
       title: t('Tier 2 — WARNING records in the log, ignorable by design. See the scenario logs.'),
     })

@@ -145,10 +145,10 @@ function reasonOf(row: OrderHistoryRow): string | null {
 function orderCard(row: OrderHistoryRow): FigureCard {
   const details: Figure[] = [
     { label: t('Status'), value: row.status },
-    { label: t('Event'), value: utcInstant(row.event_time) },
+    { label: t('When'), value: utcInstant(row.event_time) },
   ]
   if (row.direction) details.push({ label: t('Direction'), value: row.direction })
-  if (row.order_type) details.push({ label: t('Type'), value: row.order_type })
+  if (row.order_type) details.push({ label: t('Order type'), value: row.order_type })
   if (row.requested_lots !== null) details.push({ label: t('Lots'), value: quantity(row.requested_lots) })
   const reason = [reasonOf(row), row.rejection_message].filter(Boolean).join(' · ')
   if (reason) details.push({ label: t('Reason'), value: reason })

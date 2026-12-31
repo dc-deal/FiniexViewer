@@ -119,7 +119,7 @@ export function tradeDetails(trade: TradeRow, tick: number | null = null): Figur
     ...closedBy(trade),
     entry(trade),
     {
-      label: t('Gross'),
+      label: t('Gross P&L'),
       value: amount(trade.gross_pnl, trade.currency),
       tone: signClass(trade.gross_pnl),
     },
@@ -134,7 +134,7 @@ export function tradeDetails(trade: TradeRow, tick: number | null = null): Figur
         + `${trade.commission_cost.toFixed(2)} · ${t('swap')} ${trade.swap_cost.toFixed(2)}`,
     },
     {
-      label: t('Spread'),
+      label: t('Spread cost'),
       value: amount(trade.spread_cost, trade.currency),
     },
     ...modelledSpreadFigures(trade.modelled_spread_cost, value => amount(value, trade.currency)),
@@ -146,12 +146,12 @@ export function tradeDetails(trade: TradeRow, tick: number | null = null): Figur
         + exitReference(trade),
     },
     {
-      label: t('Worst against'),
+      label: t('MAE'),
       value: `${magnitude(trade.mae_pnl, trade.currency)} @ ${priceAt(trade.mae_price, tick)} · `
         + `${trade.mae_distance.toFixed(2)} ${trade.price_unit}`,
     },
     {
-      label: t('Best in favour'),
+      label: t('MFE'),
       value: `${amount(trade.mfe_pnl, trade.currency)} @ ${priceAt(trade.mfe_price, tick)} · `
         + `${trade.mfe_distance.toFixed(2)} ${trade.price_unit}`,
     },
@@ -173,16 +173,16 @@ export function tradeDetails(trade: TradeRow, tick: number | null = null): Figur
  */
 function stillOpen(entry: OpenPosition, currency: string, tick: number | null): Figure[] {
   return [
-    { label: t('Still open'), value: String(entry.lots) },
+    { label: t('Lots'), value: String(entry.lots), title: t('What was still open at the end') },
     { label: t('Last price'), value: priceAt(entry.last_price, tick) },
     entry.valued
       ? {
-          label: t('Unrealized'),
+          label: t('Unrealized P&L'),
           value: amount(entry.unrealized_pnl, currency),
           tone: signClass(entry.unrealized_pnl),
           title: t('A mark at the last price, not a result'),
         }
-      : { label: t('Unrealized'), value: t('n/a'), title: t('The position could not be marked') },
+      : { label: t('Unrealized P&L'), value: t('n/a'), title: t('The position could not be marked') },
   ]
 }
 
@@ -199,7 +199,7 @@ export function openingCard(
   row: Opening, open: OpenPosition | null, trade: TradeRow | null, currency: string, tick: number | null = null,
 ): FigureCard {
   const details: Figure[] = [{ label: t('Opened'), value: `${utcInstant(row.event_time)} @ ${priceAt(row.executed_price, tick)}` }]
-  if (row.order_type) details.push({ label: t('Type'), value: row.order_type })
+  if (row.order_type) details.push({ label: t('Order type'), value: row.order_type })
   if (open) details.push(...stillOpen(open, currency, tick))
   const levels = open ?? trade
   if (levels) details.push(...stops(levels, tick))

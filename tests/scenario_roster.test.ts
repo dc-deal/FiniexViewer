@@ -538,18 +538,18 @@ describe('ScenarioRosterPanel', () => {
         (card.props('details') as { label: string, value: string }[])
           .map(pair => [pair.label, pair.value])
       )
-      expect(rows['Opened with']).toBe('10,000.00 EUR')
+      expect(rows['Initial balance']).toBe('10,000.00 EUR')
       expect(rows['Balance']).toBe('9,993.36 EUR')
       expect(rows['Final equity']).toBe('9,987.26 EUR')
-      expect(rows['Unrealized']).toBe('-6.10 EUR')
-      expect(rows['Spread']).toBe('2.74 EUR')
+      expect(rows['Unrealized P&L']).toBe('-6.10 EUR')
+      expect(rows['Spread cost']).toBe('2.74 EUR')
     })
 
     /** Contract 32: a unit that read data without a quote measured no spread — said, not shown as 0. */
     it('says a spread the data never measured is not recorded', () => {
       const wrapper = mountPanel(view(ROSTER, portfolio([earning('winner', { total_spread_cost: null })])))
       const details = wrapper.findAllComponents(HoverCard)[0]!.props('details') as { label: string, value: string, title?: string }[]
-      const spread = details.find(pair => pair.label === 'Spread')!
+      const spread = details.find(pair => pair.label === 'Spread cost')!
       expect(spread.value).toBe('not recorded')
       expect(spread.title).toContain('no quote')
     })
@@ -616,29 +616,26 @@ describe('ScenarioRosterPanel', () => {
      * forex run the two agree and the card has nothing to add.
      */
     it('names what the venue charged where it exceeds what the closed trades cost', () => {
-      const cardOf = (unit: PortfolioUnitRow) => {
+      const charged = (unit: PortfolioUnitRow) => {
         const card = mountPanel(view(ROSTER, portfolio([unit])))
           .findAllComponents(HoverCard)[0]!
-        return Object.fromEntries(
-          (card.props('details') as { label: string, value: string }[])
-            .map(pair => [pair.label, pair.value])
-        )
+        return (card.props('details') as { label: string, value: string }[])
+          .filter(pair => pair.label === 'Fees charged').map(pair => pair.value)
       }
 
-      const differs = cardOf(earning('winner', {
+      const differs = charged(earning('winner', {
         total_trades: 3, total_fees: 0, fees_charged: 2.36, taker_fee: 2.36,
       }))
-      expect(differs['Charged']).toBe('2.36 EUR')
-      // once: an unconditional `Fees charged` at the end of the card said it a second time
-      expect(differs).not.toHaveProperty('Fees charged')
+      // once: an unconditional line at the end of the card said it a second time
+      expect(differs).toEqual(['2.36 EUR'])
 
       // and absent where they agree: a figure on every row would be noise, and on a forex run the
       // two are equal. The captured fixture is itself the differing case, which is why this half
       // needs a unit built for it.
-      const agrees = cardOf(earning('winner', {
+      const agrees = charged(earning('winner', {
         total_trades: 3, total_fees: 1.5, fees_charged: 1.5, taker_fee: 0,
       }))
-      expect(agrees).not.toHaveProperty('Charged')
+      expect(agrees).toEqual([])
     })
 
     /** A scenario the portfolio has no row for has no account to describe. */
@@ -675,7 +672,7 @@ describe('ScenarioRosterPanel', () => {
       expect(cells['PF']).toBe('2.40')
       // and what it WAS, on the same line
       expect(cells['Symbol']).toBe('ETHUSD')
-      expect(cells['Broker']).toBe('kraken_spot')
+      expect(cells['Data broker']).toBe('kraken_spot')
     })
 
     /**
@@ -759,10 +756,10 @@ describe('ScenarioRosterPanel', () => {
      */
     it('shows the tick timespan in units a reader takes in', () => {
       const short = mountPanel(view(report([row({ name: 'a', tick_timespan_seconds: 21_600 })])))
-      expect(cellsFor(short, 'a')['Tick timespan']).toBe('6.0 h')
+      expect(cellsFor(short, 'a')['Market time']).toBe('6.0 h')
 
       const long = mountPanel(view(report([row({ name: 'b', tick_timespan_seconds: 417_600 })])))
-      expect(cellsFor(long, 'b')['Tick timespan']).toBe('116.0 h (4.8 days)')
+      expect(cellsFor(long, 'b')['Market time']).toBe('116.0 h (4.8 days)')
     })
 
     /**
@@ -785,8 +782,8 @@ describe('ScenarioRosterPanel', () => {
         row({ name: 'a', execution_time_ms: 513.36 }),
         row({ name: 'b', execution_time_ms: 2601.07 }),
       ])))
-      expect(cellsFor(wrapper, 'a')['Took']).toBe('513 ms')
-      expect(cellsFor(wrapper, 'b')['Took']).toBe('2.6 s')
+      expect(cellsFor(wrapper, 'a')['Execution time']).toBe('513 ms')
+      expect(cellsFor(wrapper, 'b')['Execution time']).toBe('2.6 s')
     })
 
     /**

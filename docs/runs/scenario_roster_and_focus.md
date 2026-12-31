@@ -5,7 +5,7 @@ A run can hold many scenarios, and the roster is the one list that names all of 
 ## The scenario roster — the only complete list of a run
 
 Rendered through `base/RecordList.vue`, one column per field: scenario · symbol · market · currency ·
-broker · tick timespan · ticks · took · trades · win rate · net P&L · PF · max DD · fees · state. It was a name line over a
+data broker · market time · ticks · execution time · trades · win rate · net P&L · PF · max DD · fees · state. It was a name line over a
 prose figures line, which reads as a sentence per scenario and compares across forty of them not at
 all. Why a scenario produced nothing is not repeated on its row: the backend serves the same sentence
 in Warnings & errors — on the row it took a screenful of the list for one failed scenario (operator,
@@ -39,11 +39,11 @@ processed ticks and closed positions, while `ticks_processed`, `execution_time_m
 `tick_timespan_seconds` are carried on exactly those 18. Nothing is rendered or sorted from the
 five — a zero nobody reported is not a figure. Reported to the backend and open.
 
-**Two of that row's figures both look like "time" and are not one axis.** The **tick timespan**
-(`tick_timespan_seconds`) is MARKET time — from the unit's first processed tick to its last, so a
+**Two of that row's figures both look like "time" and are not one axis.** **Market time**
+(`tick_timespan_seconds`, their *tick timespan*) runs from the unit's first processed tick to its last, so a
 tick-limited scenario ends before the *data window* it was declared to cover. **Execution time**
 (`execution_time_ms`) is the MACHINE's: how long it took to run. The roster shows both and keeps
-them apart by ink, the timespan leading in the primary colour and the execution time secondary,
+them apart by ink, the market time leading in the primary colour and the execution time secondary,
 because ranking scenarios by the wrong one of the two answers a question nobody asked. Execution
 time was withheld until contract 13: the field carried seconds under a millisecond name, so 1.98
 for 13,584 ticks read as 6.9 million ticks a second. The backend migrated the stored runs, and the

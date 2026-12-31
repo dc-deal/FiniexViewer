@@ -272,7 +272,7 @@ export function sweepCard(sweep: SweepRow, detail: SweepDetail | undefined): Fig
   return {
     title: sweep.sweep_id,
     details: [
-      { label: t('Set'), value: sweep.base_config },
+      { label: t('Scenario set'), value: sweep.base_config },
       { label: t('Symbols'), value: sweep.symbols.join(', ') },
       { label: t('Started'), value: utcInstant(sweep.started) },
       // the spread of the starts, not how long the sweep took: the last run's duration falls outside it
@@ -328,26 +328,26 @@ export function combinationCard(row: CombinationRow): FigureCard {
     ...Object.entries(combination.sweep_params).map(([key, value]) => ({ label: key, value: String(value) })),
     { label: t('Net P&L'), value: bookedAmount(combination.net_pnl, combination.currency), tone: signClass(combination.net_pnl) },
     {
-      label: t('Expectancy'),
+      label: t('Expectancy (R)'),
       value: rValue(combination.expectancy, combination.r_trade_count),
       title: t('The mean R. Read it beside the trades it rests on: R is the result over the loss the stop of the trade would have taken'),
     },
-    { label: t('R trades'), value: orDash(combination.r_trade_count, count => `${count} (${combination.r_win_count}W/${combination.r_loss_count}L)`) },
-    { label: t('Avg win R'), value: rValue(combination.avg_win_r, combination.r_win_count) },
-    { label: t('Avg loss R'), value: rValue(combination.avg_loss_r, combination.r_loss_count) },
-    { label: t('Trades'), value: orDash(combination.total_trades, count => `${count} (${orDash(combination.winning_trades, String)}W/${orDash(combination.losing_trades, String)}L)`) },
+    { label: t('Trades with an R'), value: orDash(combination.r_trade_count, count => `${count} (${combination.r_win_count}W/${combination.r_loss_count}L)`) },
+    { label: t('Average win (R)'), value: rValue(combination.avg_win_r, combination.r_win_count) },
+    { label: t('Average loss (R)'), value: rValue(combination.avg_loss_r, combination.r_loss_count) },
+    { label: t('Closed trades'), value: orDash(combination.total_trades, count => `${count} (${orDash(combination.winning_trades, String)}W/${orDash(combination.losing_trades, String)}L)`) },
     { label: t('Win rate'), value: percentOrNa(combination.win_rate, combination.total_trades) },
     { label: t('Profit factor'), value: numberOrNa(combination.profit_factor, combination.total_trades) },
     {
       // the account's deepest decline, named as every other card names this pair of fields
-      label: t('Deepest drawdown'),
+      label: t('Max account drawdown'),
       value: drawdownFigure(combination.account_max_drawdown, combination.account_max_drawdown_pct, combination.currency),
     },
-    { label: t('Fees'), value: bookedAmount(combination.total_fees, combination.currency) },
+    { label: t('Fees of closed trades'), value: bookedAmount(combination.total_fees, combination.currency) },
     // they fold since contract 42, each period counting the orders it handled; null on an older row
     { label: t('Orders'), value: ordersText(combination) },
     {
-      label: t('Mean hold'),
+      label: t('Average trade duration'),
       value: combination.avg_trade_duration_s === null ? t('n/a') : duration(combination.avg_trade_duration_s / 3600),
     },
     { label: t('Run'), value: combination.run_id },

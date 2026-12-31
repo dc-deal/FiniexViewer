@@ -535,6 +535,18 @@
       "heading": "Which data the scenario read"
     },
     {
+      "term_id": "excursion",
+      "term_names": [
+        "excursion",
+        "MAE",
+        "MFE"
+      ],
+      "qualifier": "`mae_pnl`, `mfe_pnl`, `largest_mae`",
+      "definition": "How far a trade stood in loss at its worst moment (MAE) and in profit at its best (MFE) while it was open.",
+      "document": "trade-history",
+      "heading": "How far it went while it was open"
+    },
+    {
       "term_id": "execution-time",
       "term_names": [
         "execution time"
@@ -968,6 +980,17 @@
       "heading": "`/pictures` — the Finiex marks, and an account's picture"
     },
     {
+      "term_id": "r-multiple",
+      "term_names": [
+        "R",
+        "R-multiple"
+      ],
+      "qualifier": "`r_multiple`, `expectancy`, `avg_win_r`",
+      "definition": "A trade's result measured in what it risked: 1 R is the loss its stop loss would have taken.",
+      "document": "trade-history",
+      "heading": "How far it went while it was open"
+    },
+    {
       "term_id": "real-money-session",
       "term_names": [
         "real-money session"
@@ -1247,9 +1270,9 @@
         "total final equity"
       ],
       "qualifier": "`total_final_equity`",
-      "definition": "The closing equities of several accounts added up, beside `total_initial_balance`: a total no single *account* held.",
-      "document": "booking-periods",
-      "heading": "`total_final_equity`"
+      "definition": "What all accounts were worth at the end, added up.",
+      "document": "run-summary",
+      "heading": "One account's figure, and the sum beside it"
     },
     {
       "term_id": "trade",

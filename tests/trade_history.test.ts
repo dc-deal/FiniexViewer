@@ -239,10 +239,10 @@ describe('TradeHistoryPanel', () => {
 
     it('names the cost parts that are not zero, and no other', () => {
       const wrapper = mountPanel(costs())
-      expect(meta(wrapper, 0)).toContain('spread 2.50 EUR')
+      expect(meta(wrapper, 0)).toContain('spread cost 2.50 EUR')
       expect(meta(wrapper, 0)).not.toContain('fees')
       // the whole line, separators included: two parts once ran together as `USD· spread`
-      expect(meta(wrapper, 1)).toBe('1 trade · fees 32.25 USD · spread 1.25 USD')
+      expect(meta(wrapper, 1)).toBe('1 trade · fees 32.25 USD · spread cost 1.25 USD')
       expect(meta(wrapper, 2)).not.toContain('fees')
       // data without a quote: nothing measured, and what the modelled quotes cost stands instead
       expect(meta(wrapper, 2)).toBe('1 trade · modelled spread 3.50 EUR')
@@ -256,13 +256,13 @@ describe('TradeHistoryPanel', () => {
 
     it('gives the whole split in the card beside the heading', () => {
       const split = cardOf(mountPanel(costs()), 'forex · EUR')
-      expect(split.map(pair => pair.label)).toEqual(expect.arrayContaining(['Gross', 'Net P&L', 'Fees', 'Spread']))
-      expect(split.find(pair => pair.label === 'Fees')?.value).toContain('swap')
-      expect(split.find(pair => pair.label === 'Spread')?.value).toBe('2.50 EUR')
+      expect(split.map(pair => pair.label)).toEqual(expect.arrayContaining(['Gross P&L', 'Net P&L', 'Fees of closed trades', 'Spread cost']))
+      expect(split.find(pair => pair.label === 'Fees of closed trades')?.value).toContain('swap')
+      expect(split.find(pair => pair.label === 'Spread cost')?.value).toBe('2.50 EUR')
     })
 
     it('says a spread never measured is not recorded, with the reason beside it', () => {
-      const spread = cardOf(mountPanel(costs()), 'unquoted · EUR').find(pair => pair.label === 'Spread')
+      const spread = cardOf(mountPanel(costs()), 'unquoted · EUR').find(pair => pair.label === 'Spread cost')
       expect(spread?.value).toBe('not recorded')
       expect(spread?.title).toBeTruthy()
     })
@@ -325,10 +325,10 @@ describe('TradeHistoryPanel', () => {
     it('carries what the row has no width for', () => {
       const rows = cardRows(mountPanel(report()))
       expect(rows).toHaveProperty('Fees')
-      expect(rows).toHaveProperty('Spread')
+      expect(rows).toHaveProperty('Spread cost')
       expect(rows).toHaveProperty('Slippage')
       expect(rows).toHaveProperty('Ticks')
-      expect(rows).toHaveProperty('Best in favour')
+      expect(rows).toHaveProperty('MFE')
     })
 
     /**
@@ -351,7 +351,7 @@ describe('TradeHistoryPanel', () => {
       expect(rows['Fees']).toContain('commission 1.25')
       expect(rows['Fees']).toContain('swap 0.50')
       expect(rows['Fees']).not.toContain('spread')
-      expect(rows['Spread']).toContain('1.30')
+      expect(rows['Spread cost']).toContain('1.30')
     })
 
     // contract 33: a fill against a modelled quote counts there, beside the measured spread
@@ -371,9 +371,9 @@ describe('TradeHistoryPanel', () => {
       const rows = cardRows(mountPanel(report({
         trades: [trade({ mae_pnl: -104.5, mae_price: 149.7, mae_distance: 10.4, price_unit: 'pip' })],
       })))
-      expect(rows['Worst against']).toContain('104.50')
-      expect(rows['Worst against']).toContain('149.7')
-      expect(rows['Worst against']).toContain('10.40 pip')
+      expect(rows['MAE']).toContain('104.50')
+      expect(rows['MAE']).toContain('149.7')
+      expect(rows['MAE']).toContain('10.40 pip')
     })
 
     // '' means the close was not attributed — an absence, never rendered as a state
@@ -426,8 +426,8 @@ describe('TradeHistoryPanel', () => {
       }))
       expect(rows['Opened']!.endsWith('@ 1.16258')).toBe(true)
       expect(rows['Closed']!.endsWith('@ 1.16775')).toBe(true)
-      expect(rows['Worst against']).toContain('@ 1.16010 ·')
-      expect(rows['Best in favour']).toContain('@ 1.16990 ·')
+      expect(rows['MAE']).toContain('@ 1.16010 ·')
+      expect(rows['MFE']).toContain('@ 1.16990 ·')
       expect(rows['Stop loss']).toBe('1.16540')
       expect(rows['Take profit']).toBe('1.16990')
       expect(seen).toContainEqual([row.scenario_name, row.symbol])
@@ -848,7 +848,7 @@ describe('TradeHistoryPanel', () => {
       const wrapper = mountPanel(report({ trades: [trade()] }))
       const heads = wrapper.find('.trade-list').findAll('.record-head > span').map(n => n.text())
       expect(heads[heads.length - 1]).toBe('Net P&L')
-      expect(heads.slice(4)).toEqual(['Opened', 'Held', 'Worst against', 'Best in favour', 'Net P&L'])
+      expect(heads.slice(4)).toEqual(['Opened', 'Held', 'MAE', 'MFE', 'Net P&L'])
     })
 
   })

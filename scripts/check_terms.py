@@ -67,6 +67,13 @@ whose glossary term or field is gone keeps its figure and silently loses its car
 them with a captured answer, so a rename that raises no contract would pass it. A field their
 catalogue never described is not a finding while their documents name it: its card is still to come.
 
+**A word of our own for a field they name is a finding.** Whether a field has a second word is theirs to
+decide, so a label beside ONE field of their catalogue is their label as it is written, or the glossary
+term behind that very field. The one exception is `SHORT_LABELS`, the short forms a column head has room
+for: every one is declared there, and the card on the head gives the whole word. A figure that names its
+word (`word:`) is compared by that word, which is what reaches the column heads. Measured 2026-12-31:
+`Best in favour` had stood for `Largest MFE` since September, in no glossary, and nothing said so.
+
 The sibling tree is optional. Without it the console half is skipped and says so, because a check
 that quietly tests less than it claims is worse than one that refuses.
 """
@@ -88,8 +95,28 @@ HISTORY_ONLY = 'contract-log'
 WORDS = os.path.join('src', 'word_register.ts')
 SERVER = 'http://localhost:5173/api/v1'
 CAPTURED_FIELDS = os.path.join('tests', 'fixtures', 'fields.json')
+# their label -> the short form a narrow place uses for it. Their catalogue serves no short form yet; the
+# day it does, this table goes. An entry no label uses any more is a finding.
+SHORT_LABELS = {
+    'Closed trades': 'Trades',
+    'Direction': 'Dir',
+    'Execution rate (%)': 'Execution rate',
+    'Fees of closed trades': 'Fees',
+    'Max account drawdown': 'Max DD',
+    'Max account drawdown (%)': 'Max account drawdown',
+    'Opening equity': 'Opening',
+    'Profit factor': 'PF',
+    'Run name': 'Name',
+    'Run outcome': 'Outcome',
+    'Trades with an R': 'R trades',
+}
+# a field so general that their own document calls its label a word fitting every response: a column
+# says what the row names instead
+GENERAL_WORDS = ('name',)
 WORD_ENTRY = re.compile(r'^  (\w+): \{(.*)\},$', re.M)
 WORD_SOURCE = re.compile(r"\b(field|term): '([^']+)'")
+# a figure or a column that names its word, up to the next label
+LABEL_WITH_WORD = re.compile(r"label:\s*t\('([^']*)'\)((?:(?!label:).){0,400}?)\bword: '(\w+)'", re.S)
 
 LABEL = re.compile(r"label:\s*t\('([^']*)'\)")
 # A column with no heading — the run list's marks — still has a cell, and the count of columns and
@@ -118,7 +145,6 @@ LABEL_WORD_CAP = 5
 ONE_NAME_TWO_THINGS = {
     'used_pct': 'the machine reports one for the processor and one for the memory',
     'emergency_reason': 'one reason, framed by when it struck: at the first tick, or later',
-    'unit_count': "a currency's block counts its accounts, the run its scenarios — one account each",
     'name': "a scenario's name, a run's set: the field every object has for what it is called",
     'lots': "a trade row's lots are what that trade closed, a position still open what was left of it",
     'measured_at': 'one instant framed by two situations: when a reading was taken, and how old the one on screen has grown',
@@ -398,8 +424,8 @@ def entry_line(label, entry):
     in a bar too narrow for `booking period` — and the other entries have none to say.
     """
     keys = ('field', 'doc', 'their', 'ours', 'note') + (('same_as',) if entry.get('same_as') else ())
-    body = ', '.join(f'{json.dumps(key)}: {json.dumps(entry.get(key))}' for key in keys)
-    return f'  {json.dumps(label)}: {{{body}}}'
+    body = ', '.join(f'{json.dumps(key)}: {json.dumps(entry.get(key), ensure_ascii=False)}' for key in keys)
+    return f'  {json.dumps(label, ensure_ascii=False)}: {{{body}}}'
 
 
 def word_of(label, register):
@@ -479,12 +505,14 @@ def baseline():
 
 
 def served_names():
-    """The fields and the glossary terms the running server explains; None where it does not answer."""
+    """Their label and glossary term per field, and their names per glossary term, as served now; None
+    without an answer."""
     try:
         with urllib.request.urlopen(f'{SERVER}/fields', timeout=20) as response:
-            fields = {row['field_key'] for row in json.load(response)['fields']}
+            fields = {row['field_key']: (row['label'], row['glossary_term'])
+                      for row in json.load(response)['fields']}
         with urllib.request.urlopen(f'{SERVER}/docs/terms', timeout=20) as response:
-            terms = {row['term_id'] for row in json.load(response)['terms']}
+            terms = {row['term_id']: row['term_names'] for row in json.load(response)['terms']}
     except OSError:
         return None
     return fields, terms
@@ -512,6 +540,48 @@ def lost_words(docs, served):
         elif docs is not None and docs.get(field) in (None, HISTORY_ONLY):
             findings.append(f'  CARD     "{field}" is in no list and no document of theirs (word "{word}")')
     return findings
+
+
+def worded_labels():
+    """Every label that names its word, with the field behind that word and where it stands."""
+    with open(WORDS, encoding='utf-8') as handle:
+        sources = {word: dict(WORD_SOURCE.findall(body)) for word, body in WORD_ENTRY.findall(handle.read())}
+    found = []
+    for folder, _, names in os.walk(OURS):
+        for name in sorted(names):
+            if not name.endswith(('.vue', '.ts')):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, encoding='utf-8') as handle:
+                text = handle.read()
+            for match in LABEL_WITH_WORD.finditer(text):
+                field = sources.get(match.group(3), {}).get('field')
+                if field:
+                    found.append((match.group(1), [field], path, text.count('\n', 0, match.start()) + 1))
+    return found
+
+
+def coined_words(readings, register, served):
+    """The labels naming a field of theirs by another word than theirs, and the short forms nobody uses."""
+    fields, terms = served
+    findings, used = {}, set()
+    # a label the register holds unresolved names no field by its expression; by its word it still does
+    judged = [reading for reading in readings
+              if not ((register.get(reading[0]) or {}).get('note') or '').startswith('unresolved')]
+    for label, own, path, line in judged + worded_labels():
+        if len(own) != 1 or own[0] not in fields or own[0] in GENERAL_WORDS:
+            continue
+        theirs, term = fields[own[0]]
+        if label.lower() == theirs.lower() or label.lower() in (name.lower() for name in terms.get(term, [])):
+            continue
+        if label.lower() == SHORT_LABELS.get(theirs, '').lower():
+            used.add(theirs)
+            continue
+        findings.setdefault((label, own[0]), f'  COINED   "{label}" stands for {own[0]}, which they call '
+                                             f'"{theirs}" ({path}:{line})')
+    unused = [f'  SHORT    no label uses "{short}" for "{theirs}" any more'
+              for theirs, short in SHORT_LABELS.items() if theirs not in used]
+    return [findings[key] for key in sorted(findings)] + unused
 
 
 def check():
@@ -607,6 +677,7 @@ def check():
                         'were NOT checked')
     else:
         findings.extend(lost_words(docs, served))
+        findings.extend(coined_words(readings, register, served))
 
     if not findings:
         return 0

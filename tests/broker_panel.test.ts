@@ -88,7 +88,7 @@ describe('BrokerPanel', () => {
     expect(figures['Margin call']).toBe('50.00%')
     expect(figures['Stop out']).toBe('20.00%')
     expect(figures['Hedging']).toBe('allowed')
-    expect(figures['Account']).toBe('demo')
+    expect(figures['Trade mode']).toBe('demo')
   })
 
   /**

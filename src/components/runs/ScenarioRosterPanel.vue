@@ -131,7 +131,7 @@ const facets: FacetDefinition<ScenarioRow>[] = [
   { id: 'status', label: 'State', valuesOf: row => stated(row.status) },
   // the glossary's word for this value: 'kraken_spot' is a BROKER entry, not a data origin —
   // and 'data source' collides with the provenance complex, which is a different thing entirely
-  { id: 'source', label: 'Broker', valuesOf: row => stated(row.data_broker_type) },
+  { id: 'source', label: 'Data broker', valuesOf: row => stated(row.data_broker_type) },
   {
     id: 'activity',
     label: 'Activity',
@@ -221,16 +221,16 @@ const columns: ListColumn[] = [
   // 6fr, not 5: measured, the HEADING needs 68 px and 5fr gave it 60 at a 96rem panel
   { label: t('Currency'), word: 'currency', width: 'minmax(0, 6fr)', rank: 5 },
   // a broker name is an identity, not a figure: `kraken_sp…` names nothing
-  { label: t('Broker'), word: 'data_broker_type', width: 'minmax(0, 10fr)', rank: 5 },
-  { label: t('Tick timespan'), word: 'tick_timespan_seconds', width: 'minmax(0, 11fr)', figure: true, rank: 2 },
+  { label: t('Data broker'), word: 'data_broker_type', width: 'minmax(0, 10fr)', rank: 5 },
+  { label: t('Market time'), word: 'tick_timespan_seconds', width: 'minmax(0, 11fr)', figure: true, rank: 2 },
   { label: t('Ticks'), width: 'minmax(0, 9fr)', figure: true, rank: 3 },
-  { label: t('Took'), word: 'execution_time_ms', width: 'minmax(0, 7fr)', figure: true, rank: 5 },
+  { label: t('Execution time'), word: 'execution_time_ms', width: 'minmax(0, 7fr)', figure: true, rank: 5 },
   { label: t('Trades'), word: 'total_trades', width: 'minmax(0, 10fr)', figure: true, rank: 2 },
   { label: t('Win rate'), word: 'win_rate', width: 'minmax(0, 7fr)', figure: true, rank: 4 },
   { label: t('Net P&L'), word: 'net_pnl', width: 'minmax(0, 10fr)', figure: true, rank: 1 },
   { label: t('PF'), word: 'profit_factor', width: 'minmax(0, 5fr)', figure: true, rank: 4 },
   // the three the portfolio panel carried and nothing else did — per UNIT, not per run
-  { label: t('Max DD'), word: 'drawdown', width: 'minmax(0, 9fr)', figure: true, rank: 3 },
+  { label: t('Max DD'), word: 'account_max_drawdown', width: 'minmax(0, 9fr)', figure: true, rank: 3 },
   { label: t('Fees'), word: 'total_fees', width: 'minmax(0, 8fr)', figure: true, rank: 4 },
   /*
    * A FLOOR on the state, alone among the twelve besides the name — and rank 1 with them.
@@ -242,7 +242,7 @@ const columns: ListColumn[] = [
    * SAME value on all ten rows there, so they are the first to go. What a narrow list keeps is
    * WHICH scenario, what it earned, and whether it worked.
    *
-   * Those three are rank 5 with `Took`, the machine's own figure — five rungs over fifteen fields,
+   * Those three are rank 5 with `Execution time`, the machine's own figure — five rungs over fifteen fields,
    * 15 → 11 → 8 → 5 → 3. The fifth exists because measured 2026-09-30 at 69 rem this list gave
    * `Currency` 42 px for 68 px of heading, with three headings too tight at once, and 69 rem is the
    * ordinary width of a maximised window here rather than a narrow one.
@@ -267,7 +267,7 @@ function card(row: ScenarioRow): FigureCard | null {
   if (!unit) return null
   const money = (value: number) => amount(value, unit.currency)
   const details: Figure[] = [
-    { label: t('Opened with'), value: money(unit.initial_balance) },
+    { label: t('Initial balance'), value: money(unit.initial_balance) },
     {
       label: t('Balance'),
       value: money(unit.current_balance),
@@ -281,7 +281,7 @@ function card(row: ScenarioRow): FigureCard | null {
         : t('The valuation did not succeed — this is not the same as an equity of zero.'),
       tone: unit.final_equity_valued ? '' : 'warning',
     },
-    { label: t('Unrealized'), value: money(unit.unrealized_pnl), tone: signClass(unit.unrealized_pnl) },
+    { label: t('Unrealized P&L'), value: money(unit.unrealized_pnl), tone: signClass(unit.unrealized_pnl) },
     /*
      * What the venue CHARGED, where it differs from what the closed trades cost — the same figure
      * and the same condition the Executive Summary has carried since contract 18.
@@ -292,19 +292,19 @@ function card(row: ScenarioRow): FigureCard | null {
      * positions cost, and a column reading `0.00` without it says the scenario was free.
      */
     ...(unit.fees_charged === unit.total_fees ? [] : [{
-      label: t('Charged'),
+      label: t('Fees charged'),
       value: money(unit.fees_charged),
       title: t('What this scenario was charged in all, open positions included. The fees in the row are what its CLOSED trades cost; the difference is what is still open.'),
     }]),
-    { label: t('Max equity'), value: money(unit.max_equity) },
+    { label: t('Highest equity'), value: money(unit.max_equity) },
     {
-      label: t('Deepest drawdown'),
+      label: t('Max account drawdown'),
       value: `${magnitude(unit.account_max_drawdown, unit.currency)} `
         + `(${percentFigure(unit.account_max_dd_pct)})`,
     },
     { label: t('Long / short'), value: `${unit.total_long_trades} / ${unit.total_short_trades}` },
     {
-      label: t('Spread'),
+      label: t('Spread cost'),
       value: spreadFigure(unit.total_spread_cost, money),
       ...(unit.total_spread_cost === null ? { title: SPREAD_NOT_RECORDED } : {}),
     },

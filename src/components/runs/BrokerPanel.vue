@@ -99,7 +99,7 @@ function conditions(unit: BrokerUnit): Figure[] {
     { label: t('Company'), value: unit.company },
     { label: t('Server'), value: unit.server },
     {
-      label: t('Account'),
+      label: t('Trade mode'),
       value: unit.trade_mode,
       title: t("The venue's own word for the account, not whether money moved: a backtest against a live-server definition is still a simulation."),
     },

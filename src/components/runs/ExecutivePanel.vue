@@ -44,47 +44,33 @@ function result(row: RunSummaryCurrency): Figure[] {
     { label: t('Net P&L'), word: 'net_pnl', value: amount(row.net_pnl, row.currency), tone: signClass(row.net_pnl) },
     { label: t('Profit factor'), word: 'profit_factor', value: numberOrNa(row.profit_factor, row.total_trades) },
     { label: t('Win rate'), word: 'win_rate', value: percentOrNa(row.win_rate, row.total_trades) },
-    {
-      label: t('Expectancy'),
-      word: 'expectancy',
-      value: rValue(row.expectancy, row.r_trade_count),
-      title: t('R-denominated, so it means nothing without a trade that carried a stop'),
-    },
-    { label: t('Avg win R'), word: 'avg_win_r', value: rValue(row.avg_win_r, row.r_win_count) },
-    { label: t('Avg loss R'), word: 'avg_loss_r', value: rValue(row.avg_loss_r, row.r_loss_count) },
+    { label: t('Expectancy (R)'), word: 'expectancy', value: rValue(row.expectancy, row.r_trade_count) },
+    { label: t('Average win (R)'), word: 'avg_win_r', value: rValue(row.avg_win_r, row.r_win_count) },
+    { label: t('Average loss (R)'), word: 'avg_loss_r', value: rValue(row.avg_loss_r, row.r_loss_count) },
   ]
 }
 
 /** How much trading it took to get there. */
 function activity(row: RunSummaryCurrency): Figure[] {
   return [
-    { label: t('Trades'), word: 'total_trades', value: `${row.total_trades} (${row.winning_trades}W/${row.losing_trades}L)` },
-    {
-      label: t('Longest streak'),
-      word: 'max_consecutive_wins',
-      value: `${row.max_consecutive_wins}W / ${row.max_consecutive_losses}L`,
-    },
-    { label: t('Mean hold'), word: 'avg_trade_duration_s', value: held(row.avg_trade_duration_s, row.total_trades) },
+    { label: t('Closed trades'), word: 'total_trades', value: `${row.total_trades} (${row.winning_trades}W/${row.losing_trades}L)` },
+    { label: t('Longest winning streak'), word: 'max_consecutive_wins', value: `${row.max_consecutive_wins}` },
+    { label: t('Longest losing streak'), word: 'max_consecutive_losses', value: `${row.max_consecutive_losses}` },
+    { label: t('Average trade duration'), word: 'avg_trade_duration_s', value: held(row.avg_trade_duration_s, row.total_trades) },
     { label: t('Gross profit'), word: 'gross_profit', value: amount(row.gross_profit, row.currency) },
     // a magnitude: the loss half is reported as a positive figure, and a minus sign here would
     // claim a direction the field does not carry
     { label: t('Gross loss'), word: 'gross_loss', value: magnitude(row.gross_loss, row.currency) },
-    {
-      label: t('Fees'),
-      word: 'total_fees',
-      value: amount(row.total_fees, row.currency),
-      title: t('The fees of the CLOSED trades — the same population the trade list and the booking periods sum, so all three agree.'),
-    },
+    { label: t('Fees of closed trades'), word: 'total_fees', value: amount(row.total_fees, row.currency) },
     /*
      * The second fee figure, and only where it differs: what the run CHARGED, open positions
      * included. The two are one number apart exactly when something is still open, and one file
      * read one while the next read the other under a single name until contract 18.
      */
     ...(row.fees_charged === row.total_fees ? [] : [{
-      label: t('Charged'),
+      label: t('Fees charged'),
       word: 'fees_charged',
       value: amount(row.fees_charged, row.currency),
-      title: t('What the run charged in all, open positions included. It exceeds the fees above by what the still-open positions cost.'),
     } satisfies Figure]),
     /*
      * The two excursions. They have no other home on the page: the trade list's own summary block
@@ -92,13 +78,8 @@ function activity(row: RunSummaryCurrency): Figure[] {
      * these two were among the repeats that this panel did not actually print, so removing that
      * block took them off the screen entirely.
      */
-    {
-      label: t('Worst against'),
-      word: 'largest_mae',
-      value: magnitude(row.largest_mae, row.currency),
-      title: t('How far the worst trade ran against the position before it closed — a magnitude, since the direction is in the name.'),
-    },
-    { label: t('Best in favour'), word: 'largest_mfe', value: amount(row.largest_mfe, row.currency) },
+    { label: t('Largest MAE'), word: 'largest_mae', value: magnitude(row.largest_mae, row.currency) },
+    { label: t('Largest MFE'), word: 'largest_mfe', value: amount(row.largest_mfe, row.currency) },
   ]
 }
 
@@ -117,17 +98,13 @@ function account(row: RunSummaryCurrency): Figure[] {
    * "Final equity · 8 accounts" in a label and wrapped the amount beside it over two lines; the
    * count belongs to the block, because every figure in it shares the same scope.
    */
-  if (row.unit_count > 1) {
-    figures.push({
-      label: t('Accounts'),
-      word: 'account',
-      value: `${row.unit_count}`,
-      title: t('Independent accounts, one balance each. The capital and the closing equity below are sums over them; no single account held either.'),
-    })
+  // the run's own count stands above; the block says its own only where the two differ
+  if (row.unit_count > 1 && row.unit_count !== props.model.unit_count) {
+    figures.push({ label: t('Units counted'), word: 'unit_count', value: `${row.unit_count}` })
   }
   figures.push(
     {
-      label: t('Initial capital'),
+      label: t('Initial balance, all accounts'),
       word: 'total_initial_balance',
       value: amount(row.total_initial_balance, row.currency),
       // their portfolio document: the CASH the accounts started with, so at spot it and the final
@@ -135,12 +112,11 @@ function account(row: RunSummaryCurrency): Figure[] {
       title: t('The cash in the account currency the accounts started with. At spot a starting holding of the base asset is not in it, so this and the final equity do not subtract to a result: the net P&L is the result.'),
     },
     {
-      label: t('Deepest drawdown'),
-      word: 'drawdown',
+      label: t('Max account drawdown'),
+      word: 'account_max_drawdown',
       value: drawdownFigure(row.account_max_drawdown, row.account_max_dd_pct, row.currency),
-      title: t('A magnitude: the sign is not reliable across the archive. The percentage is already multiplied.'),
     },
-    { label: t('Max equity'), value: orDash(row.max_equity, value => amount(value, row.currency)) },
+    { label: t('Highest equity'), word: 'max_equity', value: orDash(row.max_equity, value => amount(value, row.currency)) },
     /*
      * ONE account's closing equity, or the total over several — never the same word for both.
      * A backtest of N scenarios is N independent accounts, one balance each, and no account ever
@@ -153,7 +129,6 @@ function account(row: RunSummaryCurrency): Figure[] {
           label: t('Final equity, all accounts'),
           word: 'total_final_equity',
           value: amount(row.total_final_equity, row.currency),
-          title: t('The SUM over the accounts named above: no single one held it. Where a currency has one account this is that account, and the word means what it says.'),
         }
       : { label: t('Final equity'), word: 'final_equity', value: amount(row.final_equity, row.currency) },
   )
@@ -164,19 +139,19 @@ function account(row: RunSummaryCurrency): Figure[] {
    */
   if (row.unit_count > 1) {
     figures.push({
-      label: t('Deepest account'),
+      label: t('Unit with the deepest drawdown'),
       word: 'account_max_drawdown_unit',
       value: row.account_max_drawdown_unit,
-      title: t('The drawdown, the max equity and their percentage above all belong to this one account — taken together from it, because a trough and a peak from two accounts describe a decline that never happened.'),
+      title: t('The drawdown and the highest equity above are both this one account\'s.'),
     })
   }
   // shown only where something IS open — zero open positions needs no line, and an unrealised 0.00
   // beside it reads as a figure somebody measured
   if (row.open_position_count > 0) {
     figures.push(
-      { label: t('Still open'), word: 'open_position_count', value: `${row.open_position_count}` },
+      { label: t('Open positions'), word: 'open_position_count', value: `${row.open_position_count}` },
       {
-        label: t('Unrealized'),
+        label: t('Unrealized P&L'),
         word: 'unrealized_pnl',
         value: amount(row.unrealized_pnl, row.currency),
         tone: signClass(row.unrealized_pnl),
@@ -200,7 +175,7 @@ function held(seconds: number, trades: number): string {
  * operator arrives with: *how long did it simulate, over how many days?*
  *
  * Two figures, because they are two different things and their difference is itself a finding.
- * `Covered` counts a stretch two scenarios share ONCE; `Summed` adds the units up. A run of eight
+ * `Market time` counts a stretch two scenarios share ONCE; `Market time added up` adds the units up. A run of eight
  * scenarios that is four pairs of identical windows reads 464 h covered against 928 h summed —
  * the backend's own printout showed only the second and called it the simulation's length, which
  * counted every market hour of it twice. The sum is shown only where it differs.
@@ -210,10 +185,10 @@ const marketTime = computed<Figure[]>(() => {
   const summed = props.model.tick_timespan_total_seconds
   const figures: Figure[] = [
     {
-      label: t('Covered'),
+      label: t('Market time'),
       word: 'tick_timespan_seconds',
       value: marketSpan(covered),
-      title: t('Market time the run\'s units processed, a shared stretch counted once. Not the wall-clock time the run took.'),
+      title: t('A stretch several units share counts once.'),
     },
   ]
   // rounded to the second before comparing: the two are floats of the same quantity and a run whose
@@ -221,10 +196,9 @@ const marketTime = computed<Figure[]>(() => {
   // printed a "sum" identical to the span beside it
   if (covered !== null && summed !== null && Math.round(summed) !== Math.round(covered)) {
     figures.push({
-      label: t('Summed'),
+      label: t('Market time added up'),
       word: 'tick_timespan_total_seconds',
       value: marketSpan(summed),
-      title: t('The units added up. It exceeds the covered span by exactly the overlap between them.'),
     })
   }
   return figures
@@ -282,21 +256,16 @@ const orders = computed<Figure[]>(() => {
  */
 const scope = computed<Figure[]>(() => {
   const summary = props.model
-  // THEIR word for `unit_count` — their own executive printout says `Scenarios` for this field, and
-  // it reads with the two beside it rather than against them: Scenarios · Declared · Disabled. It
-  // also ends a double labelling, because the ACCOUNT block above names the same field `Accounts`,
-  // which is a deliberate reframing there: that block is about balances, and a backtest of N
-  // scenarios is N independent accounts with one balance each.
-  const figures: Figure[] = [{ label: t('Scenarios'), word: 'scenario', value: `${summary.unit_count}` }]
+  const figures: Figure[] = [{ label: t('Units counted'), word: 'unit_count', value: `${summary.unit_count}`, title: t('Each unit has an account of its own.') }]
   if (summary.units_declared !== null) {
-    figures.push({ label: t('Declared'), word: 'units_declared', value: `${summary.units_declared}` })
+    figures.push({ label: t('Units declared'), word: 'units_declared', value: `${summary.units_declared}` })
   }
   if (summary.units_disabled !== null) {
-    figures.push({ label: t('Disabled'), word: 'units_disabled', value: `${summary.units_disabled}` })
+    figures.push({ label: t('Units switched off'), word: 'units_disabled', value: `${summary.units_disabled}` })
   }
   if (summary.units_absent?.length) {
     figures.push({
-      label: t('Produced nothing'),
+      label: t('Units without figures'),
       word: 'units_absent',
       value: `${summary.units_absent.length}`,
       tone: 'warning',
@@ -339,14 +308,14 @@ function absence(unit: UnitAbsence): string {
       <div class="blocks">
         <FigureBlock :title="t('Result')" :figures="result(row)" />
         <FigureBlock :title="t('Activity')" :figures="activity(row)" />
-        <FigureBlock :title="t('Account')" :figures="account(row)" />
+        <FigureBlock :title="t('Account')" :figures="account(row)" min-width="19rem" />
       </div>
     </div>
 
     <div class="blocks">
       <FigureBlock :title="t('Orders')" :figures="orders" min-width="11rem" />
       <FigureBlock :title="t('Scope')" :figures="scope" min-width="11rem" />
-      <FigureBlock :title="t('Market time')" :figures="marketTime" min-width="11rem" />
+      <FigureBlock :title="t('Market time')" :figures="marketTime" min-width="18rem" />
     </div>
   </div>
 </template>

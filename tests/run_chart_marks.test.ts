@@ -108,17 +108,17 @@ describe('run_chart_marks', () => {
       const pairs = Object.fromEntries(mark!.card.details.map(pair => [pair.label, pair]))
       expect(mark!.card.title).toBe(`${row.position_id} · ${row.direction} ${row.executed_lots}`)
       expect(pairs['Opened']!.value).toContain(String(row.executed_price))
-      expect(pairs['Still open']!.value).toBe(String(open.lots))
+      expect(pairs['Lots']!.value).toBe(String(open.lots))
       expect(pairs['Last price']!.value).toBe(String(open.last_price))
-      expect(pairs['Unrealized']!.title).toBe('A mark at the last price, not a result')
-      expect(pairs['Unrealized']!.value).toContain(unit.currency)
+      expect(pairs['Unrealized P&L']!.title).toBe('A mark at the last price, not a result')
+      expect(pairs['Unrealized P&L']!.value).toContain(unit.currency)
     })
 
     it('says nothing of the end for a closed position, and takes its stops from its trade rows', () => {
       const closed = trade({ ...long, stop_loss: 0.86, take_profit: 0.89 })
       const [mark] = openingMarks([longOpening], [], [closed], 'EUR', BARS, null)
       const labels = mark!.card.details.map(pair => pair.label)
-      expect(labels).not.toContain('Still open')
+      expect(labels).not.toContain('Lots')
       expect(labels).toEqual(expect.arrayContaining(['Opened', 'Stop loss', 'Take profit']))
     })
 
@@ -154,7 +154,7 @@ describe('run_chart_marks', () => {
         last_price: 0.88, unrealized_pnl: 0, valued: false, stop_loss: null, take_profit: null,
       }
       const [mark] = openingMarks([longOpening], [open], [], 'EUR', BARS, null)
-      expect(mark!.card.details.find(pair => pair.label === 'Unrealized')).toMatchObject({ value: 'n/a' })
+      expect(mark!.card.details.find(pair => pair.label === 'Unrealized P&L')).toMatchObject({ value: 'n/a' })
     })
   })
 

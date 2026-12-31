@@ -378,9 +378,9 @@ describe('DeploymentHeader', () => {
 
   it('says nothing about an idle stretch that does not exist', () => {
     const wrapper = mount(DeploymentHeader, { props: { row: { ...BASE_ROW, longest_gap_hours: null } } })
-    expect(wrapper.text()).not.toContain('longest idle')
+    expect(wrapper.text()).not.toContain('longest gap')
     expect(mount(DeploymentHeader, { props: { row: { ...BASE_ROW, longest_gap_hours: 4.5 } } }).text())
-      .toContain('longest idle 4.5 h')
+      .toContain('longest gap 4.5 h')
   })
 
   /**

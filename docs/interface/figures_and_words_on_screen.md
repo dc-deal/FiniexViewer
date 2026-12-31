@@ -169,15 +169,18 @@ Net P&L          -50.60 USD
   entry does not compile.
 - **The field is asked first, the term second.** `vocabulary_store` reads `/fields` and `/docs/terms` once per
   page. Where neither explains the word there is no card, never a sentence of ours in its place. The catalogue
-  grows without a contract raise: most figures of the run summary get their sentence with testingide#682, and
-  their cards then appear by themselves.
+  grows without a contract raise, and a word it comes to describe gets its card by itself.
 - **A renamed field or term is named, not lost quietly.** The suite holds the register against the captured
   answers, and `scripts/check_terms.py` against the running server, which also finds a rename that raised no
   contract. Until it is followed the word has no card, or its glossary term's.
 - **Our caveat stands beneath theirs** — a figure's `title`, a column's `hint` — and alone where they have none.
 - **One stop of the Tab key per block.** The arrow keys move between its figures, and Enter is *More*. A list's
   headings are hidden from a screen reader, so theirs are for the pointer alone.
-- **`max_equity` has no card on purpose:** it means one thing on the run summary and another on a booking period.
+- **Written out where there is room:** a card and a figure block show their label as it is written; only a column
+  head shortens it (`PF`, `Trades`), and its card gives the whole word. `SHORT_LABELS` in `scripts/check_terms.py`
+  is the list.
+- **`max_equity` is explained as the account's figure alone:** on a booking period it is the highest value inside
+  the period, so no word stands there.
 - **It shows itself only under the pointer or the focus**, as a dotted line beneath the name.
 
 Nothing is stored any more: the key `hints.v1` is gone, read by nothing, and no setting resets it.

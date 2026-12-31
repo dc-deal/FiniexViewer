@@ -58,7 +58,7 @@ function code(row: ActivityRow): string {
 const facets: FacetDefinition<ActivityRow>[] = [
   { id: 'kind', label: 'Kind', valuesOf: row => [row.activity_kind] },
   // a value the row does not state is not offered — an empty option reads as a category
-  { id: 'origin', label: 'Origin', valuesOf: row => row.origin_channel ? [row.origin_channel] : [] },
+  { id: 'origin', label: 'Started via', valuesOf: row => row.origin_channel ? [row.origin_channel] : [] },
   { id: 'code', label: 'Code', valuesOf: row => [code(row)] },
 ]
 
@@ -81,7 +81,7 @@ const columns: ListColumn[] = [
   { label: t('Label'), width: 'minmax(8rem, 30fr)', rank: 1 },
   { label: t('Uptime'), width: 'minmax(0, 8fr)', figure: true, rank: 3 },
   { label: t('Memory'), width: 'minmax(0, 10fr)', figure: true, rank: 1 },
-  { label: t('Origin'), width: 'minmax(0, 8fr)', rank: 4 },
+  { label: t('Started via'), width: 'minmax(0, 8fr)', rank: 4 },
   { label: t('Code'), width: 'minmax(0, 12fr)', rank: 4 },
 ]
 

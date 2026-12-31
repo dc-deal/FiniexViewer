@@ -36,7 +36,7 @@ withDefaults(defineProps<{
   title: '',
   figures: () => [],
   // 15rem, not 13: at 13 a panel ~990 px wide set the executive's pairs two abreast in columns too
-  // narrow for `Initial capital  10,000.00 USD`, and the value broke onto a second line
+  // narrow for `Initial balance  10,000.00 USD`, and the value broke onto a second line
   minWidth: '15rem',
 })
 </script>

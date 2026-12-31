@@ -17,8 +17,8 @@ has — one builder, `runs/booking_period_card.ts` — which holds what a narrow
 the rows stay read-only and can be focused, so the card is not the pointer's alone (`RecordList`,
 a read-only row with a `rowCard`). A period's card says what the period DID and, since contract 35,
 what it CARRIES at its seal — their two kinds of figure: the account's decline so far
-(`account_max_drawdown` with its share, *Deepest drawdown*), which repeats down the column until a
-deeper fall moves it, and where something was still open, how many positions (*Still open*) and
+(`account_max_drawdown` with its share, *Max account drawdown*), which repeats down the column until a
+deeper fall moves it, and where something was still open, how many positions (*Open positions*) and
 their unrealised result (*Unrealized*). Nothing open is nothing said, and a run recorded before
 contract 35 serves the four null on its own route, so its cards say none of it. Since contract 40
 a period says how many ticks it applied (*Ticks*, 0 on a trading day the run heard nothing from,

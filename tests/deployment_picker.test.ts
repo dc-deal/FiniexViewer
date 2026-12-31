@@ -190,7 +190,7 @@ describe('DeploymentPicker', () => {
      */
     it('carries the drawdown caveat beside the drawdown', () => {
       const caveat = cardDetails(mountPicker([deployment()]))
-        .find(row => row.label === 'Max drawdown')
+        .find(row => row.label === 'Max account drawdown')
       expect(caveat?.value).toContain('597.36 USD')
       expect(caveat?.value).toContain('5.97%')
       expect(caveat?.title).toContain('never their sum')

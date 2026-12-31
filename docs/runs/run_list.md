@@ -19,9 +19,9 @@ declarations.
 The row says what the run DID, from the index response itself and without a request per run:
 
 ```
-⌕  Pipeline ▾  Artifacts ▾  Reporting ▾  …  +2 ▾       ✕ clear   12 of 46   Sort: newest ▾
+⌕  Pipeline ▾  Report files ▾  Reporting ▾  …  +2 ▾       ✕ clear   12 of 46   Sort: newest ▾
 
-Started        Pipeline    Set                       Run id            Tick timespan  Outcome    Net P&L      Trades
+Started        Pipeline    Name                      Run                 Market time  Outcome    Net P&L      Trades
 Sep 25, 11:52  simulation  ETHUSD_blocks_robustness  20260925_095227…       464.0 h  ✓ success  −317.36 USD  85 trades
 ```
 
@@ -85,7 +85,7 @@ on purpose: this column is the reader's own zone while the card beside it carrie
 
 **Ranked columns, and a card on every row.** What a narrow list keeps is the
 question the list exists to answer — WHICH run (`Started`, `Set`), whether it worked (`Outcome`) and
-what it earned (`Net P&L`). `Run id` goes first although it is the row's declared key: it renders as
+what it earned (`Net P&L`). `Run` goes first although it is the row's declared key: it renders as
 the timestamp part of the id, which is the same instant `Started` already shows in words, and two
 spellings of one fact are not two facts. Every rung of the ladder gives something up — a rank the
 list does not use makes a breakpoint that changes nothing, which reads as a broken one.

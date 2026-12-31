@@ -299,8 +299,8 @@ test('the run list keeps its card at the narrowest tier', async ({ page }) => {
   const card = page.locator('.hover-card').first()
   await expect(card).toBeVisible()
   // the fields no column carries at any width, let alone this one
-  await expect(card).toContainText('Config file')
-  await expect(card).toContainText('Size')
+  await expect(card).toContainText('Configuration file')
+  await expect(card).toContainText('Size on disk')
 })
 
 /**

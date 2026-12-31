@@ -46,7 +46,7 @@ function costs(row: AggregatedCurrency): Figure[] {
   const money = (value: number) => amount(value, row.currency)
   const figures: Figure[] = [
     {
-      label: t('Spread'),
+      label: t('Spread cost'),
       value: spreadFigure(fold.total_spread_cost, money),
       ...(fold.total_spread_cost === null ? { title: SPREAD_NOT_RECORDED } : {}),
     },
@@ -95,9 +95,9 @@ function account(row: AggregatedCurrency): Figure[] {
   const money = (value: number) => amount(value, row.currency)
   return [
     {
-      label: t('Highest equity'),
+      label: t('Highest equity, any account'),
       value: money(fold.highest_equity),
-      title: t('The highest peak ANY account reached. The max equity in the summary belongs to the account that fell deepest, which is a different account.'),
+      title: t('The highest peak ANY account reached. The highest equity in the summary belongs to the account that fell deepest, which is a different account.'),
     },
     { label: t('Reached by'), value: fold.highest_equity_scenario },
     {
@@ -111,7 +111,7 @@ function account(row: AggregatedCurrency): Figure[] {
       tone: signClass(fold.balance_pnl),
     },
     {
-      label: t('Avg opening'),
+      label: t('Average opening balance'),
       value: money(fold.avg_initial),
       title: t('The average balance an account started with, over the accounts of this currency.'),
     },

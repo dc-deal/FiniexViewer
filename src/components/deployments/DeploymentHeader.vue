@@ -84,7 +84,7 @@ const periodsLabel = computed(() => {
       <template v-if="row">
         <span>{{ utcSpan(row.first_started, row.last_started) }}</span>
         <span v-if="row.longest_gap_hours !== null">
-          {{ t('longest idle') }} <span class="figure">{{ duration(row.longest_gap_hours) }}</span>
+          {{ t('longest gap') }} <span class="figure">{{ duration(row.longest_gap_hours) }}</span>
         </span>
       </template>
     </p>

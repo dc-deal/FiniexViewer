@@ -886,7 +886,7 @@ describe('RunPicker', () => {
       const card = wrapper.findAllComponents(HoverCard).map(hover => (hover.props('details') ?? []) as Figure[])
         .find(details => details.some(figure => figure.value === 'finished_with_errors'))!
       const values = Object.fromEntries(card.map(figure => [figure.label, figure.value]))
-      expect(values['Outcome']).toBe('finished_with_errors')
+      expect(values['Run outcome']).toBe('finished_with_errors')
       expect(values['Units']).toBe('5 of 6 succeeded · 1 failed')
     })
   })
@@ -946,10 +946,10 @@ describe('RunPicker', () => {
         git_commit: '7faec171',
         size_bytes: 23878038,
       })]))
-      expect(rows['Config file']).toBe('ETHUSD_blocks.json')
-      expect(rows['Config id']).toBe(`${'c'.repeat(12)}…`)
-      expect(rows['Version']).toBe('1.4.0 · 7faec171')
-      expect(rows['Size']).toBe('23.9 MB')
+      expect(rows['Configuration file']).toBe('ETHUSD_blocks.json')
+      expect(rows['Configuration id']).toBe(`${'c'.repeat(12)}…`)
+      expect(rows['App version']).toBe('1.4.0 · 7faec171')
+      expect(rows['Size on disk']).toBe('23.9 MB')
     })
 
     /**
@@ -972,7 +972,7 @@ describe('RunPicker', () => {
       const rows = cardDetails(mountPicker([run({
         artifacts: ['run_summary.json', 'portfolio.json', 'broker.json'],
       })]))
-      const artifacts = rows.find(row => row.label === 'Artifacts')
+      const artifacts = rows.find(row => row.label === 'Report files')
       expect(artifacts?.value).toBe('3 sections')
       expect(artifacts?.title).toContain('portfolio.json')
     })
@@ -980,7 +980,7 @@ describe('RunPicker', () => {
     /** Logs only: the row already marks it, so an empty list gets no line of its own. */
     it('says nothing about artifacts on a run that wrote none', () => {
       const rows = cardRows(mountPicker([run({ artifacts: [], has_reports: false })]))
-      expect(rows['Artifacts']).toBeUndefined()
+      expect(rows['Report files']).toBeUndefined()
     })
 
     /**
@@ -989,9 +989,9 @@ describe('RunPicker', () => {
      * A zero says nothing at all, so it gets nothing.
      */
     it('puts the Tier-2 log count in the card, where it is not zero', () => {
-      expect(cardRows(mountPicker([run({ log_warning_count: 547 })]))['Log warnings']).toBe('547')
-      expect(cardRows(mountPicker([run({ log_warning_count: 0 })]))['Log warnings']).toBeUndefined()
-      expect(cardRows(mountPicker([run({ log_warning_count: null })]))['Log warnings'])
+      expect(cardRows(mountPicker([run({ log_warning_count: 547 })]))['Log warning count']).toBe('547')
+      expect(cardRows(mountPicker([run({ log_warning_count: 0 })]))['Log warning count']).toBeUndefined()
+      expect(cardRows(mountPicker([run({ log_warning_count: null })]))['Log warning count'])
         .toBeUndefined()
     })
 

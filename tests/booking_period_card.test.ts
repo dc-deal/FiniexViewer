@@ -47,7 +47,7 @@ describe('booking_period_card', () => {
 
     /** Stamped at the source since contract 17 — never `final_equity - net_pnl`. */
     it('says an opening it never recorded as n/a', () => {
-      expect(pair(periodCard({ ...PERIOD, opening_equity: null }).details, 'Opening')?.value).toBe('n/a')
+      expect(pair(periodCard({ ...PERIOD, opening_equity: null }).details, 'Opening equity')?.value).toBe('n/a')
     })
 
     /** Across a deployment the run is what tells two periods apart, so it leads. */
@@ -57,7 +57,7 @@ describe('booking_period_card', () => {
     })
 
     it('puts the cost split on its fees', () => {
-      expect(pair(periodCard(PERIOD).details, 'Fees')?.title).toContain('besides, not part of this total')
+      expect(pair(periodCard(PERIOD).details, 'Fees of closed trades')?.title).toContain('besides, not part of this total')
     })
 
     /**
@@ -67,19 +67,19 @@ describe('booking_period_card', () => {
     it('says what it carries at its seal: the account decline so far, and what was still open', () => {
       const open = CARRYING.find(period => (period.open_position_count ?? 0) > 0)!
       const details = periodCard(open).details
-      expect(pair(details, 'Deepest drawdown')?.value).toContain('%')
-      expect(pair(details, 'Deepest drawdown')?.title).toContain('up to the period')
-      expect(pair(details, 'Still open')?.value).toBe(String(open.open_position_count))
-      expect(pair(details, 'Unrealized')?.value).toContain(open.currency)
+      expect(pair(details, 'Max account drawdown')?.value).toContain('%')
+      expect(pair(details, 'Max account drawdown')?.title).toContain('up to the period')
+      expect(pair(details, 'Open positions')?.value).toBe(String(open.open_position_count))
+      expect(pair(details, 'Unrealized P&L')?.value).toContain(open.currency)
     })
 
     /** Nothing open is nothing said; the decline it carries stands all the same. */
     it('says nothing of open positions where none was open at the seal', () => {
       const flat = CARRYING.find(period => period.open_position_count === 0)!
       const details = periodCard(flat).details
-      expect(pair(details, 'Deepest drawdown')).toBeDefined()
-      expect(pair(details, 'Still open')).toBeUndefined()
-      expect(pair(details, 'Unrealized')).toBeUndefined()
+      expect(pair(details, 'Max account drawdown')).toBeDefined()
+      expect(pair(details, 'Open positions')).toBeUndefined()
+      expect(pair(details, 'Unrealized P&L')).toBeUndefined()
     })
 
     /**
@@ -91,8 +91,8 @@ describe('booking_period_card', () => {
         ...PERIOD, account_max_drawdown: null, account_max_dd_pct: null, open_position_count: null, unrealized_pnl: null,
       }
       const labels = periodCard(older).details.map(figure => figure.label)
-      expect(labels).not.toContain('Deepest drawdown')
-      expect(labels).not.toContain('Still open')
+      expect(labels).not.toContain('Max account drawdown')
+      expect(labels).not.toContain('Open positions')
     })
   })
 
@@ -109,7 +109,7 @@ describe('booking_period_card', () => {
     it('puts the deepest single period beside the account own decline, each saying which it is', () => {
       const details = unitTotalCard(across).details
       const period = pair(details, 'Deepest period drawdown')!
-      const account = pair(details, 'Deepest drawdown')!
+      const account = pair(details, 'Max account drawdown')!
       expect(period.value).toContain('34.10')
       expect(period.title).toContain('within a single period')
       expect(account.value).toContain('66.50')
@@ -128,7 +128,7 @@ describe('booking_period_card', () => {
   /** One sentence for the table's cell and the card's figure, so the two never word it apart. */
   it('words the cost split with the amounts the caller formats', () => {
     const split = feeSplit({ commission_cost: 1, swap_cost: 2, spread_cost: 3, modelled_spread_cost: null }, value => `<${value}>`)
-    expect(split).toBe('commission <1> · swap <2> — spread <3> besides, not part of this total')
+    expect(split).toBe('commission <1> · swap <2> — spread cost <3> besides, not part of this total')
     expect(feeSplit({ commission_cost: 1, swap_cost: 2, spread_cost: 3, modelled_spread_cost: 4 }, String))
       .toContain('modelled spread 4')
   })

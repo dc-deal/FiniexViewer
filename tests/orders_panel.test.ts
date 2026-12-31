@@ -609,7 +609,7 @@ describe('OrdersPanel', () => {
     it('says what kind of order was asked for, and states an absence as one', () => {
       const labels = mountPanel({ pending: PENDING, history: HISTORY, trades: null })
         .findAll('.order-list .record-head > span').map(node => node.text())
-      expect(labels).toContain('Type')
+      expect(labels).toContain('Order type')
 
       const typed = mountPanel(model([order({ order_type: 'limit' })]))
       expect(typed.find('.order-list .record-row').text()).toContain('limit')

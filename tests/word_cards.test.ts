@@ -84,14 +84,14 @@ describe('the register of words', () => {
     expect(dead).toEqual([])
   })
 
-  /** The densest panel and the newest reader: every figure of it can be asked for, but for one. */
-  it('explains every figure of the executive summary but the one name with two meanings', () => {
+  /** The densest panel and the newest reader: every figure of it can be asked for. */
+  it('explains every figure of the executive summary', () => {
     const row = { ...SUMMARY.currencies[0]!, unit_count: 2, open_position_count: 1, fees_charged: 1, total_fees: 2 }
     const model = { ...SUMMARY, currencies: [row, { ...row, currency: 'EUR', final_equity: 1 }] }
     const { wrapper } = hosted(() => h(ExecutivePanel, { model }), () => CARD)
     const plain = wrapper.findAll('.figure:not(.word-explained) dt').map(entry => entry.text())
     expect(wrapper.findAll('.figure.word-explained').length).toBeGreaterThan(0)
-    expect(new Set(plain)).toEqual(new Set(['Max equity']))
+    expect(plain).toEqual([])
     wrapper.unmount()
   })
 })
@@ -124,6 +124,15 @@ describe('useVocabularyStore', () => {
     expect(vocabulary.explain('net_pnl')).toBeNull()
   })
 
+  /** The trade list heads two columns with a bare abbreviation; its one card has to name them both. */
+  it('says of MAE and of MFE what each of them stands for', async () => {
+    const vocabulary = useVocabularyStore()
+    await vocabulary.load()
+    const { sentence } = vocabulary.explain('excursion')!
+    expect(sentence).toContain('(MAE)')
+    expect(sentence).toContain('(MFE)')
+  })
+
   /** The glossary needs a grant and the catalogue none, so one can be refused on its own. */
   it('keeps the one list where the other is refused', async () => {
     const vocabulary = useVocabularyStore()
@@ -144,7 +153,7 @@ describe('the help card of a word', () => {
 
   const FIGURES: Figure[] = [
     { label: 'Net P&L', value: '-50.60 USD', word: 'net_pnl', title: 'Closed trades only.' },
-    { label: 'Max equity', value: '10 USD' },
+    { label: 'Leverage', value: '30' },
     { label: 'Fees', value: '9.17 USD', word: 'total_fees' },
   ]
 

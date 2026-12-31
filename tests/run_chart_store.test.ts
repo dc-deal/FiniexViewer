@@ -617,7 +617,7 @@ describe('useRunChartStore', () => {
     await flushPromises()
     const open = portfolio.units.find(row => row.name === 'EURGBP_left_open')!.open_positions[0]!
     const mark = chart.marks.find(entry => entry.id === `entry|EURGBP_left_open|${open.position_id}`)!
-    expect(mark.card.details.find(pair => pair.label === 'Still open')!.value).toBe(String(open.lots))
+    expect(mark.card.details.find(pair => pair.label === 'Lots')!.value).toBe(String(open.lots))
     expect(trades.trades.some(trade => trade.scenario_name === 'EURGBP_left_open')).toBe(false)
   })
 

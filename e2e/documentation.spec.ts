@@ -87,15 +87,15 @@ test('a narrow window scrolls a table and never the panel', async ({ page }) => 
 /** The pointer has to cross from the figure into the card, which only a real one can show. */
 test('a figure says what it means, and More opens the document at its heading', async ({ page }) => {
   await openWith(page, '/', { run: FIXTURE_RUN })
-  const figure = page.locator('[data-panel="executive"] .figure', { hasText: 'Deepest drawdown' }).first()
+  const figure = page.locator('[data-panel="executive"] .figure', { hasText: 'Max account drawdown' }).first()
   // on the value: a reader unsure about a number points at the number
   await figure.locator('dd').hover()
-  const card = page.locator('[data-word-card="drawdown"]')
+  const card = page.locator('[data-word-card="account_max_drawdown"]')
   await expect(card).toBeVisible()
-  const terms = (fixture('docs_terms.json') as { terms: { term_id: string, heading: string }[] }).terms
+  const { fields } = fixture('fields.json') as { fields: { field_key: string, heading: string }[] }
   await card.locator('[data-action="word-more"]').hover()
   await card.locator('[data-action="word-more"]').click()
   const panel = page.locator('.documentation-view')
-  await expect(panel.locator('.doc-landed')).toHaveText(terms.find(term => term.term_id === 'drawdown')!.heading)
+  await expect(panel.locator('.doc-landed')).toHaveText(fields.find(row => row.field_key === 'account_max_drawdown')!.heading)
   await expect(card).toHaveCount(0)
 })

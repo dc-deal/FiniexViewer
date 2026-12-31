@@ -9,9 +9,8 @@ import type { WordSource } from '@/types/word_types'
  * A field may stand here before their catalogue describes it. Its word has no card until then, and
  * gets one with the server's update.
  *
- * `max_equity` is left out on purpose: on the run summary it is the account's peak, on a booking period
- * the highest value inside that period, and one card would explain one of the two wrongly
- * (testingide#682 settles it).
+ * `max_equity` and `account_max_drawdown` explain the ACCOUNT's figure. On a booking period and its totals
+ * `max_equity` is the highest value inside the period (their `fields` document), so no word stands there.
  */
 const WORDS = {
   // the result of a run, and of whatever part of it is on show
@@ -23,6 +22,9 @@ const WORDS = {
   avg_loss_r: { field: 'avg_loss_r' },
   total_trades: { field: 'total_trades', term: 'trade' },
   max_consecutive_wins: { field: 'max_consecutive_wins' },
+  max_consecutive_losses: { field: 'max_consecutive_losses' },
+  r_trade_count: { field: 'r_trade_count' },
+  unit_count: { field: 'unit_count', term: 'run-unit' },
   avg_trade_duration_s: { field: 'avg_trade_duration_s' },
   gross_profit: { field: 'gross_profit' },
   gross_loss: { field: 'gross_loss' },
@@ -30,12 +32,14 @@ const WORDS = {
   fees_charged: { field: 'fees_charged', term: 'fees-charged' },
   largest_mae: { field: 'largest_mae' },
   largest_mfe: { field: 'largest_mfe' },
+  excursion: { term: 'excursion' },
 
   // the account
-  account: { term: 'account' },
   total_initial_balance: { field: 'total_initial_balance' },
   drawdown: { term: 'drawdown' },
+  account_max_drawdown: { field: 'account_max_drawdown', term: 'drawdown' },
   max_drawdown: { field: 'max_drawdown', term: 'drawdown' },
+  max_equity: { field: 'max_equity' },
   drawdown_period: { term: 'drawdown-period' },
   final_equity: { field: 'final_equity' },
   total_final_equity: { field: 'total_final_equity', term: 'total-final-equity' },

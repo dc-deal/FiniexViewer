@@ -208,17 +208,18 @@ const columns: ListColumn[] = [
      * field study `20261007_234345_ea606e02`, 66 limit, 17 market and 3 stop, where a simulation
      * reads `market` on all 102 rows of the capture.
      */
-    label: t('Type'),
+    label: t('Order type'),
     word: 'order_type',
     hint: t('What kind of order was asked for: market, limit, stop or stop limit. A simulation places market orders throughout, so this column has something to say on an AutoTrader run.'),
-    width: 'minmax(0, 7fr)',
+    // a floor its heading fits in: at 807 px the plain share cut it to `Order ty…`
+    width: 'minmax(5.75rem, 7fr)',
     rank: 3,
   },
   { label: t('Status'), width: 'minmax(0, 9fr)', rank: 1 },
   { label: t('Direction'), word: 'direction', width: 'minmax(0, 8fr)', rank: 4 },
   { label: t('Lots'), word: 'lots', width: 'minmax(0, 8fr)', figure: true, rank: 2 },
   { label: t('Price'), width: 'minmax(0, 10fr)', figure: true, rank: 2 },
-  { label: t('Event'), word: 'event_time', width: 'minmax(9rem, 14fr)', rank: 1 },
+  { label: t('When'), word: 'event_time', width: 'minmax(9rem, 14fr)', rank: 1 },
 ]
 
 /**

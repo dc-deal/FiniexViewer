@@ -67,8 +67,8 @@ const columns: ListColumn[] = [
   // scenario trades one symbol many times, so the moment is what tells two rows apart
   { label: t('Opened'), width: 'minmax(0, 19fr)', rank: 1 },
   { label: t('Held'), width: 'minmax(0, 8fr)', figure: true, rank: 3 },
-  { label: t('Worst against'), width: 'minmax(0, 16fr)', figure: true, rank: 4 },
-  { label: t('Best in favour'), width: 'minmax(0, 16fr)', figure: true, rank: 4 },
+  { label: t('MAE'), word: 'excursion', width: 'minmax(0, 16fr)', figure: true, rank: 4 },
+  { label: t('MFE'), word: 'excursion', width: 'minmax(0, 16fr)', figure: true, rank: 4 },
   /*
    * LAST, where it was sixth, and the move is structural rather than cosmetic.
    *
@@ -241,7 +241,7 @@ function costParts(name: string): string[] {
     parts.push(`${t('fees')} ${amount(total.total_fees, total.currency)}`)
   }
   if (total.total_spread_cost !== null && total.total_spread_cost !== 0) {
-    parts.push(`${t('spread')} ${amount(total.total_spread_cost, total.currency)}`)
+    parts.push(`${t('spread cost')} ${amount(total.total_spread_cost, total.currency)}`)
   }
   if (total.total_modelled_spread_cost !== 0) {
     parts.push(`${t('modelled spread')} ${amount(total.total_modelled_spread_cost, total.currency)}`)
@@ -261,11 +261,11 @@ function groupCard(group: ListGroup<TradeRow>): FigureCard | null {
   return {
     title: `${group.key} · ${total.currency}`,
     details: [
-      { label: t('Gross'), value: money(total.gross_pnl), tone: signClass(total.gross_pnl) },
+      { label: t('Gross P&L'), value: money(total.gross_pnl), tone: signClass(total.gross_pnl) },
       { label: t('Net P&L'), value: money(total.net_pnl), tone: signClass(total.net_pnl) },
-      { label: t('Fees'), value: `${money(total.total_fees)} · ${t('swap')} ${total.total_swap.toFixed(2)}` },
+      { label: t('Fees of closed trades'), value: `${money(total.total_fees)} · ${t('swap')} ${total.total_swap.toFixed(2)}` },
       {
-        label: t('Spread'),
+        label: t('Spread cost'),
         value: spreadFigure(total.total_spread_cost, money),
         ...(total.total_spread_cost === null ? { title: SPREAD_NOT_RECORDED } : {}),
       },

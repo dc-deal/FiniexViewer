@@ -16,7 +16,7 @@ instant: `measured_at` first, the list and every row's memory right after it. Th
 [☰ Activities]
  💡 What runs on the machine right now, read every few seconds while this panel is on show …
  Measured 19:56:00
- ⌕  Kind ▾  Origin ▾  Code ▾                                   4 of 4 · Sort: newest ▾
+ ⌕  Kind ▾  Started via ▾  Code ▾                              4 of 4 · Sort: newest ▾
  Started          Kind                Label                           Uptime    Memory
  19. Okt., 19:55  autotrader_session  mock_session_test                17 s     454.4 MB
  19. Okt., 18:41  sweep               my_sweep                         39 min   7.62 GB
@@ -66,12 +66,12 @@ The app's own building blocks, the way the deployment and run lists are built: a
   backtest opens too: it stands in the run index while it runs (measured 2026-10-19 on a sweep the
   operator started — its running combination listed, its outcome null).
 
-- **Columns**, ranked for a narrow panel: Started, Kind and Label, Uptime, Memory, Origin, Code. Every
+- **Columns**, ranked for a narrow panel: Started, Kind and Label, Uptime, Memory, Started via, Code. Every
   cell stays on one line and cuts itself off at its track with the whole value on hover — uncut,
   `autotrader_session` ran on into the label beside it, and in a German locale `19. Okt., 23:43` and
   `in its parent` broke onto a second line, so every row stood two lines tall. *Started* has a
   floor its date fits in.
-- **Facets**: Kind, Origin (`origin_channel`), Code (`working_tree`, `.` shown as *same as the
+- **Facets**: Kind, Started via (`origin_channel`), Code (`working_tree`, `.` shown as *same as the
   server*). The search reads the label, the run id and the command line. Sorted newest, by memory
   (unreadable last) or by uptime.
 - **The card** holds every field of the row: state, start (UTC), uptime, memory and processes, run

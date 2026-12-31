@@ -112,7 +112,7 @@ describe('sweep_rows', () => {
     const card = sweepCard({ ...SWEEP, features_beyond_venue: 'stop_loss' }, DETAIL)
     expect(card.title).toBe(SWEEP.sweep_id)
     const pairs = Object.fromEntries(card.details.map(pair => [pair.label, pair]))
-    expect(pairs['Set']!.value).toBe(SWEEP.base_config)
+    expect(pairs['Scenario set']!.value).toBe(SWEEP.base_config)
     expect(pairs['Ranked by']!.value).toContain(`${DETAIL.objective}, `)
     expect(pairs['beyond the venue']).toMatchObject({ tone: 'warning' })
     expect(pairs['beyond the venue']!.value).toMatch(/do not predict a session there$/)
@@ -120,7 +120,7 @@ describe('sweep_rows', () => {
     expect(new Set(card.details.map(pair => pair.label)).size).toBe(card.details.length)
     // a ranking not read yet: what the sweep's own row holds stands, and nothing it does not state
     const closed = sweepCard(SWEEP, undefined).details.map(pair => pair.label)
-    expect(closed).toContain('Set')
+    expect(closed).toContain('Scenario set')
     expect(closed).not.toContain('beyond the venue')
   })
 
@@ -223,7 +223,7 @@ describe('sweep_rows', () => {
   /** Contract 46: a logic on own levels has no R, so beside a ranking by `net_pnl` its expectancy reads as absent. */
   it('reads an expectancy of null as absent in the card', () => {
     const [row] = combinations({ combinations: [combination({ expectancy: null, r_trade_count: 0 })] })
-    expect(combinationCard(row!).details.find(pair => pair.label === 'Expectancy')?.value).toBe('n/a')
+    expect(combinationCard(row!).details.find(pair => pair.label === 'Expectancy (R)')?.value).toBe('n/a')
   })
 
   /**
@@ -238,7 +238,7 @@ describe('sweep_rows', () => {
       })],
     })
     const card = Object.fromEntries(combinationCard(row!).details.map(pair => [pair.label, pair.value]))
-    for (const label of ['Net P&L', 'Trades', 'Win rate', 'Fees', 'R trades', 'Expectancy']) expect(card[label]).toBe('—')
+    for (const label of ['Net P&L', 'Closed trades', 'Win rate', 'Fees of closed trades', 'Trades with an R', 'Expectancy (R)']) expect(card[label]).toBe('—')
   })
 
   /** Two rows of one run are one combination, wherever a notice counts combinations. */
@@ -317,7 +317,7 @@ describe('sweep_rows', () => {
   it('names the drawdown of a combination as the other cards name it', () => {
     const [row] = combinations({})
     const labels = combinationCard(row!).details.map(pair => pair.label)
-    expect(labels).toContain('Deepest drawdown')
+    expect(labels).toContain('Max account drawdown')
     expect(labels).not.toContain('Max drawdown')
   })
 
