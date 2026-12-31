@@ -61,6 +61,15 @@ describe('ReportSection', () => {
     expect(mountSection('trade-history').find('.notice.absent').text()).toBe('This run carries no such section')
   })
 
+  /** Their `run-kinds`: scenarios belong to a backtest, so an empty list there is no fault to look for. */
+  it('says that a session has no scenarios, and leaves a backtest its general sentence', () => {
+    chooseRun({ group: 'autotrader' })
+    expect(mountSection('scenario-roster').find('.notice.absent').text())
+      .toBe('Only a backtest has scenarios. This run is an AutoTrader session: one bot, one unit.')
+    chooseRun({ group: 'simulation' })
+    expect(mountSection('scenario-roster').find('.notice.absent').text()).toBe('This run carries no such section')
+  })
+
   /**
    * A run that wrote no report yet does not LACK the section: a session still running writes it
    * when it ends. Said the way the bundle says it, and from the session's own recording verdict.

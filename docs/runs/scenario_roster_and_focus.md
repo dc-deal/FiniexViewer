@@ -29,7 +29,7 @@ backend 2026-09-25): it is built from the batch ITSELF rather than from results,
 produced nothing is still a row, marked failed. Every other per-unit response is shorter
 because each answers a different question — **declared · attempted · produced · counted**.
 
-It is **backtests only by construction** — an AutoTrader session has no scenario grid, a session IS one unit —
+It is **backtests only by construction** (opened as a panel on a session it says so, `neverHas` in the registry) — an AutoTrader session has no scenario grid, a session IS one unit —
 so the route answers `404 artifact_not_produced` there and `PanelColumn` drops the panel, which is
 the same absent-source rule every other section uses.
 

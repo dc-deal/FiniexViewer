@@ -62,7 +62,7 @@ const emptyReason = computed<string | null>(() => {
   if (failures.value.length || unreadables.value.length) return null
   // a run that wrote no report yet does not LACK the section: it has not got to it, or never will
   if (!selectedRun.value.has_reports && descriptor.source !== 'latestState') return noReportReason(selectedRun.value)
-  return sections.absenceOf(descriptor.source)?.detail || t('This run carries no such section')
+  return descriptor.neverHas?.(selectedRun.value) || sections.absenceOf(descriptor.source)?.detail || t('This run carries no such section')
 })
 
 /**

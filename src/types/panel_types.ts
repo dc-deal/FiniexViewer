@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import type { LinkKey } from '@/types/context_types'
 import type { IconName } from '@/types/icon_types'
+import type { RunInfo } from '@/types/api/report_types'
 
 /**
  * How a panel relates to the others — declared as data, so its tab's card can say it in words and
@@ -57,6 +58,11 @@ export interface PanelDescriptor {
   /** What the section follows and chooses, the same in the bundle and as a panel of its own. */
   follows: LinkKey[]
   chooses: LinkKey[]
+  /**
+   * Why a run of this kind can never have the section, where their documents say so — in place of the
+   * general sentence, which leaves the reader looking for a mistake. Null for a run that may have it.
+   */
+  neverHas?: (run: RunInfo) => string | null
 }
 
 /**

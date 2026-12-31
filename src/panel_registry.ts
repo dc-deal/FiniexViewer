@@ -13,6 +13,7 @@ import SignalSourcesPanel from '@/components/runs/SignalSourcesPanel.vue'
 import DrawdownPeriodsPanel from '@/components/runs/DrawdownPeriodsPanel.vue'
 import LatestStatePanel from '@/components/runs/LatestStatePanel.vue'
 import VenueAccountPanel from '@/components/runs/VenueAccountPanel.vue'
+import { t } from '@/translate'
 import type { PanelDescriptor } from '@/types/panel_types'
 
 /**
@@ -125,6 +126,10 @@ const PANELS: PanelDescriptor[] = [
     // it; the run's window narrows its rows, and the bar above them chooses the window (viewer#64)
     follows: ['run', 'window'],
     chooses: ['units', 'window'],
+    // their `run-kinds`: a session is one start of a bot's profile, with one unit
+    neverHas: run => run.group === 'autotrader'
+      ? t('Only a backtest has scenarios. This run is an AutoTrader session: one bot, one unit.')
+      : null,
   },
   {
     // The bookkeeping stretches the run was divided into, and the completeness check over them.
