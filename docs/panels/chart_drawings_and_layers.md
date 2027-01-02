@@ -214,8 +214,9 @@ unit's order-event stream, asked through the route's own narrowing (`order-event
 - **Not drawn:** a market order (no price to rest at), a `denied` one (never sent), one the venue
   never took. An order within one bar is a short stroke at that bar.
 - **Its words** where it begins, as served — `order_type · action direction` — in the quiet ink, the
-  dotted form telling it from a level's dashes. A word that would cover one already painted is left
-  out; the stroke stays, and its card names it: the limit or trigger, the lots, when it was accepted,
+  dotted form telling it from a level's dashes. They stand above the stroke, and below it where another word
+  or another order's stroke takes that room. With room for neither they are left out; the stroke stays, and its
+  card names it: the limit or trigger, the lots, when it was accepted,
   moved and ended, the end reason, the initiator and the position.
 - **Measured 2026-11-15:** one unit of a backtest of 129 trades answered 57 KB in 0.34 s, the whole run
   404 KB. The backtests in the archive trade at the market; the field study placed limit orders.

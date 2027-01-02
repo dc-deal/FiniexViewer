@@ -4,6 +4,7 @@ import type {
 } from 'lightweight-charts'
 import {
   MARK_TEXT_PX, hitDrawing, laneBox, placeLayer, type BarRange, type ChartScale, type LaneBox, type PlacedLayer,
+  type PlacedSegment,
 } from '@/components/chart_geometry'
 import type { ChartDrawing, ChartLayer, DrawingRole } from '@/types/chart_drawing_types'
 
@@ -28,8 +29,8 @@ const DEFAULT_SPACING = 6
 const SPAN_FILL = 0.35
 /** How strong a drawdown period is filled over the candles: barely, so they read through it. */
 const BAND_FILL = 0.1
-/** How far apart two words stand, top to bottom, before one covers the other — the text's own size. */
-const WORD_HEIGHT_PX = MARK_TEXT_PX + 1
+/** How far a segment's word stands off its own stroke. */
+const WORD_GAP_PX = 2
 
 /**
  * The chart's own drawings, painted by ONE series primitive (viewer#41, decided 2026-10-19). One
@@ -321,9 +322,8 @@ export function paintLayer(
       context.fillText(placed.mark.text, placed.x + placed.size / 2 + 2, placed.y)
     }
   }
-  // the words already painted: a word that would cover one is left out — orders placed close together
-  // stand on top of each other, and the stroke stays, its card naming it
-  const words: { x1: number, x2: number, y: number }[] = []
+  // the words already painted — orders placed close together stand on top of each other
+  const words: WordBox[] = []
   for (const placed of layer.segments) {
     const colour = colours.roles[placed.segment.role]
     context.strokeStyle = colour
@@ -335,13 +335,18 @@ export function paintLayer(
     context.stroke()
     context.setLineDash([])
     if (!placed.segment.label) continue
-    const word = { x1: placed.x1 + 2, x2: placed.x1 + 2 + context.measureText(placed.segment.label).width, y: placed.y - 2 }
-    if (words.some(other => word.x1 < other.x2 && other.x1 < word.x2 && Math.abs(word.y - other.y) < WORD_HEIGHT_PX)) continue
+    const x1 = placed.x1 + 2
+    const x2 = x1 + context.measureText(placed.segment.label).width
+    // above its stroke, else below it; with room for neither the stroke stays alone, its card naming it
+    const word = [placed.y - WORD_GAP_PX, placed.y + WORD_GAP_PX + MARK_TEXT_PX]
+      .map(bottom => ({ x1, x2, top: bottom - MARK_TEXT_PX, bottom }))
+      .find(box => isFree(box, words, layer.segments, placed))
+    if (!word) continue
     words.push(word)
     context.fillStyle = colour
     context.textAlign = 'left'
     context.textBaseline = 'bottom'
-    context.fillText(placed.segment.label, word.x1, word.y)
+    context.fillText(placed.segment.label, word.x1, word.bottom)
   }
   for (const placed of layer.lines) {
     context.strokeStyle = colours.roles[placed.line.role]
@@ -358,6 +363,20 @@ export function paintLayer(
     if (placed.textY !== null && !placed.mark.textHidden) context.fillText(placed.mark.text, placed.x, placed.textY)
   }
   context.restore()
+}
+
+/** The room a segment's word takes. */
+interface WordBox {
+  x1: number
+  x2: number
+  top: number
+  bottom: number
+}
+
+/** Whether a word covers no word already painted, and no stroke but its `own` runs through it. */
+function isFree(box: WordBox, words: WordBox[], strokes: PlacedSegment[], own: PlacedSegment): boolean {
+  return !words.some(other => box.x1 < other.x2 && other.x1 < box.x2 && box.top < other.bottom && other.top < box.bottom)
+    && !strokes.some(stroke => stroke !== own && stroke.y >= box.top && stroke.y <= box.bottom && box.x1 < stroke.x2 && stroke.x1 < box.x2)
 }
 
 /** A cross for an order refused, a ring for one that ran out — strokes, so they read apart from a trade's filled marks. */

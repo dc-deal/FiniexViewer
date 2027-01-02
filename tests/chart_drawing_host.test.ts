@@ -197,19 +197,32 @@ describe('ChartDrawingHost', () => {
     expect(calls.filter(call => call.startsWith('fillText('))).toEqual([expect.stringMatching(/^fillText\(limit · open long,/)])
   })
 
-  /** Orders placed close together: a word that would cover one already painted is left out, its stroke kept. */
-  it('leaves out a word that would cover one already painted, and paints every stroke', () => {
+  /**
+   * Orders placed close together: a word goes below its stroke where another word or another order's
+   * stroke takes the room above it, and is left out where there is room for neither.
+   */
+  it('moves a word below its stroke where the room above is taken, and paints every stroke', () => {
     const order = (id: string, price: number) => ({
       kind: 'segment' as const, id, from: 1, to: 1, price, label: 'limit · open long', role: 'order' as const,
       stroke: 'dotted' as const, focused: false, card: { title: 'Resting order', details: [] },
     })
-    // two a price unit apart, one pixel here; the third far below
-    const placed = placeLayer({ id: 'resting-orders', drawings: [order('a', 250), order('b', 251), order('c', 230)] }, BARS,
-      { x: time => time * 10, y: price => 500 - price, spacing: 80, width: 800 })
-    const { context, calls } = recordingContext()
-    paintLayer(context, placed, COLOURS, '10px Probe Sans', 400)
-    expect(calls.filter(call => call.startsWith('stroke('))).toHaveLength(3)
-    expect(calls.filter(call => call.startsWith('fillText('))).toHaveLength(2)
+    const paint = (...prices: number[]) => {
+      const placed = placeLayer({ id: 'resting-orders', drawings: prices.map((price, index) => order(`${index}`, price)) }, BARS,
+        { x: time => time * 10, y: price => 500 - price, spacing: 80, width: 800 })
+      const { context, calls } = recordingContext()
+      paintLayer(context, placed, COLOURS, '10px Probe Sans', 400)
+      expect(calls.filter(call => call.startsWith('stroke('))).toHaveLength(prices.length)
+      // the bottom of each word, against strokes at 500 − price
+      return calls.filter(call => call.startsWith('fillText(')).map(call => Number(call.slice(0, -1).split(',').pop()))
+    }
+    // far apart: each above its own stroke
+    expect(paint(250, 200)).toEqual([248, 298])
+    // the first order's stroke, at 250, would run through the second's word: that one goes below
+    const [above, below] = paint(250, 240)
+    expect(above).toBe(248)
+    expect(below).toBeGreaterThan(260)
+    // three on one price: one above, one below, and no room for the last
+    expect(paint(250, 250, 250)).toHaveLength(2)
   })
 
   /**
