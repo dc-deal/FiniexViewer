@@ -252,13 +252,24 @@ export function utcAfter(anchor: string | null, iso: string | null): string {
   return sameDay ? `${end['hour']}:${end['minute']}:${end['second']}Z` : utcInstant(iso)
 }
 
+const DAY_MS = 86_400_000
+
+/**
+ * From what age a stamp carries its year: half a year, as `ls -l` has it. Measured by age and not
+ * by the calendar year, or every stamp of December would grow by its year on 1 January.
+ */
+const YEAR_SHOWN_AFTER_MS = 182 * DAY_MS
+
+/** A stamp ahead of this clock by more than a day is no skew between two machines: it says its year. */
+const CLOCK_SKEW_MS = DAY_MS
+
 /**
  * When something started, in the reader's own zone — a run in the run list and in the run line, a
  * deployment's first and last session. The id encodes the same instant, but nobody reads
  * `20260925_095227` as a date at a glance.
  *
  * A label says only what its neighbours do not, which is the same rule the time axis follows: the
- * year is dropped inside the current one and kept outside it, and the seconds are gone — two runs
+ * year stands once day and month no longer settle it, and the seconds are gone — two runs
  * of the same minute are told apart by the id, not by this. `Sep 29, 2026, 12:27 PM` was 22
  * characters and needed 13rem of a 28rem panel, which is what made the narrowest tier overflow by
  * 24 px. `Sep 29, 12:27` is 13.
@@ -273,9 +284,10 @@ export function startedAt(iso: string): string {
   if (!iso) return ''
   const at = new Date(iso)
   if (Number.isNaN(at.getTime())) return ''
-  const sameYear = at.getFullYear() === new Date().getFullYear()
+  const age = Date.now() - at.getTime()
+  const yearIsPlain = age <= YEAR_SHOWN_AFTER_MS && age >= -CLOCK_SKEW_MS
   return new Intl.DateTimeFormat(undefined, {
-    ...(sameYear ? {} : { year: 'numeric' }),
+    ...(yearIsPlain ? {} : { year: 'numeric' }),
     month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(at)
 }

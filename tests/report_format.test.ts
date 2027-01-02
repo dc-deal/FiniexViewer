@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import {
   bookedAmount, bytes, drawdownFigure, largerFirst, modelledSpreadFigures, numberOrNa, orDash, percentFigure, percentOrNa, polarity,
-  priceAt, priceDistance, rValue, shortHash, signClass, sortInstant, spreadFigure, utcAfter, utcInstant, utcSpan,
+  priceAt, priceDistance, rValue, shortHash, signClass, sortInstant, spreadFigure, startedAt, utcAfter, utcInstant, utcSpan,
 } from '@/components/runs/report_format'
 
 /**
@@ -251,5 +251,36 @@ describe('report_format', () => {
       expect(drawdownFigure(null, null, 'USD')).toBe('—')
       expect(drawdownFigure(null, null, null)).toBe('—')
     })
+  })
+})
+
+/** The year by AGE, not by the calendar: by the calendar, every run of December grew by it on 1 January. */
+describe('startedAt', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T12:00:00Z'))
+  })
+  afterEach(() => { vi.useRealTimers() })
+
+  it.each([
+    ['a run of three days ago, across New Year', '2026-12-30T12:00:00Z'],
+    ['a run of five months ago', '2026-08-02T12:00:00Z'],
+    ['a server clock a few minutes ahead', '2027-01-02T12:05:00Z'],
+  ])('leaves the year out on %s', (_label, stamp) => {
+    expect(startedAt(stamp)).not.toMatch(/[0-9]{4}/)
+    expect(startedAt(stamp)).toMatch(/[0-9]{2}:[0-9]{2}/)
+  })
+
+  it.each([
+    ['older than half a year', '2026-06-20T12:00:00Z', '2026'],
+    ['of the same day a year before', '2026-01-02T12:00:00Z', '2026'],
+    ['well ahead of the clock', '2027-09-25T12:00:00Z', '2027'],
+  ])('says the year on a stamp %s', (_label, stamp, year) => {
+    expect(startedAt(stamp)).toContain(year)
+  })
+
+  it('says nothing for a stamp that is not a date', () => {
+    expect(startedAt('')).toBe('')
+    expect(startedAt('not-a-date')).toBe('')
   })
 })

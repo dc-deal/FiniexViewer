@@ -76,9 +76,10 @@ file's name — a deliberate linkage, confirmed by the backend. But it answers *
 name lives today*: one moved, deleted or shadowed after the run gives a different answer than the
 run had, and no per-run origin is served. The label therefore describes the file, never the run.
 
-**The stamp says only what its neighbours do not**, the same rule the time axis follows: the year is
-dropped inside the current year and kept outside it, and the seconds are gone — two runs of the same
-minute are told apart by the id. `Sep 29, 2026, 12:27 PM` was 22 characters and needed 13 rem of a
+**The stamp says only what its neighbours do not**, the same rule the time axis follows: the year
+stands only on a stamp older than half a year, and the seconds are gone — two runs of the same
+minute are told apart by the id. The age decides and not the calendar year, so a run of December
+reads the same in January. `Sep 29, 2026, 12:27 PM` was 22 characters and needed 13 rem of a
 28 rem panel, which is what made the narrowest rank tier overflow by 24 px. The month stays a WORD
 on purpose: this column is the reader's own zone while the card beside it carries UTC, and a numeric
 `2026-09-29 12:27` reads like the canonical clock that it is not.

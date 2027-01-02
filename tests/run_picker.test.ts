@@ -141,17 +141,18 @@ describe('RunPicker', () => {
   })
 
   /**
-   * A label says only what its neighbours do not — the same rule the time axis follows. Inside the
-   * current year the year is silent; outside it, it is the thing that distinguishes the row and it
-   * comes back.
+   * A label says only what its neighbours do not — the same rule the time axis follows. On a recent
+   * run the year is silent; on an old one it is the thing that distinguishes the row, and it stands.
+   * Where the line is drawn is tested with the formatter.
    */
-  it('drops the year inside the current one and keeps it outside', () => {
-    const now = new Date().getFullYear()
-    const thisYear = mountPicker([run({ start_time: `${now}-09-25T09:52:27+00:00` })])
-    expect(thisYear.find('.run-when').text()).not.toContain(String(now))
+  it('drops the year on a recent run and keeps it on an old one', () => {
+    const yesterday = new Date(Date.now() - 86_400_000)
+    const recent = mountPicker([run({ start_time: yesterday.toISOString() })])
+    expect(recent.find('.run-when').text()).not.toMatch(/[0-9]{4}/)
 
-    const older = mountPicker([run({ start_time: `${now - 3}-09-25T09:52:27+00:00` })])
-    expect(older.find('.run-when').text()).toContain(String(now - 3))
+    const old = new Date().getFullYear() - 3
+    const older = mountPicker([run({ start_time: `${old}-09-25T09:52:27+00:00` })])
+    expect(older.find('.run-when').text()).toContain(String(old))
   })
 
   // an absent or damaged stamp must read as "no date", never as the string Invalid Date
