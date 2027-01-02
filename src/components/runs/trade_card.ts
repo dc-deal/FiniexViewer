@@ -173,14 +173,13 @@ export function tradeDetails(trade: TradeRow, tick: number | null = null): Figur
  */
 function stillOpen(entry: OpenPosition, currency: string, tick: number | null): Figure[] {
   return [
-    { label: t('Lots'), value: String(entry.lots), title: t('What was still open at the end') },
+    { label: t('Lots'), value: String(entry.lots) },
     { label: t('Last price'), value: priceAt(entry.last_price, tick) },
     entry.valued
       ? {
           label: t('Unrealized P&L'),
           value: amount(entry.unrealized_pnl, currency),
           tone: signClass(entry.unrealized_pnl),
-          title: t('A mark at the last price, not a result'),
         }
       : { label: t('Unrealized P&L'), value: t('n/a'), title: t('The position could not be marked') },
   ]

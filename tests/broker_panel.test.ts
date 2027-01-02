@@ -129,14 +129,13 @@ describe('BrokerPanel', () => {
     expect(served.find(figure => figure.label === 'Scenarios')?.value).toBe('7')
   })
 
-  /** The hash digests less than the block shows: two equal hashes do not mean equal leverage. */
-  it('says one hover away what the config hash digests, and what it leaves out', () => {
+  /** What it is made of is explained in their `broker` document. */
+  it('shows the config hash, and explains nothing of it', () => {
     const figures = mountPanel(report([MARGIN])).findAllComponents(FigureBlock)[0]
       ?.props('figures') ?? []
     const hash = figures.find(figure => figure.label === 'Config hash')
     expect(hash?.value).toBe('d42aab69')
-    expect(hash?.title).toContain('fee structure')
-    expect(hash?.title).toContain('Leverage')
+    expect(hash?.title).toBeUndefined()
   })
 
   describe('the sentence that is the point of the panel', () => {

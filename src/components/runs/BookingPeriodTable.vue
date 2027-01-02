@@ -186,13 +186,9 @@ const columns = computed<ListColumn[]>(() => [
   { label: t('Unit'), word: 'run_unit', width: 'minmax(7rem, 16fr)', rank: 1 },
   ...(props.showRun ? [{ label: t('Run'), word: 'run_id', width: 'minmax(0, 16fr)', rank: 4 } as ListColumn] : []),
   {
-    /*
-     * Not renamed, explained. Under the `Period` group heading this reads as the period's number,
-     * which is right — what their documentation warns against is reading it as a position in the
-     * list, and that warning belongs in a hint rather than in a heading nobody has room for.
-     */
+    // a per-bot counter that continues across restarts, never a position in this list (their
+    // booking-periods document); it has no row in their catalogue yet, so the head has no card
     label: t('No'),
-    hint: t('A per-bot counter that continues across restarts — not a position in this list.'),
     width: 'minmax(2.5rem, 3fr)',
     figure: true,
     rank: 4,

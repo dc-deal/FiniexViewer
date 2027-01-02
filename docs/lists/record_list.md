@@ -128,8 +128,7 @@ single element and that element is the row button, which the list owns. Wrapping
 unconditionally would mount a tooltip context per row — five hundred on a long trade list, for
 lists that offer no card — so a row without a card is a bare button.
 
-**A figure's caveat rides on its pair in the card too**, as a `title` on the label and the value —
-the same place a `FigureBlock` puts it. The card stays open under the pointer, so the pair can be
-hovered. Until 2026-10-15 the card dropped it: every caveat handed to a card — the deployment's
-drawdown, a unit's fees charged, a spread not recorded, the run's full config id — was in the
-caller's figures and nowhere on screen.
+**What a figure holds beyond its value rides on its pair in the card too**, as a `title` on the label and
+the value — the same place a `FigureBlock` puts it. The card stays open under the pointer, so the pair can
+be hovered. It is data or a reason for an absence — the run's full config id, how a fee splits, a spread
+not recorded — and never an explanation of the figure.

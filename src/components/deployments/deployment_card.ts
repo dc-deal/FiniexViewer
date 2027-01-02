@@ -40,12 +40,10 @@ export function deploymentCard(row: DeploymentRow): FigureCard {
       label: t('Net P&L'),
       value: bookedAmount(row.net_pnl, row.currency),
       tone: signClass(row.net_pnl),
-      title: t('A sum over the sessions. The drawdown beside it is NOT — see its own caveat.'),
     },
     {
       label: t('Max account drawdown'),
       value: drawdownFigure(row.max_drawdown, row.max_drawdown_pct, row.currency),
-      title: t('The deepest of the sessions, never their sum: each carries the running decline against the peak the deployment had reached, so adding them counts one decline once per session it spanned.'),
     },
     { label: t('Longest gap'), value: idleGap(row) },
   ]
@@ -58,7 +56,6 @@ export function deploymentCard(row: DeploymentRow): FigureCard {
       label: t('Configuration'),
       value: t('moved between sessions'),
       tone: 'warning',
-      title: t('The sessions were not all produced by one configuration. Where the boundary falls is in the sessions table.'),
     })
   }
   // the code stands apart: it can move with the configuration holding, and the advisory then stays null

@@ -159,7 +159,7 @@ Net P&L          -50.60 USD
 ┌────────────────────────────────────────┐
 │ NET P&L                                │  ← their label
 │ The realised profit or loss after fees.│  ← their sentence
-│ …                                      │  ← our caveat about this figure, where it has one
+│ …                                      │  ← what is true of this panel alone, where there is such a thing
 │ More                                   │
 └────────────────────────────────────────┘
 ```
@@ -173,7 +173,12 @@ Net P&L          -50.60 USD
 - **A renamed field or term is named, not lost quietly.** The suite holds the register against the captured
   answers, and `scripts/check_terms.py` against the running server, which also finds a rename that raised no
   contract. Until it is followed the word has no card, or its glossary term's.
-- **Our caveat stands beneath theirs** — a figure's `title`, a column's `hint` — and alone where they have none.
+- **We explain no figure of theirs.** Would the sentence be true without this viewer? Then it is FiniexTestingIDE's
+  to write, and ours is struck, also where their catalogue has no row yet: a figure then has no card until it gets
+  one. A copy drifts. Measured 2027-01-02: our sentence on the recovery factor said it is undefined without a
+  decline, and left out that it is null over several accounts.
+- **What may stand beneath their sentence** — a figure's `title`, a column's `hint` — is data (which units are
+  absent, a full hash, how a fee splits), why a value is missing on this row, or how this panel is arranged.
 - **One stop of the Tab key per block.** The arrow keys move between its figures, and Enter is *More*. A list's
   headings are hidden from a screen reader, so theirs are for the pointer alone.
 - **Written out where there is room:** a card and a figure block show their label as it is written; only a column

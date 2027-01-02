@@ -271,13 +271,12 @@ function card(row: ScenarioRow): FigureCard | null {
     {
       label: t('Balance'),
       value: money(unit.current_balance),
-      title: t('Realised only. The equity below values what is still open as well.'),
     },
     {
       label: t('Final equity'),
       value: money(unit.final_equity),
       title: unit.final_equity_valued
-        ? t('Marked at the close of the run.')
+        ? undefined
         : t('The valuation did not succeed — this is not the same as an equity of zero.'),
       tone: unit.final_equity_valued ? '' : 'warning',
     },
@@ -294,7 +293,6 @@ function card(row: ScenarioRow): FigureCard | null {
     ...(unit.fees_charged === unit.total_fees ? [] : [{
       label: t('Fees charged'),
       value: money(unit.fees_charged),
-      title: t('What this scenario was charged in all, open positions included. The fees in the row are what its CLOSED trades cost; the difference is what is still open.'),
     }]),
     { label: t('Highest equity'), value: money(unit.max_equity) },
     {
@@ -476,11 +474,7 @@ function isPicked(name: string): boolean {
         <span :data-rank="2" class="figure-cell figure-covered">{{ marketSpan(row.tick_timespan_seconds) }}</span>
         <span :data-rank="3" class="figure-cell">{{ row.ticks_processed.toLocaleString() }}</span>
         <!-- the machine's own figure, told apart from the market's by its muted ink -->
-        <span
-          :data-rank="5"
-          class="figure-cell figure-took"
-          :title="t('Execution time: how long the scenario took on the machine, which says nothing about how much market time it processed')"
-        >{{ took(row.execution_time_ms) }}</span>
+        <span :data-rank="5" class="figure-cell figure-took">{{ took(row.execution_time_ms) }}</span>
         <span :data-rank="2" class="figure-cell">
           <template v-if="earned(row)">
             {{ earned(row)!.total_trades }}

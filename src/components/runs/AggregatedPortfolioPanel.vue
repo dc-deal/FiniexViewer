@@ -64,8 +64,8 @@ function costs(row: AggregatedCurrency): Figure[] {
      */
     {
       label: t('Execution rate'),
+      word: 'execution_rate_pct',
       value: percentFigure(fold.execution_rate_pct),
-      title: t('Executed orders over submitted plus adopted — the backend\'s own definition. The Executive summary shows the counts and leaves the rate here, because this is the only route that serves it.'),
     },
   ]
   // the maker/taker halves only where a fee of that kind was charged — two zeroes on every forex
@@ -97,13 +97,11 @@ function account(row: AggregatedCurrency): Figure[] {
     {
       label: t('Highest equity, any account'),
       value: money(fold.highest_equity),
-      title: t('The highest peak ANY account reached. The highest equity in the summary belongs to the account that fell deepest, which is a different account.'),
     },
     { label: t('Reached by'), value: fold.highest_equity_scenario },
     {
       label: t('Final balance'),
       value: money(fold.final_balance),
-      title: t('Realised only. The final equity in the summary values what is still open as well, and the two differ by exactly that.'),
     },
     {
       label: t('Balance change'),
@@ -113,14 +111,12 @@ function account(row: AggregatedCurrency): Figure[] {
     {
       label: t('Average opening balance'),
       value: money(fold.avg_initial),
-      title: t('The average balance an account started with, over the accounts of this currency.'),
     },
     { label: t('Avg win / loss'), value: `${money(fold.avg_win)} / ${money(fold.avg_loss)}` },
     {
       label: t('Recovery factor'),
-      // null where it is undefined rather than zero — a run with no decline has nothing to recover
+      // null over several accounts, which is no zero (their aggregated-portfolio document)
       value: numberOrNa(fold.recovery_factor),
-      title: t('Net result against the deepest decline. Undefined where there was no decline.'),
     },
     {
       label: t('Long / short'),
@@ -143,7 +139,6 @@ function holdings(row: AggregatedCurrency): Figure[] {
     {
       label: t('Base asset held'),
       value: fold.spot_has_base_holdings ? t('yes') : t('no'),
-      title: t('Whether any account still holds the base asset. What it is worth depends on a price, which is why the figures above are estimates.'),
     },
   ]
 }

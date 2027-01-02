@@ -124,11 +124,7 @@ function componentSource(component: ComponentIdentity): string {
 }
 
 /** What the rows above cannot say in a word: each once, in one box. */
-const hints = computed(() => [
-  ...(belongsTo.value?.open ? ['run-membership'] : []),
-  ...(served.value?.features_beyond_venue?.length ? ['beyond-the-venue'] : []),
-  ...(served.value?.origin?.first_start ? ['first-start'] : []),
-])
+const hints = computed(() => belongsTo.value?.open ? ['run-membership'] : [])
 </script>
 
 <template>

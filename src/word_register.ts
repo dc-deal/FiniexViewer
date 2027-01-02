@@ -60,6 +60,7 @@ const WORDS = {
   orders_undelivered: { field: 'orders_undelivered', term: 'undelivered' },
   orders_unaccounted: { field: 'orders_unaccounted', term: 'unaccounted' },
   sl_tp_triggered: { field: 'sl_tp_triggered' },
+  execution_rate_pct: { field: 'execution_rate_pct' },
 
   // one order or trade
   order_id: { field: 'order_id', term: 'order-id' },
@@ -69,6 +70,7 @@ const WORDS = {
   direction: { field: 'direction' },
   lots: { field: 'lots' },
   event_time: { field: 'event_time', term: 'event-time' },
+  modelled_spread: { term: 'modelled-spread' },
 
   // what a run covers
   scenario: { term: 'scenario' },

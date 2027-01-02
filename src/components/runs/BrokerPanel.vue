@@ -95,13 +95,12 @@ function hasMargin(unit: BrokerUnit): boolean {
 /** The identity and the rules, as one block per broker. */
 function conditions(unit: BrokerUnit): Figure[] {
   const figures: Figure[] = [
-    { label: t('Market'), value: unit.market_type },
+    { label: t('Market'), word: 'market_type', value: unit.market_type },
     { label: t('Company'), value: unit.company },
     { label: t('Server'), value: unit.server },
     {
       label: t('Trade mode'),
       value: unit.trade_mode,
-      title: t("The venue's own word for the account, not whether money moved: a backtest against a live-server definition is still a simulation."),
     },
     { label: t('Leverage'), value: `1:${unit.leverage}` },
   ]
@@ -117,14 +116,10 @@ function conditions(unit: BrokerUnit): Figure[] {
     {
       label: t('Hedging'),
       value: unit.hedging_allowed ? t('allowed') : t('not allowed'),
-      title: unit.hedging_allowed
-        ? t('Opposing positions in one symbol can be held at the same time.')
-        : t('An opposing order nets against the position instead of opening a second one.'),
     },
     {
       label: t('Config hash'),
       value: unit.config_hash,
-      title: t('A digest of the symbol specifications and the fee structure. Leverage, margin and hedging stand beside it.'),
     },
     // the count is the VALUE, so the label is the bare noun: `plural` puts the number in front of
     // the word, and a label of "2 Scenarios" beside a value of "2" says it twice

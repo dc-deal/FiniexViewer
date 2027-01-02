@@ -92,14 +92,12 @@ function carriedFigures(period: PeriodRow, money: (value: number) => string): Fi
     rows.push({
       label: t('Max account drawdown'),
       value: period.account_max_dd_pct === null ? decline : `${decline} (${percentFigure(period.account_max_dd_pct)})`,
-      title: t("What the period carries: the account's decline so far, up to the period's seal. What the period itself did is its Max DD."),
     })
   }
   if (period.open_position_count) {
     rows.push({
       label: t('Open positions'),
       value: String(period.open_position_count),
-      title: t('Positions still open when the period was sealed'),
     })
     if (period.unrealized_pnl !== null) {
       rows.push({ label: t('Unrealized P&L'), value: money(period.unrealized_pnl), tone: signClass(period.unrealized_pnl) })
@@ -134,30 +132,25 @@ export function unitTotalCard(total: BookingPeriodUnitTotal): FigureCard {
       {
         label: t('Win rate'),
         value: percentOrNa(total.win_rate, total.trade_count),
-        title: t('Rebuilt from the summed trades of every period, never an average of the periods'),
       },
       { label: t('Profit factor'), value: numberOrNa(total.profit_factor, total.trade_count) },
       { label: t('Fees of closed trades'), value: money(total.total_fees), title: feeSplit(total, money) },
       {
         label: t('Opening equity'),
         value: total.opening_equity === null ? t('n/a') : money(total.opening_equity),
-        title: t('What the first period opened with'),
       },
       { label: t('Final equity'), value: money(total.final_equity) },
       {
         label: t('Equity band'),
         value: `${money(total.min_equity)} … ${money(total.max_equity)}`,
-        title: t("The widest band across the unit's periods"),
       },
       {
         label: t('Deepest period drawdown'),
         value: orDash(total.deepest_period_drawdown, value => magnitude(value, total.currency)),
-        title: t('The deepest decline within a single period — what the Max DD column shows'),
       },
       {
         label: t('Max account drawdown'),
         value: drawdownFigure(total.account_max_drawdown, total.account_max_dd_pct, total.currency),
-        title: t("The account's own decline, cumulative from the unit's start — from the deployment's start for a session of one. A fall across a period boundary is deeper than any one period's own"),
       },
     ],
   }

@@ -184,16 +184,15 @@ describe('DeploymentPicker', () => {
     })
 
     /**
-     * `net_pnl` IS a sum over the sessions and `max_drawdown` is NOT — it is their maximum,
-     * because each session carries the running decline against the peak the deployment had already
-     * reached. That trap is the backend's own warning and the card repeats it where the figure is.
+     * The amount and its share stand in one figure. That the drawdown is the sessions' maximum and no
+     * sum is explained in their `deployments` document, and the card does not repeat it.
      */
-    it('carries the drawdown caveat beside the drawdown', () => {
-      const caveat = cardDetails(mountPicker([deployment()]))
+    it('says the drawdown as an amount and a share, and explains nothing', () => {
+      const drawdown = cardDetails(mountPicker([deployment()]))
         .find(row => row.label === 'Max account drawdown')
-      expect(caveat?.value).toContain('597.36 USD')
-      expect(caveat?.value).toContain('5.97%')
-      expect(caveat?.title).toContain('never their sum')
+      expect(drawdown?.value).toContain('597.36 USD')
+      expect(drawdown?.value).toContain('5.97%')
+      expect(drawdown?.title).toBeUndefined()
     })
 
     /** The identity that does not move — stated, or absent on a profile that declares none. */

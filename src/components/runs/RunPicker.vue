@@ -609,7 +609,6 @@ function card(run: RunInfo): FigureCard {
     details.push({
       label: t('Log warning count'),
       value: String(run.log_warning_count),
-      title: t('Tier 2 — WARNING records in the log, ignorable by design. See the scenario logs.'),
     })
   }
   return { title: run.run_id, details }

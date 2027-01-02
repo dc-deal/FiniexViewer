@@ -207,16 +207,6 @@ describe('BookingPeriodsPanel — the reconciliation', () => {
       .toContain('-18,373.66')
   })
 
-  /**
-   * The explanation is within REACH but not on the page: what the check proves is a caveat a
-   * reader wants once, and three lines of prose on every run is three lines of noise.
-   */
-  it('keeps what the check proves on the verdict, not in the page', () => {
-    const wrapper = mountPanel(report({ reconciles: false }))
-    expect(wrapper.text()).not.toContain('completeness, not arithmetic')
-    expect(wrapper.find('.verdict').attributes('title')).toContain('completeness, not arithmetic')
-  })
-
   it('names the other account currencies without repeating the one on show', () => {
     const wrapper = mountPanel(report({ currency: 'JPY', currencies: ['JPY', 'USD'] }))
     const note = wrapper.find('.currencies-note').text()

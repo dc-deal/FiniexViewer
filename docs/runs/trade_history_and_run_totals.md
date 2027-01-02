@@ -153,8 +153,8 @@ how much of the scenario's data was priced that way (`modelled_spread` on scenar
 modelled of those without a quote, the median spread given), with the factor, the estimator and the
 day digest — what identifies the charge across runs — a hover away.
 
-**Three distinctions that a reader gets wrong without this panel**, and each carries its caveat where
-the figure is rather than in a paragraph:
+**Three distinctions that a reader gets wrong without this panel.** Its labels keep them apart; what each
+figure means is explained by FiniexTestingIDE, in its `aggregated-portfolio` document:
 
 - `highest_equity` is the highest peak ANY account reached; `max_equity` in the summary belongs to
   the account that fell DEEPEST. Two numbers about two different accounts.

@@ -68,7 +68,6 @@ describe('booking_period_card', () => {
       const open = CARRYING.find(period => (period.open_position_count ?? 0) > 0)!
       const details = periodCard(open).details
       expect(pair(details, 'Max account drawdown')?.value).toContain('%')
-      expect(pair(details, 'Max account drawdown')?.title).toContain('up to the period')
       expect(pair(details, 'Open positions')?.value).toBe(String(open.open_position_count))
       expect(pair(details, 'Unrealized P&L')?.value).toContain(open.currency)
     })
@@ -106,22 +105,19 @@ describe('booking_period_card', () => {
       expect(unitTotalCard(across).title).toBe(`${TOTAL.unit_name} · 4 booking periods`)
     })
 
-    it('puts the deepest single period beside the account own decline, each saying which it is', () => {
+    it('puts the deepest single period beside the account own decline, each under its own name', () => {
       const details = unitTotalCard(across).details
       const period = pair(details, 'Deepest period drawdown')!
       const account = pair(details, 'Max account drawdown')!
       expect(period.value).toContain('34.10')
-      expect(period.title).toContain('within a single period')
       expect(account.value).toContain('66.50')
       expect(account.value).toContain('%')
-      expect(account.title).toContain('across a period boundary')
     })
 
-    it('carries the gross halves and says its rates are rebuilt, never averaged', () => {
+    it('carries the gross halves', () => {
       const details = unitTotalCard(across).details
       expect(pair(details, 'Gross profit')).toBeDefined()
       expect(pair(details, 'Gross loss')).toBeDefined()
-      expect(pair(details, 'Win rate')?.title).toContain('never an average')
     })
   })
 

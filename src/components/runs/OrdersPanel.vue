@@ -189,13 +189,11 @@ const narrowed = computed(() => narrowing.shown.value !== null)
 const columns: ListColumn[] = [
   {
     /*
-     * THEIR term, and the hint is not decoration: their glossary opens the entry with
-     * "Not an order's own id: the id of the POSITION the order belongs to", which is why the value
-     * repeats down a group and why `Order` alone would have been a false heading.
+     * THEIR term, and its card says why: the id is the POSITION's, which is why the value repeats
+     * down a group and why `Order` alone would have been a false heading.
      */
     label: t('Order id'),
     word: 'order_id',
-    hint: t('Not an order id of its own: the id of the POSITION this order belongs to, minted when the position opened and carried by every later order of it — which is why it repeats.'),
     width: 'minmax(8rem, 14fr)',
     rank: 1,
   },
@@ -210,7 +208,6 @@ const columns: ListColumn[] = [
      */
     label: t('Order type'),
     word: 'order_type',
-    hint: t('What kind of order was asked for: market, limit, stop or stop limit. A simulation places market orders throughout, so this column has something to say on an AutoTrader run.'),
     // a floor its heading fits in: at 807 px the plain share cut it to `Order ty…`
     width: 'minmax(5.75rem, 7fr)',
     rank: 3,

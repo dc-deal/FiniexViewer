@@ -38,7 +38,7 @@ describe('run_chart_levels', () => {
     it('draws a set stop and target at the bar of the exit alone, on their prices', () => {
       const [stop, target] = positionLevels([trade({ stop_loss: 1.05, take_profit: 1.3 })], KEY, [], 'pos_1', BARS, null)
       expect(stop).toMatchObject({ kind: 'segment', label: 'SL', role: 'negative', price: 1.05, from: BARS[2], to: BARS[2] })
-      expect(stop!.card.details.find(pair => pair.label === 'In force at')?.title).toContain('not recorded')
+      expect(stop!.card.details.some(pair => pair.label === 'In force at')).toBe(true)
       expect(target).toMatchObject({ label: 'TP', role: 'positive', price: 1.3 })
       expect(stop!.id).not.toBe(target!.id)
       expect(stop!.card.title).toBe('Stop loss · pos_1')

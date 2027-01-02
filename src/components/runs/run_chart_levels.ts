@@ -47,7 +47,6 @@ function level(
     {
       label: t('In force at'),
       value: when,
-      title: t('The level in force when the close was booked, after any move. Where it stood before is not recorded.'),
     },
   ],
 ): SegmentDrawing {

@@ -123,7 +123,7 @@ describe('AggregatedPortfolioPanel', () => {
       const modelled = figurePairs(mountPanel(withFold({ total_spread_cost: null, total_modelled_spread_cost: 6.25 })))
         .find(pair => pair.label === 'Modelled spread')
       expect(modelled?.value).toContain('6.25')
-      expect(modelled?.title).toContain('modelled')
+      expect(modelled?.word).toBe('modelled_spread')
       expect(figurePairs(mountPanel()).map(pair => pair.label)).not.toContain('Modelled spread')
     })
   })
@@ -137,15 +137,13 @@ describe('AggregatedPortfolioPanel', () => {
     it('tells the highest peak from the deepest account own peak', () => {
       const peak = figurePairs(mountPanel()).find(pair => pair.label === 'Highest equity, any account')
       expect(peak?.value).toBe('10,003.10 EUR')
-      expect(peak?.title).toContain('fell deepest')
       expect(figures(mountPanel())['Reached by']).toBe('EURGBP_refusals_02')
     })
 
     /** Realised against valued: the two differ by exactly the unrealised movement. */
-    it('puts the realised balance beside its own caveat', () => {
+    it('shows the realised balance', () => {
       const balance = figurePairs(mountPanel()).find(pair => pair.label === 'Final balance')
       expect(balance?.value).toBe('40,003.95 EUR')
-      expect(balance?.title).toContain('Realised only')
     })
 
     it('carries the balance change as a magnitude and a percentage together', () => {

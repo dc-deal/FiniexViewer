@@ -310,12 +310,11 @@ describe('ExecutivePanel', () => {
       .toBe('80,000.00 USD')
   })
 
-  /** Their portfolio document: the CASH the accounts started with — at spot not the holding of the base asset. */
-  it('says on hover that the initial capital is the cash alone', async () => {
-    const wrapper = mount(ExecutivePanel, { props: { model: summaryWith({ ...MEASURED, total_initial_balance: 80_000 }) }, attachTo: document.body })
-    const capital = wrapper.findAll('.figure').find(pair => pair.find('dt').text() === 'Initial balance, all accounts')!
-    expect((await cardOf(capital))?.textContent).toContain('do not subtract to a result')
-    wrapper.unmount()
+  /** What a figure means is theirs to say: with their catalogue unread there is no card, never a sentence of ours. */
+  it('puts no sentence of ours in the place of theirs', () => {
+    const wrapper = mount(ExecutivePanel, { props: { model: summaryWith({ ...MEASURED, total_initial_balance: 80_000 }) } })
+    expect(wrapper.findAll('.figure').map(pair => pair.find('dt').text())).toContain('Initial balance, all accounts')
+    expect(wrapper.find('.word-explained').exists()).toBe(false)
   })
 
   /**
@@ -986,7 +985,7 @@ describe('RunHeaderPanel', () => {
 
   /**
    * Contract 45: the order features a backtest was allowed beyond what its venue's API holds, in the
-   * warning role under their label, with a hint saying what it means for the results. Empty on every
+   * warning role under their label, explained by their glossary on the word's card. Empty on every
    * other run and null on an older one: both say nothing.
    */
   it('flags the order features a backtest was allowed beyond the venue, and says nothing where there are none', () => {
@@ -1003,7 +1002,7 @@ describe('RunHeaderPanel', () => {
     expect(beyond.text()).toContain('Beyond the venue')
     expect(beyond.find('.flagged').text()).toBe('stop_loss · take_profit')
     expect(beyond.find('.flagged').find('[data-icon="status-warning"]').exists()).toBe(true)
-    expect(beyond.find('[data-help]').attributes('data-help-ids')).toContain('beyond-the-venue')
+    expect(beyond.find('[data-help]').exists()).toBe(false)
   })
 
   /**
@@ -1027,10 +1026,9 @@ describe('RunHeaderPanel', () => {
     })
     expect(first.text()).toContain('Declared first start')
     expect(first.find('.flagged').exists()).toBe(false)
-    // what it means stands behind the header's ⓘ, never on a browser tooltip
-    expect(first.find('[data-help]').attributes('data-help-ids')).toContain('first-start')
+    // what it means is on the word's card, in their words: never behind an ⓘ of ours, never a tooltip
+    expect(first.find('[data-help]').exists()).toBe(false)
     expect(first.find('dd[title]').exists()).toBe(false)
-    expect(quiet.find('[data-help-ids*="first-start"]').exists()).toBe(false)
   })
 
   /**

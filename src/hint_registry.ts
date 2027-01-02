@@ -28,16 +28,6 @@ const HINTS: HintDefinition[] = [
     text: t('Hover the header of a section for the button that opens it as a panel of its own, beside the bundle. On the tab of that panel, “Back into the bundle” puts it back and its cross hides it — the Panels menu lists every section and shows a hidden one again.'),
   },
   {
-    id: 'beyond-the-venue',
-    name: t('Beyond the venue'),
-    text: t("This backtest was allowed order features its venue's API does not hold, as its scenario set declared. Its results do not predict a session on that venue."),
-  },
-  {
-    id: 'first-start',
-    name: t('First start'),
-    text: t('A declared first start is the one way a session trading real money starts without a carry-over to continue.'),
-  },
-  {
     id: 'run-membership',
     name: t('Deployment or sweep'),
     text: t("The id of the deployment or the sweep this run belongs to opens it: the deployment's history, or the sweep's ranking."),

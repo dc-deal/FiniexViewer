@@ -126,8 +126,6 @@ export function spreadFigure(value: number | null, format: (value: number) => st
 
 export const SPREAD_NOT_RECORDED = t('The data this unit read carried no quote, so no spread was measured — not a spread of zero.')
 
-export const MODELLED_SPREAD_NOTE = t('Crossed against quotes the backtest modelled for data recorded without one. It stands beside the measured spread, and the two add up to what the fills crossed.')
-
 /**
  * The spread crossed against quotes a backtest MODELLED for data recorded without one (contract 33;
  * their glossary's *modelled spread*), as a figure to stand beside the measured one — or none where
@@ -136,7 +134,7 @@ export const MODELLED_SPREAD_NOTE = t('Crossed against quotes the backtest model
  */
 export function modelledSpreadFigures(value: number | null, format: (value: number) => string): Figure[] {
   if (!value) return []
-  return [{ label: t('Modelled spread'), value: format(value), title: MODELLED_SPREAD_NOTE }]
+  return [{ label: t('Modelled spread'), word: 'modelled_spread', value: format(value) }]
 }
 
 /** Backend ratios are 0..1 — the percent conversion happens here, at the render edge. */

@@ -143,10 +143,9 @@ const otherCurrencies = computed(() =>
       first thing they need — loud, framed, with both sides printed. Where it passes, the correct
       output is silence, and the periods below get the room.
 
-      The explanation stays on the TITLE rather than the page: what the check proves is a caveat a
-      reader wants once, and three lines of prose on every run is three lines of noise.
+      What the check proves and what it does not is said in their booking-periods document, never here.
     -->
-    <div v-if="model.reconciles !== true" class="verdict" :class="verdict.tone" :title="t('This compares completeness, not arithmetic: both figures descend from one value, so a wrong P&L moves them together and the check stays green.')">
+    <div v-if="model.reconciles !== true" class="verdict" :class="verdict.tone">
       <span class="verdict-mark"><AppIcon :name="verdict.icon" /></span>
       <div class="verdict-body">
         <p class="verdict-text">

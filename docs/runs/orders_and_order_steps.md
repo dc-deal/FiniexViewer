@@ -81,8 +81,8 @@ reader actually sees.
 
 **No POSITION column, and the one that stayed carries THEIR word.** `order_id` IS the position id
 — their glossary says so, and over 2,548 rows carrying a position the two strings were identical on
-every one — so the second column repeated the first. The survivor is headed `Order id` with the
-glossary's own sentence as its hint, because `Order` alone read as an order's own identity, which is
+every one — so the second column repeated the first. The survivor is headed `Order id`, and its
+card gives their sentence, because `Order` alone read as an order's own identity, which is
 exactly what the field is not. What the deleted column really said, *a position exists here*, the
 status `executed` already says.
 

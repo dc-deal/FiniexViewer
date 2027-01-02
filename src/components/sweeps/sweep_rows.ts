@@ -330,7 +330,6 @@ export function combinationCard(row: CombinationRow): FigureCard {
     {
       label: t('Expectancy (R)'),
       value: rValue(combination.expectancy, combination.r_trade_count),
-      title: t('The mean R. Read it beside the trades it rests on: R is the result over the loss the stop of the trade would have taken'),
     },
     { label: t('Trades with an R'), value: orDash(combination.r_trade_count, count => `${count} (${combination.r_win_count}W/${combination.r_loss_count}L)`) },
     { label: t('Average win (R)'), value: rValue(combination.avg_win_r, combination.r_win_count) },
@@ -354,7 +353,6 @@ export function combinationCard(row: CombinationRow): FigureCard {
     {
       label: t('Code'),
       value: [combination.git_commit, combination.git_branch, combination.git_dirty ? t('dirty or not determined') : ''].filter(Boolean).join(' · '),
-      title: t('Dirty covers every repository a part of the run came from, and also code whose state could not be determined'),
     },
     { label: t('Logic version'), value: combination.logic_version === null ? t('unknown') : String(combination.logic_version) },
     { label: t('Parameters hash'), value: shortHash(combination.param_hash), title: combination.param_hash },
@@ -368,7 +366,6 @@ export function combinationCard(row: CombinationRow): FigureCard {
     {
       label: t('Candidates'),
       value: combination.trial_count === null ? t('unknown') : String(combination.trial_count),
-      title: t('How many candidates this run was selected from'),
     },
   ]
   if (combination.features_beyond_venue) {
@@ -383,7 +380,6 @@ export function combinationCard(row: CombinationRow): FigureCard {
       label: t('Records pruned'),
       value: utcInstant(combination.records_pruned_at),
       tone: 'warning',
-      title: t('The run records behind these figures were removed: they can no longer be checked'),
     })
   }
   return { title: `${row.place}. ${parametersText(combination)}`, details }

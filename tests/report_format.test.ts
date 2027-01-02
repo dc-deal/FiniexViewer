@@ -211,7 +211,7 @@ describe('report_format', () => {
    * null on a period recorded before contract 33 would put a line of noise on all of them.
    */
   describe('modelledSpreadFigures', () => {
-    it('gives one figure with its reason where a spread was modelled, and none where not', () => {
+    it('gives one figure, explained by their glossary, where a spread was modelled, and none where not', () => {
       const format = (value: number) => `${value} USD`
       expect(modelledSpreadFigures(0, format)).toEqual([])
       expect(modelledSpreadFigures(null, format)).toEqual([])
@@ -219,7 +219,7 @@ describe('report_format', () => {
       expect(rest).toEqual([])
       expect(modelled?.label).toBe('Modelled spread')
       expect(modelled?.value).toBe('1.75 USD')
-      expect(modelled?.title).toContain('modelled')
+      expect(modelled?.word).toBe('modelled_spread')
     })
   })
 

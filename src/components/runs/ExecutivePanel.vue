@@ -107,9 +107,6 @@ function account(row: RunSummaryCurrency): Figure[] {
       label: t('Initial balance, all accounts'),
       word: 'total_initial_balance',
       value: amount(row.total_initial_balance, row.currency),
-      // their portfolio document: the CASH the accounts started with, so at spot it and the final
-      // equity do not subtract to a result
-      title: t('The cash in the account currency the accounts started with. At spot a starting holding of the base asset is not in it, so this and the final equity do not subtract to a result: the net P&L is the result.'),
     },
     {
       label: t('Max account drawdown'),
@@ -142,7 +139,6 @@ function account(row: RunSummaryCurrency): Figure[] {
       label: t('Unit with the deepest drawdown'),
       word: 'account_max_drawdown_unit',
       value: row.account_max_drawdown_unit,
-      title: t('The drawdown and the highest equity above are both this one account\'s.'),
     })
   }
   // shown only where something IS open — zero open positions needs no line, and an unrealised 0.00
@@ -188,7 +184,6 @@ const marketTime = computed<Figure[]>(() => {
       label: t('Market time'),
       word: 'tick_timespan_seconds',
       value: marketSpan(covered),
-      title: t('A stretch several units share counts once.'),
     },
   ]
   // rounded to the second before comparing: the two are floats of the same quantity and a run whose
@@ -256,7 +251,7 @@ const orders = computed<Figure[]>(() => {
  */
 const scope = computed<Figure[]>(() => {
   const summary = props.model
-  const figures: Figure[] = [{ label: t('Units counted'), word: 'unit_count', value: `${summary.unit_count}`, title: t('Each unit has an account of its own.') }]
+  const figures: Figure[] = [{ label: t('Units counted'), word: 'unit_count', value: `${summary.unit_count}` }]
   if (summary.units_declared !== null) {
     figures.push({ label: t('Units declared'), word: 'units_declared', value: `${summary.units_declared}` })
   }

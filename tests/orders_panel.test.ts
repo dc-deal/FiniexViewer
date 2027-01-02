@@ -8,6 +8,7 @@ import { provideTestSelection } from './scenario_selection_harness'
 import { provideChartLink } from '@/composables/use_chart_link'
 import { providePanelView } from '@/composables/use_panel_view'
 import { provideTestPositionLink } from './position_link_harness'
+import type { ListColumn } from '@/types/list_types'
 import type { PositionRef } from '@/types/context_types'
 import { provideTestOrderSteps, step } from './order_steps_harness'
 import { provideTickSizes } from '@/composables/use_tick_sizes'
@@ -23,7 +24,6 @@ import type {
 import historyFixture from './fixtures/order_history.json'
 import pendingFixture from './fixtures/pending_orders.json'
 import tradeFixture from './fixtures/trade_history.json'
-import { cardOf } from './word_card_helpers'
 
 /**
  * The two order routes as ONE panel: a scenario's funnel over the orders that produced it.
@@ -632,17 +632,16 @@ describe('OrdersPanel', () => {
     })
 
     /**
-     * Their term, and their sentence with it. `order_id` is the id of the POSITION — the glossary
-     * opens the entry with "Not an order's own id" — so a heading reading `Order` alone claimed
-     * something false, and the reader needs the meaning one hover away.
+     * Their term, and their sentence with it. `order_id` is the id of the POSITION, so a heading
+     * reading `Order` alone claimed something false; what it means is their card, and no hint of ours.
      */
-    it('names the column their way and carries what it means on the heading', async () => {
-      const head = mountPanel({ pending: PENDING, history: HISTORY, trades: null })
-        .findAll('.order-list .record-head > span')[0]!
-      expect(head.text()).toBe('Order id')
-      const card = await cardOf(head)
-      expect(card?.querySelector('.help-name')?.textContent).toBe('Order id')
-      expect(card?.textContent).toContain('the id of the POSITION')
+    it('names the column their way and leaves what it means to their card', () => {
+      const wrapper = mountPanel({ pending: PENDING, history: HISTORY, trades: null })
+      expect(wrapper.findAll('.order-list .record-head > span')[0]!.text()).toBe('Order id')
+      const column = wrapper.findAllComponents({ name: 'RecordList' })
+        .flatMap(list => list.props('columns') as ListColumn[]).find(entry => entry.label === 'Order id')
+      expect(column?.word).toBe('order_id')
+      expect(column?.hint).toBeUndefined()
     })
   })
 

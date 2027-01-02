@@ -53,7 +53,6 @@ const columns: ListColumn[] = [
   {
     label: t('Position'),
     word: 'position_id',
-    hint: t('The position this trade closed — a partial close books one trade more, so a trade is not its position.'),
     width: 'minmax(0, 14fr)',
     rank: 3,
   },

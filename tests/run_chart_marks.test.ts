@@ -110,7 +110,6 @@ describe('run_chart_marks', () => {
       expect(pairs['Opened']!.value).toContain(String(row.executed_price))
       expect(pairs['Lots']!.value).toBe(String(open.lots))
       expect(pairs['Last price']!.value).toBe(String(open.last_price))
-      expect(pairs['Unrealized P&L']!.title).toBe('A mark at the last price, not a result')
       expect(pairs['Unrealized P&L']!.value).toContain(unit.currency)
     })
 
